@@ -1,0 +1,10 @@
+{
+  "name": "prot-seismograph-cloud",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Public Cloud Dashboard & Blobs Ingest API for PROT School Seismograph (Netlify)",
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0",
+    "@netlify/functions": "^3.0.0"
+  }
+}
