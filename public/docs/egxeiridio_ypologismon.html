@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Εγχειρίδιο Υπολογισμών &amp; Ανάλυσης Σεισμού — Σταθμός PROT</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+  <style>
+    :root { --ink: #0f172a; --muted: #475569; --accent: #0284c7; --bg: #f8fafc; --border: #cbd5e1; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.62; }
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      background: #0f172a; color: #f8fafc; padding: 10px 22px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    }
+    .topbar a, .topbar button {
+      background: #1e293b; color: #f8fafc; border: 1px solid #334155;
+      padding: 6px 12px; border-radius: 7px; text-decoration: none; font-size: 0.86rem; font-weight: 600; cursor: pointer;
+    }
+    .topbar button.primary { background: #38bdf8; color: #082f49; border-color: #38bdf8; }
+    .page {
+      max-width: 960px; margin: 26px auto 60px; background: #ffffff;
+      padding: 40px 48px; border-radius: 14px; box-shadow: 0 4px 24px rgba(15,23,42,0.08);
+    }
+    .cover {
+      border-left: 6px solid var(--accent); padding: 14px 20px; background: #f0f9ff;
+      border-radius: 0 10px 10px 0; margin-bottom: 28px;
+    }
+    .cover h1 { margin: 0 0 6px; font-size: 1.85rem; color: #0c4a6e; }
+    .cover .sub { color: #334155; font-size: 0.96rem; }
+    h2 {
+      margin-top: 32px; padding-bottom: 6px; border-bottom: 2px solid #e2e8f0;
+      color: #0c4a6e; font-size: 1.32rem; page-break-after: avoid;
+    }
+    h3 { color: #1e293b; font-size: 1.05rem; margin-top: 18px; }
+    .formula-box {
+      background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid var(--accent);
+      border-radius: 8px; padding: 12px 16px; margin: 14px 0; overflow-x: auto;
+    }
+    .callout {
+      background: #fffbeb; border: 1px solid #fde68a; border-left: 4px solid #f59e0b;
+      border-radius: 8px; padding: 12px 16px; margin: 14px 0; font-size: 0.94rem;
+    }
+    .example {
+      background: #f0fdf4; border: 1px solid #bbf7d0; border-left: 4px solid #16a34a;
+      border-radius: 8px; padding: 12px 16px; margin: 14px 0; font-size: 0.94rem;
+    }
+    figure { margin: 18px 0; text-align: center; page-break-inside: avoid; }
+    figure img { width: 100%; border-radius: 10px; border: 1px solid #cbd5e1; box-shadow: 0 4px 14px rgba(15,23,42,0.12); }
+    figcaption { font-size: 0.84rem; color: var(--muted); margin-top: 6px; font-style: italic; }
+    table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 0.9rem; }
+    th, td { border: 1px solid #cbd5e1; padding: 7px 10px; text-align: left; }
+    th { background: #f1f5f9; color: #0f172a; }
+    code { background: #f1f5f9; padding: 2px 6px; border-radius: 5px; font-family: Consolas, monospace; font-size: 0.88em; }
+    .checklist li { margin-bottom: 6px; }
+    @media print {
+      .topbar { display: none !important; }
+      body { background: #fff; }
+      .page { box-shadow: none; margin: 0; padding: 12px 16px; max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div><strong>📖 Εγχειρίδιο Υπολογισμών Σεισμού</strong> — Σταθμός PROT</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a href="/">← Επιστροφή στην Εφαρμογή</a>
+      <a href="/docs/egxeiridio_efarmogis.html">📘 Εγχειρίδιο Εφαρμογής</a>
+      <button class="primary" onclick="window.print()">🖨️ Εκτύπωση / Αποθήκευση PDF</button>
+    </div>
+  </div>
+
+  <article class="page">
+    <div class="cover">
+      <h1>Εγχειρίδιο Υπολογισμών &amp; Επιστημονικής Ανάλυσης Σεισμού</h1>
+      <div class="sub">
+        <strong>Σεισμογραφικός Σταθμός <code>PROT</code></strong> — 1ο Πρότυπο Γυμνάσιο Μυτιλήνης «Βύρων Σιβολαπένκο»<br />
+        Συντεταγμένες: 39.1040°N, 26.5546°E • Υψόμετρο: 15 m • Κανάλι: EHZ • Δειγματοληψία: 50 SPS (Nyquist 25 Hz)
+      </div>
+    </div>
+
+    <h2>1. Προεπεξεργασία Σήματος (DC Offset &amp; Φίλτρο Bandpass)</h2>
+    <p>
+      Το σεισμόμετρο <strong>Slinky + SeismicStream</strong> μετατρέπει την κατακόρυφη ταχύτητα του εδάφους σε ηλεκτρική τάση μέσω ηλεκτρομαγνητικής επαγωγής (Νόμος Faraday) και την ψηφιοποιεί σε ακέραια <code>counts</code> με συχνότητα δειγματοληψίας $f_s = 50\text{ Hz}$ ($\Delta t = 0{,}02\text{ s}$).
+    </p>
+    <ol>
+      <li><strong>Αφαίρεση DC Offset:</strong> Σε ζωντανή ροή εκτιμάται συνεχώς το μέσο επίπεδο ηρεμίας $m_k = 0{,}995\,m_{k-1} + 0{,}005\,x_k$ και αφαιρείται ($x'_k = x_k - m_k$). Σε αποθηκευμένα συμβάντα αφαιρείται ο μέσος όρος και η γραμμική κλίση (<em>detrend</em>), ώστε το σήμα να ταλαντώνεται συμμετρικά γύρω από το <code>0</code>.</li>
+      <li><strong>Φίλτρο Διέλευσης Ζώνης (Butterworth Bandpass 4ης τάξης, μηδενικής φάσης):</strong> Προεπιλεγμένη ζώνη <strong>1,0 – 12,0 Hz</strong>. Κόβει τις αργές θερμικές μεταβολές ($&lt;1\text{ Hz}$) και τους υψίσυχνους μηχανικούς θορύβους ($&gt;12\text{ Hz}$), χωρίς χρονική μετατόπιση των αφίξεων P και S.</li>
+    </ol>
+
+    <figure>
+      <img src="images/01_live_waveform_fft.png" alt="Ζωντανή κυματομορφή και φάσμα FFT" />
+      <figcaption>Εικόνα 1: Ζωντανή ανίχνευση σεισμού στην αρχική οθόνη (STA/LTA = 68.12, Peak = ±1462 counts, RMS = 161.3, FFT 0–25 Hz και Κλασικός Ελικογράφος).</figcaption>
+    </figure>
+
+    <h2>2. Αυτόματη Ανίχνευση Σεισμών (Αλγόριθμος STA / LTA)</h2>
+    <p>
+      Η εφαρμογή συγκρίνει συνεχώς τη μέση ένταση ενός <strong>βραχέος παραθύρου (STA = 1,5 s)</strong> με ένα <strong>μακρό παράθυρο υποβάθρου (LTA = 30,0 s)</strong> που προηγείται αμέσως πριν το STA:
+    </p>
+    <div class="formula-box">
+      $$\text{STA}(t) = \frac{1}{N_{\text{STA}}} \sum_{i=t-N_{\text{STA}}+1}^{t} |y_i|, \qquad \text{LTA}(t) = \frac{1}{N_{\text{LTA}}} \sum_{j=t-N_{\text{STA}}-N_{\text{LTA}}+1}^{t-N_{\text{STA}}} |y_j|, \qquad R(t) = \frac{\text{STA}(t)}{\max(\text{LTA}(t),\ \epsilon)}$$
+    </div>
+    <ul>
+      <li><strong>Trigger ON:</strong> $R \ge 4{,}5$ (ενεργοποιείται η καταγραφή και το LTA «παγώνει»).</li>
+      <li><strong>Trigger OFF:</strong> $R \le 1{,}8$ (ολοκληρώνεται το συμβάν).</li>
+      <li><strong>Φίλτρο αποδοχής:</strong> διάρκεια $\ge 4{,}0\text{ s}$ και μέγιστο πλάτος $\ge 150\text{ counts}$.</li>
+      <li><strong>Παράθυρο αρχείου:</strong> $15\text{ s}$ πριν το trigger + διάρκεια + $35\text{ s}$ μετά, εξαγόμενο αυτόματα σε <code>.SAC</code>, <code>.MSEED</code>, <code>.CSV</code> και <code>.PNG</code>.</li>
+    </ul>
+
+    <h2>3. Αναγνώριση &amp; Μέτρηση Κυμάτων P και S</h2>
+    <p>
+      Τα <strong>κύματα P (Primary — διαμήκη)</strong> φτάνουν πρώτα με μικρότερο πλάτος και υψηλότερες συχνότητες ($4\text{–}12\text{ Hz}$). Τα <strong>κύματα S (Secondary — εγκάρσια)</strong> φτάνουν αμέσως μετά με πολύ μεγαλύτερη ενέργεια κυρίως στα $1{,}5\text{–}8\text{ Hz}$.
+    </p>
+    <ol>
+      <li>Μπαίνουμε στην καρτέλα <strong>🌋 Συμβάντα &amp; P/S</strong> και επιλέγουμε το συμβάν.</li>
+      <li>Κάνουμε <strong>Zoom με τη ροδέλα του ποντικιού</strong> (ή <code>🔍+</code>) πάνω στην έναρξη.</li>
+      <li><strong>Σύρουμε απευθείας με το ποντίκι</strong> την πράσινη γραμμή <strong>P</strong> στην πρώτη απόκλιση από την ηρεμία και την πορτοκαλί <strong>S</strong> στην απότομη αύξηση του πλάτους, επιβεβαιώνοντας τη θέση τους και πάνω στο Φασματογράφημα.</li>
+    </ol>
+
+    <figure>
+      <img src="images/03_events_ps_fft_spec.png" alt="Συμβάν PROT με P και S, FFT και Φασματογράφημα" />
+      <figcaption>Εικόνα 2: Καρτέλα «Συμβάντα &amp; P/S» — μέτρηση P = 15,08 s, S = 19,24 s (S-P = 4,16 s → ≈ 33,3 km), Φάσμα FFT (κυρίαρχη 2,54 Hz), Φασματογράφημα Inferno και κύκλος απόστασης στον χάρτη.</figcaption>
+    </figure>
+
+    <h2>4. Υπολογισμός Απόστασης (Τοπικός Κανόνας, Βάθος &amp; Καμπύλη IASP91)</h2>
+    <h3>Α. Τοπικοί σεισμοί ($\Delta &lt; 600\text{ km}$)</h3>
+    <div class="formula-box">
+      $$t_S - t_P = R\left(\frac{1}{v_S} - \frac{1}{v_P}\right) \implies R = \frac{v_P \cdot v_S}{v_P - v_S}\,(t_S - t_P) \approx \mathbf{8 \times (t_S - t_P)\text{ km}}$$
+    </div>
+    <h3>Β. Διόρθωση Εστιακού Βάθους ($h$)</h3>
+    <p>
+      Επειδή το $R$ είναι η 3D <strong>υποκεντρική</strong> απόσταση, η 2D <strong>επιφανειακή</strong> ακτίνα $\Delta$ πάνω στον χάρτη προκύπτει από το Πυθαγόρειο θεώρημα:
+    </p>
+    <div class="formula-box">
+      $$\Delta = \sqrt{R^2 - h^2}$$
+    </div>
+    <h3>Γ. Τηλεσεισμοί ($\Delta &gt; 600\text{ km}$) — Παγκόσμια Καμπύλη IASP91</h3>
+    <p>Σε μεγάλες αποστάσεις τα κύματα περνούν από τον μανδύα με πολύ μεγαλύτερες ταχύτητες, οπότε η εφαρμογή εφαρμόζει αυτόματα παρεμβολή στον πρότυπο πίνακα <strong>IASP91</strong>:</p>
+    <table>
+      <thead><tr><th>$t_S - t_P$ (s)</th><th>Απόσταση $\Delta$ (km)</th><th>$t_S - t_P$ (s)</th><th>Απόσταση $\Delta$ (km)</th></tr></thead>
+      <tbody>
+        <tr><td>5 s</td><td>40 km</td><td>240 s (4 λ.)</td><td>2.510 km</td></tr>
+        <tr><td>10 s</td><td>81 km</td><td>300 s (5 λ.)</td><td>3.380 km</td></tr>
+        <tr><td>30 s</td><td>255 km</td><td>420 s (7 λ.)</td><td>5.350 km</td></tr>
+        <tr><td>65 s</td><td>580 km</td><td>540 s (9 λ.)</td><td>7.690 km</td></tr>
+        <tr><td>120 s (2 λ.)</td><td>1.130 km</td><td>600 s (10 λ.)</td><td>9.040 km</td></tr>
+        <tr><td>180 s (3 λ.)</td><td>1.780 km</td><td>690 s (11,5 λ.)</td><td>11.119 km</td></tr>
+      </tbody>
+    </table>
+
+    <h2>5. Εντοπισμός Επικέντρου με Τριγωνισμό 3 Σταθμών</h2>
+    <p>
+      Ένας μονοαξονικός σταθμός δίνει έναν κύκλο. Με <strong>3 σταθμούς</strong> (τον δικό μας <code>PROT</code> + 2 επαγγελματικούς σταθμούς από <strong>EIDA/NOA</strong>, <strong>IRIS</strong> ή <strong>GEOFON</strong>), η εφαρμογή βρίσκει το επίκεντρο $(\varphi, \lambda)$ με <strong>μη γραμμικά ελάχιστα τετράγωνα</strong> πάνω στη σφαίρα (Haversine):
+    </p>
+    <div class="formula-box">
+      $$\min_{\varphi,\lambda} \sum_{i=1}^{N}\Big(d_{\text{Haversine}}(\varphi,\lambda;\ \varphi_i,\lambda_i) - \Delta_i\Big)^2, \qquad \text{RMS} = \sqrt{\frac{1}{N}\sum_{i=1}^{N}\big(d_i^{\text{υπολ.}} - \Delta_i\big)^2}$$
+    </div>
+
+    <figure>
+      <img src="images/04_triangulation_map.png" alt="Τριγωνισμός 3 σταθμών στη Λέσβο" />
+      <figcaption>Εικόνα 3: Τριγωνισμός 3 σταθμών (PROT Μυτιλήνη + HL.PRK Αγ. Παρασκευή + HT.CHOS Χίος) με διόρθωση βάθους h = 10 km και κόκκινο διακεκομμένο κύκλο αβεβαιότητας RMS = ±2,34 km.</figcaption>
+    </figure>
+
+    <div class="example">
+      <strong>Λυμένο Παράδειγμα (Εικόνα 3):</strong><br />
+      • Σταθμός 1 (<code>PROT</code> Μυτιλήνη): $S-P = 3{,}7\text{ s} \Rightarrow R_1 = 29{,}6\text{ km}$<br />
+      • Σταθμός 2 (<code>HL.PRK</code> Αγ. Παρασκευή): $S-P = 1{,}4\text{ s} \Rightarrow R_2 = 11{,}2\text{ km}$<br />
+      • Σταθμός 3 (<code>HT.CHOS</code> Χίος): $S-P = 13{,}4\text{ s} \Rightarrow R_3 = 107{,}2\text{ km}$<br />
+      • Με διόρθωση βάθους $h = 10\text{ km}$: <strong>Επίκεντρο = 39.2961°N, 26.3226°E</strong>, Απόσταση από PROT = <strong>29,3 km</strong>, Σφάλμα σύγκλισης <strong>RMS = ±2,34 km</strong>.
+    </div>
+
+    <h2>6. Υπολογισμός Μεγέθους (Ρίχτερ $M_L$ &amp; Διάρκειας $M_d$) &amp; Βαθμονόμηση</h2>
+    <p>Χρησιμοποιείται η <strong>3D υποκεντρική απόσταση</strong> $R = \sqrt{\Delta^2 + h^2}$ (πρότυπο Hutton &amp; Boore / ΕΑΑ) ώστε το $M_L$ να παραμένει ακριβές ακόμα και σε πολύ κοντινούς σεισμούς κάτω από τη Λέσβο:</p>
+    <div class="formula-box">
+      $$M_L = \log_{10}(A_{\text{peak}}) + 1{,}11\,\log_{10}(R) + 0{,}00189\,R + C, \qquad R = \sqrt{\Delta^2 + h^2}$$
+      $$M_d = 2{,}31\,\log_{10}(\tau) + 0{,}0012\,R - 0{,}12$$
+    </div>
+    <p>
+      Όταν αλλάζουμε το Gain της SeismicStream (π.χ. από <code>4bx</code> σε <code>8bx</code>), βαθμονομούμε τη σταθερά $C$ του σταθμού από έναν επιβεβαιωμένο σεισμό EMSC:
+    </p>
+    <div class="formula-box">
+      $$C = M_{\text{EMSC}} - \log_{10}(A_{\text{peak}}) - 1{,}11\,\log_{10}(R) - 0{,}00189\,R$$
+    </div>
+
+    <div class="example">
+      <strong>Αριθμητικός έλεγχος (Εικόνα 4 — $A_{\text{peak}} = 2500\text{ counts}$, $\Delta = 29{,}3\text{ km}$, $h = 10\text{ km} \Rightarrow R = 31{,}0\text{ km}$, $\tau = 40\text{ s}$, $C = -1{,}49$):</strong><br />
+      • $M_L = \log_{10}(2500) + 1{,}11\,\log_{10}(31{,}0) + 0{,}00189(31{,}0) - 1{,}49 = 3{,}398 + 1{,}655 + 0{,}059 - 1{,}49 = \mathbf{3{,}62 \approx M\,3{,}6}$<br />
+      • $M_d = 2{,}31\,\log_{10}(40) + 0{,}0012(31{,}0) - 0{,}12 = 3{,}701 + 0{,}037 - 0{,}12 = \mathbf{3{,}62 \approx M\,3{,}6}$
+    </div>
+
+    <h2>7. Μακροσεισμική Ένταση (EMS-98 / Mercalli I–XII) &amp; Εκτίμηση PGA</h2>
+    <div class="callout">
+      <strong>Διάκριση για το μάθημα:</strong> Το <strong>Μέγεθος ($M_L$)</strong> εκφράζει την ενέργεια στην εστία (ένας αριθμός για όλο τον κόσμο), ενώ η <strong>Ένταση (EMS-98, I–XII)</strong> εκφράζει πόσο αισθητός έγινε ο σεισμός <em>τοπικά στη Μυτιλήνη</em> (μειώνεται με την απόσταση και το βάθος).
+    </div>
+    <div class="formula-box">
+      $$I_{\text{EMS-98}} \approx 1{,}5\,M - 3{,}35\,\log_{10}\!\left(\sqrt{\Delta^2 + h^2}\right) + 2{,}9, \qquad \log_{10}(\text{PGA}_g) \approx 0{,}52\,M - 1{,}35\,\log_{10}\!\left(\sqrt{\Delta^2 + h^2}\right) - 1{,}45$$
+    </div>
+
+    <figure>
+      <img src="images/05_magnitude_intensity.png" alt="Υπολογισμός Μεγέθους Ρίχτερ, Διάρκειας, Έντασης EMS-98 και Βαθμονόμησης" />
+      <figcaption>Εικόνα 4: Αποτελέσματα υπολογισμού Μεγέθους Ρίχτερ (M 3.6), Μεγέθους Διάρκειας (M 3.6), Έντασης στη Μυτιλήνη (III — Ασθενής, PGA ≈ 2,536%g) και Βαθμονόμησης Σταθεράς C.</figcaption>
+    </figure>
+
+    <h2>8. Φασματική Ανάλυση (FFT &amp; Φασματογράφημα dB)</h2>
+    <ul>
+      <li><strong>Φάσμα FFT (0–25 Hz):</strong> Δείχνει ποιες συχνότητες επικράτησαν συνολικά (κυρίαρχη συχνότητα π.χ. <code>2,54 Hz</code>). Επαναλαμβανόμενες κορυφές στα <code>3–4 Hz</code> σε πολλούς σεισμούς αποκαλύπτουν την ιδιοσυχνότητα συντονισμού του σχολικού κτιρίου ($f \approx 10/N_{\text{ορόφων}}$).</li>
+      <li><strong>Φασματογράφημα (Spectrogram dB):</strong> Συνδυάζει Χρόνο × Συχνότητα × Ενέργεια (dB). Επιτρέπει άμεσο διαχωρισμό <em>βήματος/πόρτας</em> (στενή κατακόρυφη γραμμή ψηλά), <em>ηλεκτρικού/μηχανικού βόμβου</em> (οριζόντια γραμμή), <em>κοντινού σεισμού</em> (ενέργεια έως 12 Hz με διαγώνια σβήση coda) και <em>τηλεσεισμού</em> (ενέργεια κάτω από 1–2 Hz).</li>
+    </ul>
+
+    <h2>9. Βήμα-βήμα Φύλλο Εργασίας Τάξης</h2>
+    <ol class="checklist">
+      <li>Εντοπίζω τον σεισμό στον <strong>Ελικογράφο</strong> (κλικ στην κόκκινη κουκκίδα) → ανοίγει στα <strong>🌋 Συμβάντα &amp; P/S</strong>.</li>
+      <li>Κάνω <strong>Zoom</strong> (ροδέλα) και σύρω τις γραμμές <strong>P</strong> &amp; <strong>S</strong> → καταγράφω $t_P$, $t_S$, $S-P$, $A_{\text{peak}}$, διάρκεια $\tau$ και κυρίαρχη συχνότητα FFT.</li>
+      <li>Πατάω <strong>«🎯 Τριγωνισμός &amp; Μέγεθος»</strong> → επιλέγω 2 επιπλέον σταθμούς → <strong>«📡 Λήψη Κυματομορφών»</strong> → τοποθετώ P &amp; S.</li>
+      <li>Ορίζω βάθος $h$ (π.χ. $10\text{ km}$) → πατάω <strong>«🎯 Υπολογισμός Επικέντρου»</strong> → καταγράφω $(\varphi, \lambda)$ και σφάλμα <strong>RMS</strong>.</li>
+      <li>Πατάω <strong>«🧮 Υπολογισμός»</strong> → καταγράφω $M_L$, $M_d$ και ένταση <strong>EMS-98</strong> στη Μυτιλήνη.</li>
+      <li>Επαληθεύω το αποτέλεσμα στην καρτέλα <strong>🌍 Επίσημοι Σεισμοί (EMSC)</strong>!</li>
+    </ol>
+    <footer style="margin-top:28px;padding-top:14px;border-top:1px solid #cbd5e1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;font-size:0.86rem;line-height:1.55;color:#475569">
+      <div style="text-align:center">
+        <div><strong>PROT Seismograph Suite</strong></div>
+        <div>Σεισμογραφικός Σταθμός 1ου Πρότυπου Γυμνασίου Μυτιλήνης &quot;Βύρων Σιβολαπένκο&quot;</div>
+      </div>
+      <div style="text-align:center">
+        <div>Κατασκευή <strong>Ε. ΒΑΛΑΚΟΣ</strong> - Μυτιλήνη 2026</div>
+        <div><a href="mailto:svalakos1@gmail.com" style="color:#0284c7;text-decoration:none">svalakos1@gmail.com</a></div>
+      </div>
+    </footer>
+  </article>
+</body>
+</html>
