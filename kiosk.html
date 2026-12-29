@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PROT — Οθόνη Τάξης &amp; Τηλεματικής Σεισμογράφου</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    :root {
+      --bg: #070d19;
+      --panel: #0f172a;
+      --border: #1e2d48;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --orange: #f97316;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+    .kiosk-shell {
+      height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1.15fr 0.95fr auto;
+      gap: 10px;
+      padding: 10px 14px;
+    }
+    body.embed .kiosk-shell { padding: 6px 8px; gap: 6px; }
+    .k-header {
+      background: linear-gradient(90deg, #0b162d 0%, #122342 100%);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      transition: background 0.25s, border-color 0.25s;
+    }
+    .k-header.alert {
+      background: linear-gradient(90deg, #7f1d1d 0%, #b91c1c 100%);
+      border-color: #f87171;
+      animation: bannerFlash 1.1s ease-in-out infinite;
+    }
+    @keyframes bannerFlash {
+      0%, 100% { box-shadow: 0 0 18px rgba(239, 68, 68, 0.55); }
+      50%      { box-shadow: 0 0 34px rgba(248, 113, 113, 0.95); }
+    }
+    .k-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .k-badge {
+      background: var(--accent);
+      color: #082f49;
+      font-weight: 900;
+      font-size: 1.15rem;
+      padding: 6px 12px;
+      border-radius: 9px;
+      letter-spacing: 0.8px;
+      flex-shrink: 0;
+    }
+    .k-title { font-size: clamp(1rem, 1.5vw, 1.32rem); font-weight: 800; line-height: 1.2; }
+    .k-sub { font-size: 0.82rem; color: var(--muted); }
+    .k-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .k-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      font-family: Consolas, ui-monospace, monospace;
+    }
+    .k-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .k-dot.alert { background: #ffffff; box-shadow: 0 0 10px #fff; }
+    .k-btn {
+      background: #1e293b; color: var(--text); border: 1px solid var(--border);
+      padding: 6px 11px; border-radius: 8px; text-decoration: none; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+    }
+    .k-btn:hover { border-color: var(--accent); color: var(--accent); }
+    body.embed .hide-embed { display: none !important; }
+
+    .k-top-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 10px;
+      min-height: 0;
+    }
+    @media (max-width: 960px) {
+      .k-top-grid { grid-template-columns: 1fr; }
+    }
+    .k-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      position: relative;
+    }
+    .k-card-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+      flex-shrink: 0;
+    }
+    .k-card-hdr h2 { font-size: 0.95rem; font-weight: 700; color: #e2e8f0; }
+    .k-metric { font-family: Consolas, ui-monospace, monospace; font-size: 0.84rem; color: var(--accent); font-weight: 700; }
+    .k-canvas-wrap { flex: 1; min-height: 0; position: relative; }
+    canvas { width: 100%; height: 100%; display: block; border-radius: 8px; }
+    #kMap { flex: 1; min-height: 0; border-radius: 8px; border: 1px solid var(--border); }
+
+    .k-latest-overlay {
+      position: absolute;
+      left: 18px;
+      bottom: 18px;
+      z-index: 600;
+      background: rgba(15, 23, 42, 0.86);
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 10px;
+      padding: 8px 12px;
+      max-width: 340px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+    }
+    .k-latest-mag { font-size: 1.25rem; font-weight: 900; color: #fb923c; }
+    .k-latest-reg { font-size: 0.86rem; font-weight: 700; color: #f8fafc; margin-top: 2px; }
+    .k-latest-meta { font-size: 0.78rem; color: #cbd5e1; margin-top: 2px; }
+
+    .k-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--muted);
+      padding: 0 4px;
+    }
+
+    /* Pulsing radar ring around latest earthquake */
+    .quake-pulse-wrap { position: relative; width: 0; height: 0; pointer-events: none; }
+    .quake-pulse-ring {
+      position: absolute; top: 0; left: 0; width: 42px; height: 42px; border-radius: 50%;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.9), inset 0 0 8px rgba(239, 68, 68, 0.45);
+      animation: quakeBreathe 1.85s ease-in-out infinite;
+    }
+    .quake-pulse-wave {
+      position: absolute; top: 0; left: 0; width: 42px; height: 42px; border-radius: 50%;
+      border: 2px solid #ef4444; background: rgba(239, 68, 68, 0.14);
+      animation: quakePulseWave 2.2s ease-out infinite;
+    }
+    @keyframes quakeBreathe {
+      0%, 100% { transform: translate(-50%, -50%) scale(0.72); opacity: 0.96; }
+      50%      { transform: translate(-50%, -50%) scale(1.28); opacity: 0.45; }
+    }
+    @keyframes quakePulseWave {
+      0%   { transform: translate(-50%, -50%) scale(0.45); opacity: 0.85; }
+      100% { transform: translate(-50%, -50%) scale(2.45); opacity: 0.0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="kiosk-shell">
+    <header class="k-header" id="kHeader">
+      <div class="k-brand">
+        <div class="k-badge" id="kCode">PROT</div>
+        <div>
+          <div class="k-title" id="kName">1ο Πρότυπο Γυμνάσιο Μυτιλήνης «Βύρων Σιβολαπένκο» — Σεισμογραφικός Σταθμός</div>
+          <div class="k-sub" id="kStatusSub">Ζωντανή Παρακολούθηση Σεισμικότητας Αιγαίου &amp; Λέσβου • 50 SPS</div>
+        </div>
+      </div>
+      <div class="k-right">
+        <span class="k-pill"><span class="k-dot" id="kDot"></span><span id="kStateTxt">ΗΡΕΜΙΑ</span></span>
+        <span class="k-pill">STA/LTA: <span id="kStaLta">1.00</span></span>
+        <span class="k-pill" id="kClock">--:--:--</span>
+        <button class="k-btn hide-embed" onclick="toggleFullscreen()" title="Πλήρης Οθόνη">⛶</button>
+        <a class="k-btn hide-embed" href="/">← Πλήρης Εφαρμογή</a>
+      </div>
+    </header>
+
+    <div class="k-top-grid">
+      <!-- Live Waveform -->
+      <section class="k-card">
+        <div class="k-card-hdr">
+          <h2>📈 Ζωντανή Σεισμική Κυματομορφή (Τελευταίο 1 λεπτό)</h2>
+          <span class="k-metric" id="kLiveMeta">Peak: ±0 counts • 50 SPS</span>
+        </div>
+        <div class="k-canvas-wrap">
+          <canvas id="kLiveCanvas"></canvas>
+        </div>
+      </section>
+
+      <!-- Live Aegean Map -->
+      <section class="k-card">
+        <div class="k-card-hdr">
+          <h2>🌍 Πρόσφατοι Επίσημοι Σεισμοί Αιγαίου (EMSC)</h2>
+          <span class="k-metric" id="kEmscCount">—</span>
+        </div>
+        <div id="kMap"></div>
+        <div class="k-latest-overlay" id="kLatestBox" style="display:none">
+          <div style="display:flex;align-items:baseline;gap:8px">
+            <span class="k-latest-mag" id="kLatestMag">M —</span>
+            <span style="font-size:0.76rem;color:#fca5a5;font-weight:700" id="kLatestAge">Πιο πρόσφατος</span>
+          </div>
+          <div class="k-latest-reg" id="kLatestReg">—</div>
+          <div class="k-latest-meta" id="kLatestMeta">—</div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Bottom Full-Width Helicorder -->
+    <section class="k-card">
+      <div class="k-card-hdr">
+        <h2 id="kHeliTitle">📜 Ελικογράφος Σταθμού (Τελευταίες 8 ώρες • UTC &amp; Ώρα Ελλάδας)</h2>
+        <span class="k-metric" id="kHeliHint">Πράσινη κουκκίδα = Τώρα • Κόκκινες κουκκίδες = Καταγεγραμμένα συμβάντα</span>
+      </div>
+      <div class="k-canvas-wrap">
+        <canvas id="kHeliCanvas"></canvas>
+      </div>
+    </section>
+
+    <footer class="k-footer">
+      <span><strong>PROT Seismograph Suite</strong> • Οθόνη Τάξης &amp; Τηλεματικής</span>
+      <span>Κατασκευή Ε. ΒΑΛΑΚΟΣ - Μυτιλήνη 2026</span>
+    </footer>
+  </div>
+
+  <script>
+    const qs = new URLSearchParams(window.location.search);
+    if (qs.get("embed") === "1") document.body.classList.add("embed");
+    const HELI_HOURS = Math.max(4, Math.min(24, parseInt(qs.get("hours") || "8", 10) || 8));
+    const HELI_THEME = (qs.get("theme") || "paper").toLowerCase();
+    document.getElementById("kHeliTitle").textContent =
+      `📜 Ελικογράφος Σταθμού (Τελευταίες ${HELI_HOURS} ώρες • UTC & Ώρα Ελλάδας)`;
+
+    let RUNTIME = "local";
+    let staMeta = { code: "PROT", name: "1ο Πρότυπο Γυμνάσιο Μυτιλήνης", latitude: 39.104, longitude: 26.5546 };
+    let liveVals = [];
+    let liveFs = 50;
+    let inTrigger = false;
+    let heliRows = [];
+    let eventsList = [];
+    let kMap = null, kLayer = null;
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const loc = now.toLocaleTimeString("el-GR", { hour12: false });
+      const utc = now.toISOString().substring(11, 16);
+      document.getElementById("kClock").textContent = `${loc} (UTC ${utc})`;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function setupCanvas(c) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(200, c.clientWidth || 600);
+      const h = Math.max(100, c.clientHeight || 200);
+      c.width = Math.round(w * dpr);
+      c.height = Math.round(h * dpr);
+      const ctx = c.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w, h };
+    }
+
+    function drawLive() {
+      const c = document.getElementById("kLiveCanvas");
+      if (!c) return;
+      const { ctx, w, h } = setupCanvas(c);
+      ctx.fillStyle = "#060c18";
+      ctx.fillRect(0, 0, w, h);
+
+      const padL = 52, padR = 12, padT = 14, padB = 22;
+      const pw = w - padL - padR, ph = h - padT - padB;
+      const cy = padT + ph / 2;
+
+      // Grid
+      ctx.strokeStyle = "#16243d";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(padL, padT, pw, ph);
+      for (let i = 1; i < 6; i++) {
+        const x = padL + (i / 6) * pw;
+        ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + ph); ctx.stroke();
+      }
+      ctx.strokeStyle = "#263b60";
+      ctx.beginPath(); ctx.moveTo(padL, cy); ctx.lineTo(padL + pw, cy); ctx.stroke();
+
+      if (!liveVals.length) return;
+
+      let peak = 25;
+      for (let i = 0; i < liveVals.length; i++) {
+        const a = Math.abs(liveVals[i]);
+        if (a > peak) peak = a;
+      }
+      const yMax = Math.max(40, peak * 1.18);
+      const fsLabel = RUNTIME === "local" ? `${Math.round(liveFs)} SPS` : `${Math.round(liveFs)} SPS • Cloud Live`;
+      document.getElementById("kLiveMeta").textContent = `Peak: ±${Math.round(peak)} counts • ${fsLabel}`;
+
+      ctx.fillStyle = "#8ba0bd";
+      ctx.font = "11px Consolas, monospace";
+      ctx.textAlign = "right";
+      ctx.fillText(`+${Math.round(yMax)}`, padL - 6, padT + 10);
+      ctx.fillText("0", padL - 6, cy + 4);
+      ctx.fillText(`-${Math.round(yMax)}`, padL - 6, padT + ph);
+      ctx.textAlign = "left";
+
+      const n = liveVals.length;
+      const col = inTrigger ? "#fb923c" : "#38bdf8";
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 1.6;
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      const step = Math.max(1, Math.floor(n / 1800));
+      let started = false;
+      for (let i = 0; i < n; i += step) {
+        const x = padL + (i / Math.max(1, n - 1)) * pw;
+        const y = cy - Math.max(-1, Math.min(1, liveVals[i] / yMax)) * (ph / 2 - 4);
+        if (!started) { ctx.moveTo(x, y); started = true; }
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+
+    function drawHeli() {
+      const c = document.getElementById("kHeliCanvas");
+      if (!c) return;
+      const { ctx, w, h } = setupCanvas(c);
+      const isPaper = HELI_THEME !== "dark";
+      const bgA = isPaper ? "#ffffff" : "#060c18";
+      const bgB = isPaper ? "#f8fafc" : "#0a1324";
+      const border = isPaper ? "#cbd5e1" : "#1e2e4a";
+      const txtMain = isPaper ? "#0f172a" : "#cbd5e1";
+      const txtMuted = isPaper ? "#64748b" : "#7c91b0";
+      const pal = isPaper
+        ? ["#0f172a", "#1d4ed8", "#047857", "#991b1b"]
+        : ["#38bdf8", "#818cf8", "#34d399", "#f472b6"];
+
+      ctx.fillStyle = bgA;
+      ctx.fillRect(0, 0, w, h);
+
+      const rows = heliRows.slice(-HELI_HOURS);
+      const nRows = Math.max(1, rows.length || HELI_HOURS);
+      const padL = 94, padR = 14, padT = 10, padB = 22;
+      const pw = w - padL - padR, ph = h - padT - padB;
+      const rowH = ph / nRows;
+
+      for (let idx = 0; idx < nRows; idx++) {
+        ctx.fillStyle = idx % 2 === 0 ? bgA : bgB;
+        ctx.fillRect(padL, padT + idx * rowH, pw, rowH);
+      }
+
+      for (let m = 0; m <= 60; m += 5) {
+        const x = padL + (m / 60) * pw;
+        ctx.strokeStyle = m % 15 === 0 ? border : (isPaper ? "#e2e8f0" : "#132038");
+        ctx.lineWidth = m % 15 === 0 ? 1 : 0.6;
+        ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + ph); ctx.stroke();
+        ctx.fillStyle = txtMain;
+        ctx.font = "10.5px Consolas, monospace";
+        ctx.textAlign = m === 0 ? "left" : (m === 60 ? "right" : "center");
+        ctx.fillText(`:${String(m).padStart(2, "0")}`, x, h - 6);
+      }
+      ctx.textAlign = "left";
+      ctx.strokeStyle = border;
+      ctx.strokeRect(padL, padT, pw, ph);
+
+      const baseScale = 600;
+      let liveDot = null;
+      rows.forEach((row, idx) => {
+        const cy = padT + (idx + 0.5) * rowH;
+        const halfR = rowH * 0.45;
+        let locLbl = "";
+        if (row.hour_start_utc) {
+          const d = new Date(row.hour_start_utc);
+          locLbl = `(${String(d.getHours()).padStart(2, "0")}:00)`;
+        }
+        ctx.font = "bold 11px Consolas, monospace";
+        ctx.fillStyle = txtMain;
+        ctx.fillText(row.hour_label || "", 8, cy + 4);
+        ctx.font = "9.5px Consolas, monospace";
+        ctx.fillStyle = txtMuted;
+        ctx.fillText(locLbl, 48, cy + 4);
+
+        const p1 = (row.p1 && row.p1.length) ? row.p1 : row.mins;
+        const p2 = (row.p2 && row.p2.length) ? row.p2 : row.maxs;
+        if (p1 && p2 && p1.length === p2.length) {
+          const n = p1.length;
+          const stepPx = pw / Math.max(1, n);
+          ctx.strokeStyle = pal[idx % pal.length];
+          ctx.lineWidth = 1.05;
+          ctx.beginPath();
+          let pen = false, lx = null, ly = null;
+          for (let i = 0; i < n; i++) {
+            const a = p1[i], b = p2[i];
+            if (a == null || b == null) { pen = false; continue; }
+            const xc = padL + ((i + 0.5) / n) * pw;
+            const y1 = cy - Math.max(-1, Math.min(1, a / baseScale)) * halfR;
+            const y2 = cy - Math.max(-1, Math.min(1, b / baseScale)) * halfR;
+            if (!pen) { ctx.moveTo(xc - stepPx * 0.25, y1); pen = true; }
+            else ctx.lineTo(xc - stepPx * 0.25, y1);
+            ctx.lineTo(xc + stepPx * 0.25, y2);
+            lx = xc + stepPx * 0.25; ly = y2;
+          }
+          ctx.stroke();
+          if (idx === nRows - 1 && lx !== null) liveDot = { x: lx, y: ly };
+        }
+
+        // Red event markers
+        const hStart = row.hour_start_utc ? Date.parse(row.hour_start_utc) : NaN;
+        if (!isNaN(hStart)) {
+          eventsList.forEach(ev => {
+            const ems = Date.parse(ev.trigger_utc);
+            if (ems >= hStart && ems < hStart + 3600000) {
+              const ex = padL + ((ems - hStart) / 3600000) * pw;
+              ctx.fillStyle = "#ef4444";
+              ctx.beginPath(); ctx.arc(ex, cy - halfR + 4, 4, 0, Math.PI * 2); ctx.fill();
+            }
+          });
+        }
+      });
+
+      if (liveDot) {
+        ctx.fillStyle = "rgba(34,197,94,0.3)";
+        ctx.beginPath(); ctx.arc(liveDot.x, liveDot.y, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#22c55e";
+        ctx.beginPath(); ctx.arc(liveDot.x, liveDot.y, 3.5, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    function getAgeInfo(originUtc) {
+      const ms = originUtc ? Date.parse(originUtc.endsWith("Z") || originUtc.includes("+") ? originUtc : originUtc + "Z") : NaN;
+      if (isNaN(ms)) return { fill: "#94a3b8", label: "—" };
+      const min = Math.max(0, (Date.now() - ms) / 60000);
+      const hr = min / 60, day = hr / 24;
+      const label = min < 60 ? `πριν από ${Math.max(1, Math.round(min))} λ.` : hr < 24 ? `πριν από ${Math.round(hr)} ώρ.` : `πριν από ${Math.round(day)} ημ.`;
+      const fill = hr <= 1 ? "#ef4444" : hr <= 24 ? "#f97316" : day <= 3 ? "#facc15" : day <= 7 ? "#4ade80" : "#818cf8";
+      return { fill, label };
+    }
+
+    function renderMap(emscData) {
+      const evs = (emscData && emscData.events) || [];
+      document.getElementById("kEmscCount").textContent = `${evs.length} σεισμοί (7 ημ.)`;
+      if (!kMap) {
+        const initZoom = parseFloat(qs.get("zoom") || "5") || 5;
+        kMap = L.map("kMap", { zoomControl: false, attributionControl: false, zoomSnap: 0.25 }).setView([37.5, 26.5], initZoom);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(kMap);
+        kLayer = L.layerGroup().addTo(kMap);
+      }
+      kLayer.clearLayers();
+      L.circleMarker([staMeta.latitude, staMeta.longitude], { radius: 7, color: "#fff", weight: 2, fillColor: "#38bdf8", fillOpacity: 1 }).addTo(kLayer);
+
+      evs.slice().reverse().forEach((e, revIdx) => {
+        const isLatest = revIdx === evs.length - 1;
+        const age = getAgeInfo(e.origin_utc);
+        const m = Number(e.magnitude) || 2;
+        if (isLatest) {
+          const pulse = L.divIcon({ className: "", html: `<div class="quake-pulse-wrap"><div class="quake-pulse-wave"></div><div class="quake-pulse-ring"></div></div>`, iconSize: [0, 0] });
+          L.marker([e.latitude, e.longitude], { icon: pulse, interactive: false, zIndexOffset: 900 }).addTo(kLayer);
+        }
+        const sz = m >= 5 ? 24 : m >= 4 ? 17 : m >= 3 ? 14 : 10;
+        const svg = m >= 5
+          ? `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24"><polygon points="12,1.6 15.1,8.1 22.2,9.0 17.0,14.0 18.3,21.1 12,17.6 5.7,21.1 7.0,14.0 1.8,9.0 8.9,8.1" fill="${age.fill}" stroke="#fff" stroke-width="1.8"/></svg>`
+          : m >= 4
+            ? `<svg width="${sz}" height="${sz}" viewBox="0 0 20 20"><rect x="2.5" y="2.5" width="15" height="15" rx="3" fill="${age.fill}" stroke="#fff" stroke-width="1.6"/></svg>`
+            : `<svg width="${sz}" height="${sz}" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="${age.fill}" stroke="${isLatest ? '#fff' : '#0f172a'}" stroke-width="${isLatest ? 2.2 : 1.3}"/></svg>`;
+        L.marker([e.latitude, e.longitude], { icon: L.divIcon({ className: "", html: svg, iconSize: [sz, sz], iconAnchor: [sz / 2, sz / 2] }), zIndexOffset: isLatest ? 1000 : Math.round(m * 30) }).addTo(kLayer);
+      });
+
+      const latest = evs[0];
+      const box = document.getElementById("kLatestBox");
+      if (latest) {
+        const age = getAgeInfo(latest.origin_utc);
+        box.style.display = "block";
+        document.getElementById("kLatestMag").textContent = `M ${latest.magnitude}`;
+        document.getElementById("kLatestAge").textContent = `🆕 ${age.label}`;
+        document.getElementById("kLatestReg").textContent = latest.region || "Αιγαίο";
+        document.getElementById("kLatestMeta").textContent =
+          `Απόσταση: ${latest.distance_km} km • Βάθος: ${latest.depth_km} km • ${(latest.origin_utc || "").replace("T", " ").substring(11, 19)} UTC`;
+      } else {
+        box.style.display = "none";
+      }
+    }
+
+    function applyStatus(st) {
+      if (st.station) {
+        staMeta = st.station;
+        document.getElementById("kCode").textContent = staMeta.code || "PROT";
+        document.getElementById("kName").textContent = `${staMeta.name} — Σεισμογραφικός Σταθμός`;
+      }
+      const acq = st.acquisition || st.status || {};
+      inTrigger = !!acq.in_trigger;
+      const hdr = document.getElementById("kHeader");
+      const dot = document.getElementById("kDot");
+      const txt = document.getElementById("kStateTxt");
+      document.getElementById("kStaLta").textContent = (acq.sta_lta_ratio || 1.0).toFixed(2);
+      if (inTrigger) {
+        hdr.classList.add("alert");
+        dot.classList.add("alert");
+        txt.textContent = "🚨 ΚΑΤΑΓΡΑΦΗ ΣΕΙΣΜΟΥ!";
+      } else {
+        hdr.classList.remove("alert");
+        dot.classList.remove("alert");
+        txt.textContent = "ΗΡΕΜΙΑ";
+      }
+    }
+
+    async function refreshLocal() {
+      const [rSt, rLv, rHl, rEv, rEm] = await Promise.all([
+        fetch("/api/status"),
+        fetch("/api/live?seconds=60"),
+        fetch(`/api/helicorder?hours=${HELI_HOURS}`),
+        fetch("/api/events?limit=25"),
+        fetch("/api/emsc"),
+      ]);
+      if (rSt.ok) applyStatus(await rSt.json());
+      if (rLv.ok) {
+        const d = await rLv.json();
+        liveVals = d.filtered || [];
+        liveFs = d.sample_rate || 50;
+        drawLive();
+      }
+      if (rHl.ok) { heliRows = (await rHl.json()).rows || []; drawHeli(); }
+      if (rEv.ok) { eventsList = (await rEv.json()).events || []; drawHeli(); }
+      if (rEm.ok) renderMap(await rEm.json());
+    }
+
+    const kCloudStream = {
+      history: [], queue: [], qHead: 0, fs: 25, lastSnapEndEpoch: 0, frac: 0, initialized: false, timer: null,
+    };
+
+    function tickKioskCloud() {
+      const avail = kCloudStream.queue.length - kCloudStream.qHead;
+      if (avail <= 0) return;
+      const fs = kCloudStream.fs || 25;
+      const qSec = avail / fs;
+      let speed = qSec > 42 ? 1.28 : qSec > 32 ? 1.08 : qSec < 4 ? 0.72 : 1.0;
+      kCloudStream.frac += fs * 0.1 * speed;
+      let take = Math.floor(kCloudStream.frac);
+      if (take < 1) return;
+      take = Math.min(take, avail);
+      kCloudStream.frac -= take;
+      for (let i = 0; i < take; i++) kCloudStream.history.push(kCloudStream.queue[kCloudStream.qHead++]);
+      if (kCloudStream.qHead > 2000) {
+        kCloudStream.queue = kCloudStream.queue.slice(kCloudStream.qHead);
+        kCloudStream.qHead = 0;
+      }
+      const maxPts = Math.round(60 * fs);
+      if (kCloudStream.history.length > maxPts * 2) {
+        kCloudStream.history = kCloudStream.history.slice(kCloudStream.history.length - maxPts * 2);
+      }
+      liveVals = kCloudStream.history.slice(-maxPts);
+      liveFs = fs;
+      drawLive();
+    }
+
+    function ingestKioskCloud(d) {
+      const lv = d.live || {};
+      const vals = lv.values || [];
+      if (!vals.length) return;
+      let effFs = Number(lv.sample_rate) || 25;
+      const endEpoch = lv.end_epoch
+        ? Number(lv.end_epoch)
+        : (d.generated_utc ? Date.parse(d.generated_utc) / 1000 : Date.now() / 1000);
+      if (!lv.end_epoch && lv.start_utc && vals.length > 50) {
+        const span = endEpoch - Date.parse(lv.start_utc) / 1000;
+        if (span > 25 && Math.abs(vals.length / span - effFs) > 4) effFs = vals.length / span;
+      }
+      const deltaSec = endEpoch - kCloudStream.lastSnapEndEpoch;
+      if (!kCloudStream.initialized || deltaSec >= 105 || Math.abs(effFs - kCloudStream.fs) >= 0.8) {
+        const holdSec = Math.min(30, Math.max(10, Math.floor((vals.length / effFs) * 0.25)));
+        const holdN = Math.min(Math.max(1, Math.round(holdSec * effFs)), Math.max(0, vals.length - Math.round(10 * effFs)));
+        kCloudStream.history = vals.slice(0, vals.length - holdN);
+        kCloudStream.queue = vals.slice(vals.length - holdN);
+        kCloudStream.qHead = 0;
+        kCloudStream.fs = effFs;
+        kCloudStream.lastSnapEndEpoch = endEpoch;
+        kCloudStream.frac = 0;
+        kCloudStream.initialized = true;
+        liveVals = kCloudStream.history.slice(-Math.round(60 * effFs));
+        liveFs = effFs;
+        drawLive();
+        if (!kCloudStream.timer) kCloudStream.timer = setInterval(tickKioskCloud, 100);
+      } else if (deltaSec > 0.25) {
+        const newCount = Math.min(vals.length, Math.max(1, Math.round(deltaSec * effFs)));
+        const fresh = vals.slice(vals.length - newCount);
+        for (let i = 0; i < fresh.length; i++) kCloudStream.queue.push(fresh[i]);
+        kCloudStream.lastSnapEndEpoch = endEpoch;
+      }
+    }
+
+    async function refreshSnapshot(url) {
+      const r = await fetch(url);
+      if (!r.ok) return;
+      const d = await r.json();
+      applyStatus(d);
+      if (d.live) ingestKioskCloud(d);
+      heliRows = d.helicorder || [];
+      eventsList = d.events || [];
+      drawHeli();
+      renderMap(d.emsc || {});
+    }
+
+    async function boot() {
+      try {
+        const r = await fetch("/api/status");
+        if (r.ok) {
+          RUNTIME = "local";
+          await refreshLocal();
+          // Real-time SSE waveform updates
+          const es = new EventSource("/api/stream");
+          es.onmessage = (ev) => {
+            const c = JSON.parse(ev.data);
+            liveVals.push(...(c.values || []));
+            const maxPts = Math.round(60 * (c.fs || 50));
+            if (liveVals.length > maxPts) liveVals = liveVals.slice(-maxPts);
+            document.getElementById("kStaLta").textContent = (c.sta_lta || 1.0).toFixed(2);
+            drawLive();
+          };
+          setInterval(async () => {
+            const rs = await fetch("/api/status");
+            if (rs.ok) applyStatus(await rs.json());
+          }, 2500);
+          setInterval(async () => {
+            const rh = await fetch(`/api/helicorder?hours=${HELI_HOURS}`);
+            if (rh.ok) { heliRows = (await rh.json()).rows || []; drawHeli(); }
+            const re = await fetch("/api/events?limit=25");
+            if (re.ok) { eventsList = (await re.json()).events || []; drawHeli(); }
+          }, 15000);
+          setInterval(async () => {
+            const rm = await fetch("/api/emsc");
+            if (rm.ok) renderMap(await rm.json());
+          }, 60000);
+          return;
+        }
+      } catch (_) {}
+
+      // Fallback to Netlify Blobs or static FTP snapshot
+      try {
+        const rn = await fetch("/.netlify/functions/feed");
+        if (rn.ok) {
+          RUNTIME = "netlify";
+          await refreshSnapshot("/.netlify/functions/feed");
+          setInterval(() => refreshSnapshot("/.netlify/functions/feed"), 20000);
+          return;
+        }
+      } catch (_) {}
+
+      RUNTIME = "static";
+      await refreshSnapshot("./data/feed.json");
+      setInterval(() => refreshSnapshot("./data/feed.json"), 30000);
+    }
+
+    window.addEventListener("resize", () => { drawLive(); drawHeli(); if (kMap) kMap.invalidateSize(); });
+    boot();
+  </script>
+</body>
+</html>
