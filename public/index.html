@@ -1268,14 +1268,17 @@
       document.getElementById("kpiStaLta").textContent = (st.sta_lta_ratio || 1).toFixed(2);
       document.getElementById("kpiPubStatus").textContent = RUNTIME === "netlify" ? "Netlify Blobs Live" : "Static FTP Feed";
 
-      if (snap.live && snap.live.values) {
-        liveBuffer = snap.live.values;
-        liveSampleRate = snap.live.sample_rate || 50;
+      if (snap.live && snap.live.values && snap.live.values.length) {
+        ingestCloudLiveSnapshot(snap);
         liveFft = snap.live.fft || liveFft;
         document.getElementById("kpiDomHz").textContent = (liveFft.dominant_hz || 0) + " Hz";
-        drawLive();
         drawFft("canvasLiveFft", liveFft);
       }
+      if (snap.filter_band_hz) {
+        document.getElementById("kpiFilterBand").textContent = `Φίλτρο: ${snap.filter_band_hz[0]}–${snap.filter_band_hz[1]} Hz`;
+      }
+      liveInTrigger = !!st.in_trigger;
+      document.getElementById("kpiTrigState").textContent = liveInTrigger ? "⚠️ Ενεργή Καταγραφή!" : "Κανονική Ροή";
       if (snap.helicorder) {
         heliRows = snap.helicorder;
         drawHelicorder();
@@ -1386,8 +1389,115 @@
       return d.toLocaleTimeString("el-GR", { hour12: false });
     }
 
+    // Smooth delayed playback buffer for Netlify Cloud / Static FTP snapshots
+    const cloudStream = {
+      history: [],
+      queue: [],
+      qHead: 0,
+      fs: 25,
+      sensorFs: 50,
+      endEpoch: 0,
+      lastSnapEndEpoch: 0,
+      frac: 0,
+      initialized: false,
+      timer: null,
+    };
+
+    function updateCloudVisibleBuffer() {
+      const winSec = getLiveWindowSec();
+      const maxPts = Math.max(10, Math.round(winSec * (cloudStream.fs || 25)));
+      const h = cloudStream.history;
+      liveBuffer = h.length > maxPts ? h.slice(h.length - maxPts) : h.slice();
+      liveSampleRate = cloudStream.fs || 25;
+      liveEndTs = cloudStream.endEpoch || (Date.now() / 1000);
+    }
+
+    function tickCloudStream() {
+      const avail = cloudStream.queue.length - cloudStream.qHead;
+      if (avail <= 0) return;
+      const fs = cloudStream.fs || 25;
+      const qSec = avail / fs;
+      let speed = 1.0;
+      if (qSec > 42) speed = 1.28;
+      else if (qSec > 32) speed = 1.08;
+      else if (qSec < 4) speed = 0.72;
+
+      cloudStream.frac += fs * 0.1 * speed;
+      let take = Math.floor(cloudStream.frac);
+      if (take < 1) return;
+      take = Math.min(take, avail);
+      cloudStream.frac -= take;
+
+      for (let i = 0; i < take; i++) {
+        cloudStream.history.push(cloudStream.queue[cloudStream.qHead++]);
+      }
+      if (cloudStream.qHead > 2000) {
+        cloudStream.queue = cloudStream.queue.slice(cloudStream.qHead);
+        cloudStream.qHead = 0;
+      }
+      const maxHist = Math.round(240 * fs);
+      if (cloudStream.history.length > maxHist) {
+        cloudStream.history = cloudStream.history.slice(cloudStream.history.length - maxHist);
+      }
+      cloudStream.endEpoch += take / fs;
+      updateCloudVisibleBuffer();
+      drawLive();
+    }
+
+    function ingestCloudLiveSnapshot(snap) {
+      const lv = snap.live;
+      const vals = lv.values || [];
+      if (!vals.length) return;
+
+      let effFs = Number(lv.sample_rate) || 25;
+      let endEpoch = lv.end_epoch
+        ? Number(lv.end_epoch)
+        : (snap.generated_utc ? Date.parse(snap.generated_utc) / 1000 : Date.now() / 1000);
+
+      // Backwards-compat: older snapshots sent 1200 pts over 120s labeled 50 SPS -> infer true rate
+      if (!lv.end_epoch && lv.start_utc && vals.length > 50) {
+        const startEp = Date.parse(lv.start_utc) / 1000;
+        const span = endEpoch - startEp;
+        if (span > 25 && Math.abs(vals.length / span - effFs) > 4) {
+          effFs = vals.length / span;
+        }
+      }
+      cloudStream.sensorFs = Number(lv.sensor_sample_rate) || 50;
+
+      const deltaSec = endEpoch - cloudStream.lastSnapEndEpoch;
+      const canAppend = cloudStream.initialized && deltaSec > 0.25 && deltaSec < 105 && Math.abs(effFs - cloudStream.fs) < 0.8;
+
+      if (!cloudStream.initialized || deltaSec >= 105 || Math.abs(effFs - cloudStream.fs) >= 0.8) {
+        const totalSec = vals.length / effFs;
+        const holdSec = Math.min(30, Math.max(10, Math.floor(totalSec * 0.25)));
+        const holdN = Math.min(Math.max(1, Math.round(holdSec * effFs)), Math.max(0, vals.length - Math.round(10 * effFs)));
+        cloudStream.history = vals.slice(0, vals.length - holdN);
+        cloudStream.queue = vals.slice(vals.length - holdN);
+        cloudStream.qHead = 0;
+        cloudStream.fs = effFs;
+        cloudStream.endEpoch = endEpoch - (holdN / effFs);
+        cloudStream.lastSnapEndEpoch = endEpoch;
+        cloudStream.frac = 0;
+        cloudStream.initialized = true;
+        updateCloudVisibleBuffer();
+        drawLive();
+        if (!cloudStream.timer) {
+          cloudStream.timer = setInterval(tickCloudStream, 100);
+        }
+      } else if (canAppend) {
+        const newCount = Math.min(vals.length, Math.max(1, Math.round(deltaSec * effFs)));
+        const fresh = vals.slice(vals.length - newCount);
+        for (let i = 0; i < fresh.length; i++) cloudStream.queue.push(fresh[i]);
+        cloudStream.lastSnapEndEpoch = endEpoch;
+      }
+    }
+
     async function fetchLiveWindow() {
-      if (RUNTIME !== "local") return;
+      if (RUNTIME !== "local") {
+        updateCloudVisibleBuffer();
+        drawLive();
+        return;
+      }
       const winSec = getLiveWindowSec();
       const r = await fetch(`/api/live?seconds=${winSec}`);
       if (!r.ok) return;
@@ -1616,8 +1726,11 @@
       ctx.fillText("counts", 10, 14);
       ctx.textAlign = "right";
       ctx.fillStyle = liveInTrigger ? "#fdba74" : "#bae6fd";
+      const fsDisp = RUNTIME === "local"
+        ? `${Math.round(liveSampleRate)} SPS`
+        : `${Math.round(liveSampleRate)} SPS (Cloud Live)`;
       ctx.fillText(
-        `Peak: ±${Math.round(peakVal)}  |  RMS: ${rms.toFixed(1)}  |  ${liveSampleRate} SPS`,
+        `Peak: ±${Math.round(peakVal)}  |  RMS: ${rms.toFixed(1)}  |  ${fsDisp}`,
         w - padR,
         14
       );

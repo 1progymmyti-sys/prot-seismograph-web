@@ -308,7 +308,8 @@
         if (a > peak) peak = a;
       }
       const yMax = Math.max(40, peak * 1.18);
-      document.getElementById("kLiveMeta").textContent = `Peak: ±${Math.round(peak)} counts • ${liveFs} SPS`;
+      const fsLabel = RUNTIME === "local" ? `${Math.round(liveFs)} SPS` : `${Math.round(liveFs)} SPS • Cloud Live`;
+      document.getElementById("kLiveMeta").textContent = `Peak: ±${Math.round(peak)} counts • ${fsLabel}`;
 
       ctx.fillStyle = "#8ba0bd";
       ctx.font = "11px Consolas, monospace";
@@ -537,12 +538,76 @@
       if (rEm.ok) renderMap(await rEm.json());
     }
 
+    const kCloudStream = {
+      history: [], queue: [], qHead: 0, fs: 25, lastSnapEndEpoch: 0, frac: 0, initialized: false, timer: null,
+    };
+
+    function tickKioskCloud() {
+      const avail = kCloudStream.queue.length - kCloudStream.qHead;
+      if (avail <= 0) return;
+      const fs = kCloudStream.fs || 25;
+      const qSec = avail / fs;
+      let speed = qSec > 42 ? 1.28 : qSec > 32 ? 1.08 : qSec < 4 ? 0.72 : 1.0;
+      kCloudStream.frac += fs * 0.1 * speed;
+      let take = Math.floor(kCloudStream.frac);
+      if (take < 1) return;
+      take = Math.min(take, avail);
+      kCloudStream.frac -= take;
+      for (let i = 0; i < take; i++) kCloudStream.history.push(kCloudStream.queue[kCloudStream.qHead++]);
+      if (kCloudStream.qHead > 2000) {
+        kCloudStream.queue = kCloudStream.queue.slice(kCloudStream.qHead);
+        kCloudStream.qHead = 0;
+      }
+      const maxPts = Math.round(60 * fs);
+      if (kCloudStream.history.length > maxPts * 2) {
+        kCloudStream.history = kCloudStream.history.slice(kCloudStream.history.length - maxPts * 2);
+      }
+      liveVals = kCloudStream.history.slice(-maxPts);
+      liveFs = fs;
+      drawLive();
+    }
+
+    function ingestKioskCloud(d) {
+      const lv = d.live || {};
+      const vals = lv.values || [];
+      if (!vals.length) return;
+      let effFs = Number(lv.sample_rate) || 25;
+      const endEpoch = lv.end_epoch
+        ? Number(lv.end_epoch)
+        : (d.generated_utc ? Date.parse(d.generated_utc) / 1000 : Date.now() / 1000);
+      if (!lv.end_epoch && lv.start_utc && vals.length > 50) {
+        const span = endEpoch - Date.parse(lv.start_utc) / 1000;
+        if (span > 25 && Math.abs(vals.length / span - effFs) > 4) effFs = vals.length / span;
+      }
+      const deltaSec = endEpoch - kCloudStream.lastSnapEndEpoch;
+      if (!kCloudStream.initialized || deltaSec >= 105 || Math.abs(effFs - kCloudStream.fs) >= 0.8) {
+        const holdSec = Math.min(30, Math.max(10, Math.floor((vals.length / effFs) * 0.25)));
+        const holdN = Math.min(Math.max(1, Math.round(holdSec * effFs)), Math.max(0, vals.length - Math.round(10 * effFs)));
+        kCloudStream.history = vals.slice(0, vals.length - holdN);
+        kCloudStream.queue = vals.slice(vals.length - holdN);
+        kCloudStream.qHead = 0;
+        kCloudStream.fs = effFs;
+        kCloudStream.lastSnapEndEpoch = endEpoch;
+        kCloudStream.frac = 0;
+        kCloudStream.initialized = true;
+        liveVals = kCloudStream.history.slice(-Math.round(60 * effFs));
+        liveFs = effFs;
+        drawLive();
+        if (!kCloudStream.timer) kCloudStream.timer = setInterval(tickKioskCloud, 100);
+      } else if (deltaSec > 0.25) {
+        const newCount = Math.min(vals.length, Math.max(1, Math.round(deltaSec * effFs)));
+        const fresh = vals.slice(vals.length - newCount);
+        for (let i = 0; i < fresh.length; i++) kCloudStream.queue.push(fresh[i]);
+        kCloudStream.lastSnapEndEpoch = endEpoch;
+      }
+    }
+
     async function refreshSnapshot(url) {
       const r = await fetch(url);
       if (!r.ok) return;
       const d = await r.json();
       applyStatus(d);
-      if (d.live) { liveVals = d.live.values || []; liveFs = d.live.sample_rate || 50; drawLive(); }
+      if (d.live) ingestKioskCloud(d);
       heliRows = d.helicorder || [];
       eventsList = d.events || [];
       drawHeli();
