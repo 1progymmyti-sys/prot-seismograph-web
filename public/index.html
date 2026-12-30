@@ -556,12 +556,19 @@
               <button class="btn" onclick="zoomWaveCanvas('canvasEvWave', 0.55)" title="Zoom In">🔍+</button>
               <button class="btn" onclick="zoomWaveCanvas('canvasEvWave', 1.8)" title="Zoom Out">🔍−</button>
               <button class="btn" onclick="resetWaveZoom('canvasEvWave')" title="Επαναφορά Zoom">↺</button>
-              <button class="btn green" id="btnSonifyEv" onclick="playSeismoAudio('event')" title="Ακρόαση του σεισμού (επιταχυμένη κυματομορφή — Seismic Sonification)">🔊 Άκουσε τον Σεισμό</button>
-              <select id="sonifySpeed" title="Ταχύτητα επιτάχυνσης ήχου (Seismic Sonification)" style="padding:4px 7px;font-size:0.78rem">
-                <option value="25">×25</option>
-                <option value="40" selected>×40</option>
-                <option value="60">×60</option>
+              <button class="btn green" id="btnSonifyEv" onclick="toggleSeismoAudio('event')" title="Ακρόαση του σεισμού (Seismic Sonification)">🔊 Άκουσε τον Σεισμό</button>
+              <select id="sonifyMode" title="Προφίλ ήχου σεισμού" style="padding:4px 7px;font-size:0.78rem">
+                <option value="rumble" selected>🌋 Γήινη Βουή</option>
+                <option value="edu">🎓 Εκπαιδ. (P/S)</option>
+                <option value="scientific">🔬 Επιστημονική</option>
               </select>
+              <select id="sonifySpeed" title="Ταχύτητα επιτάχυνσης ήχου" style="padding:4px 7px;font-size:0.78rem">
+                <option value="10">×10</option>
+                <option value="15" selected>×15</option>
+                <option value="25">×25</option>
+                <option value="40">×40</option>
+              </select>
+              <button class="btn" id="btnSonifyWavEv" onclick="downloadSeismoWav('event')" title="Λήψη του ήχου του σεισμού σε αρχείο WAV">💾 WAV</button>
               <label class="inline" title="Προβολή θεωρητικών γραμμών άφιξης IASP91 (P, S &amp; Επιφανειακά Rayleigh LR) πάνω στην κυματομορφή">
                 <input type="checkbox" id="evShowPhases" checked onchange="updateEventPickDisplay()" /> Φάσεις P/S/L<sub>R</sub>
               </label>
@@ -695,7 +702,8 @@
             <button class="btn" onclick="zoomWaveCanvas('canvasUpWave', 0.55)" title="Zoom In">🔍+</button>
             <button class="btn" onclick="zoomWaveCanvas('canvasUpWave', 1.8)" title="Zoom Out">🔍−</button>
             <button class="btn" onclick="resetWaveZoom('canvasUpWave')" title="Επαναφορά Zoom">↺</button>
-            <button class="btn green" id="btnSonifyUp" onclick="playSeismoAudio('upload')" title="Ακρόαση του αρχείου σεισμογράμματος (Seismic Sonification)">🔊 Ακρόαση</button>
+            <button class="btn green" id="btnSonifyUp" onclick="toggleSeismoAudio('upload')" title="Ακρόαση του αρχείου σεισμογράμματος (Seismic Sonification)">🔊 Ακρόαση</button>
+            <button class="btn" onclick="downloadSeismoWav('upload')" title="Λήψη του ήχου σε αρχείο WAV">💾 WAV</button>
             <span id="upPickSummary" class="muted"></span>
           </div>
           <canvas id="canvasUpWave" height="230" style="cursor:crosshair"></canvas>
@@ -1200,8 +1208,9 @@
           const data = await r.json();
           applyStatusData(data);
           document.getElementById("btnDemoQuake").style.display = "inline-flex";
-          await Promise.all([fetchLiveWindow(), refreshHelicorder(), refreshEvents(), refreshEmsc(false), loadSettings(), loadLocateStations()]);
+          await fetchLiveWindow().catch(() => {});
           startSSE();
+          Promise.allSettled([refreshHelicorder(), refreshEvents(), refreshEmsc(false), loadSettings(), loadLocateStations()]);
           setInterval(refreshStatusAndEvents, 8000);
           setInterval(refreshHelicorder, 30000);
           return;
@@ -1389,6 +1398,73 @@
       return d.toLocaleTimeString("el-GR", { hour12: false });
     }
 
+    // Smooth 60 FPS sub-pixel scroller for BOTH Local SSE/Poll AND Netlify Cloud
+    const localStream = {
+      queue: [],
+      qHead: 0,
+      frac: 0,
+      lastFrameMs: 0,
+      rafId: null,
+    };
+    let liveSubFrac = 0;
+    let liveNextSample = null;
+    let liveSmoothYMax = 100;
+
+    function _isLiveCanvasVisible() {
+      if (document.hidden) return false;
+      const tab = document.getElementById("tab-live");
+      return !tab || tab.classList.contains("active");
+    }
+
+    function _startSmoothLiveLoop() {
+      if (localStream.rafId) return;
+      localStream.lastFrameMs = performance.now();
+      const step = (nowMs) => {
+        localStream.rafId = requestAnimationFrame(step);
+        const dtSec = Math.min(0.08, Math.max(0.001, (nowMs - localStream.lastFrameMs) / 1000));
+        localStream.lastFrameMs = nowMs;
+        if (!_isLiveCanvasVisible()) return;
+
+        if (RUNTIME === "local") {
+          const avail = localStream.queue.length - localStream.qHead;
+          if (avail <= 0) return;
+          const fs = liveSampleRate || 50;
+          const qSec = avail / fs;
+          // Target ~0.18s reserve (imperceptible latency, silky 60 FPS glide)
+          let speed = 1.0;
+          if (qSec > 0.65) speed = 1.65;
+          else if (qSec > 0.30) speed = 1.18;
+          else if (qSec < 0.06) speed = 0.78;
+
+          localStream.frac += fs * dtSec * speed;
+          let take = Math.floor(localStream.frac);
+          if (take > 0) {
+            take = Math.min(take, avail);
+            localStream.frac = Math.max(0, localStream.frac - take);
+            for (let i = 0; i < take; i++) {
+              liveBuffer.push(localStream.queue[localStream.qHead++]);
+            }
+            if (localStream.qHead > 2000) {
+              localStream.queue = localStream.queue.slice(localStream.qHead);
+              localStream.qHead = 0;
+            }
+            const maxPts = Math.max(10, Math.round(getLiveWindowSec() * fs));
+            if (liveBuffer.length > maxPts) {
+              liveBuffer = liveBuffer.slice(liveBuffer.length - maxPts);
+            }
+            liveEndTs += take / fs;
+          }
+          const rem = localStream.queue.length - localStream.qHead;
+          liveSubFrac = rem > 0 ? Math.min(0.999, Math.max(0, localStream.frac)) : 0;
+          liveNextSample = rem > 0 ? localStream.queue[localStream.qHead] : null;
+          drawLive();
+        } else if (cloudStream.initialized) {
+          tickCloudStreamFrame(dtSec);
+        }
+      };
+      localStream.rafId = requestAnimationFrame(step);
+    }
+
     // Smooth delayed playback buffer for Netlify Cloud / Static FTP snapshots
     const cloudStream = {
       history: [],
@@ -1400,7 +1476,6 @@
       lastSnapEndEpoch: 0,
       frac: 0,
       initialized: false,
-      timer: null,
     };
 
     function updateCloudVisibleBuffer() {
@@ -1412,7 +1487,7 @@
       liveEndTs = cloudStream.endEpoch || (Date.now() / 1000);
     }
 
-    function tickCloudStream() {
+    function tickCloudStreamFrame(dtSec) {
       const avail = cloudStream.queue.length - cloudStream.qHead;
       if (avail <= 0) return;
       const fs = cloudStream.fs || 25;
@@ -1422,25 +1497,28 @@
       else if (qSec > 32) speed = 1.08;
       else if (qSec < 4) speed = 0.72;
 
-      cloudStream.frac += fs * 0.1 * speed;
+      cloudStream.frac += fs * dtSec * speed;
       let take = Math.floor(cloudStream.frac);
-      if (take < 1) return;
-      take = Math.min(take, avail);
-      cloudStream.frac -= take;
-
-      for (let i = 0; i < take; i++) {
-        cloudStream.history.push(cloudStream.queue[cloudStream.qHead++]);
+      if (take > 0) {
+        take = Math.min(take, avail);
+        cloudStream.frac = Math.max(0, cloudStream.frac - take);
+        for (let i = 0; i < take; i++) {
+          cloudStream.history.push(cloudStream.queue[cloudStream.qHead++]);
+        }
+        if (cloudStream.qHead > 2000) {
+          cloudStream.queue = cloudStream.queue.slice(cloudStream.qHead);
+          cloudStream.qHead = 0;
+        }
+        const maxHist = Math.round(240 * fs);
+        if (cloudStream.history.length > maxHist) {
+          cloudStream.history = cloudStream.history.slice(cloudStream.history.length - maxHist);
+        }
+        cloudStream.endEpoch += take / fs;
+        updateCloudVisibleBuffer();
       }
-      if (cloudStream.qHead > 2000) {
-        cloudStream.queue = cloudStream.queue.slice(cloudStream.qHead);
-        cloudStream.qHead = 0;
-      }
-      const maxHist = Math.round(240 * fs);
-      if (cloudStream.history.length > maxHist) {
-        cloudStream.history = cloudStream.history.slice(cloudStream.history.length - maxHist);
-      }
-      cloudStream.endEpoch += take / fs;
-      updateCloudVisibleBuffer();
+      const rem = cloudStream.queue.length - cloudStream.qHead;
+      liveSubFrac = rem > 0 ? Math.min(0.999, Math.max(0, cloudStream.frac)) : 0;
+      liveNextSample = rem > 0 ? cloudStream.queue[cloudStream.qHead] : null;
       drawLive();
     }
 
@@ -1481,9 +1559,7 @@
         cloudStream.initialized = true;
         updateCloudVisibleBuffer();
         drawLive();
-        if (!cloudStream.timer) {
-          cloudStream.timer = setInterval(tickCloudStream, 100);
-        }
+        _startSmoothLiveLoop();
       } else if (canAppend) {
         const newCount = Math.min(vals.length, Math.max(1, Math.round(deltaSec * effFs)));
         const fresh = vals.slice(vals.length - newCount);
@@ -1505,31 +1581,93 @@
       const useFilt = document.getElementById("liveFiltered").checked;
       liveBuffer = useFilt ? d.filtered : d.raw;
       liveSampleRate = d.sample_rate || 50;
-      liveEndTs = Date.now() / 1000;
+      liveEndTs = (Date.now() + ntpAppliedOffsetMs) / 1000;
+      localStream.queue = [];
+      localStream.qHead = 0;
+      localStream.frac = 0;
+      liveSubFrac = 0;
+      liveNextSample = null;
       liveFft = d.fft || liveFft;
       document.getElementById("kpiDomHz").textContent = (liveFft.dominant_hz || 0) + " Hz";
       drawLive();
       drawFft("canvasLiveFft", liveFft);
     }
 
+    let lastStreamSeq = 0;
+    let lastSseMsgMs = 0;
+    let sseWatchdogTimer = null;
+    let pollFallbackBusy = false;
+
+    function applyLiveStreamChunk(msg) {
+      if (!msg || !Array.isArray(msg.values)) return;
+      if (msg.seq && msg.seq <= lastStreamSeq) return;
+      if (msg.seq) lastStreamSeq = msg.seq;
+      const fs = msg.fs || liveSampleRate || 50;
+      liveSampleRate = fs;
+      for (let i = 0; i < msg.values.length; i++) {
+        localStream.queue.push(msg.values[i]);
+      }
+      // Prevent runaway backlog if tab was backgrounded
+      const avail = localStream.queue.length - localStream.qHead;
+      const maxQ = Math.round(fs * 2.5);
+      if (avail > maxQ) {
+        const drop = avail - Math.round(fs * 0.25);
+        for (let i = 0; i < drop; i++) liveBuffer.push(localStream.queue[localStream.qHead++]);
+        const maxPts = Math.max(10, Math.round(getLiveWindowSec() * fs));
+        if (liveBuffer.length > maxPts) liveBuffer = liveBuffer.slice(liveBuffer.length - maxPts);
+        if (msg.ts) liveEndTs = msg.ts - (localStream.queue.length - localStream.qHead) / fs;
+      } else if (msg.ts) {
+        const targetEnd = msg.ts - (avail / fs);
+        if (Math.abs(targetEnd - liveEndTs) > 1.5) liveEndTs = targetEnd;
+      }
+      const stRatio = Number(msg.sta_lta || 1);
+      liveInTrigger = stRatio >= 4.0;
+      document.getElementById("kpiStaLta").textContent = stRatio.toFixed(2);
+      _startSmoothLiveLoop();
+    }
+
     function startSSE() {
-      if (sseSource) sseSource.close();
-      sseSource = new EventSource("/api/stream");
-      sseSource.onmessage = (e) => {
-        try {
-          const msg = JSON.parse(e.data);
-          if (Array.isArray(msg.values)) {
-            for (const v of msg.values) liveBuffer.push(v);
-            const maxPts = Math.round(getLiveWindowSec() * (msg.fs || liveSampleRate || 50));
-            if (liveBuffer.length > maxPts) liveBuffer = liveBuffer.slice(liveBuffer.length - maxPts);
-            liveEndTs = msg.ts || (Date.now() / 1000);
-            const stRatio = Number(msg.sta_lta || 1);
-            liveInTrigger = stRatio >= 4.0;
-            document.getElementById("kpiStaLta").textContent = stRatio.toFixed(2);
-            drawLive();
+      if (sseSource) {
+        try { sseSource.close(); } catch (_) {}
+      }
+      lastSseMsgMs = Date.now();
+      try {
+        sseSource = new EventSource("/api/stream");
+        sseSource.onmessage = (e) => {
+          lastSseMsgMs = Date.now();
+          try {
+            applyLiveStreamChunk(JSON.parse(e.data));
+          } catch (_) {}
+        };
+      } catch (_) {}
+
+      // Watchdog + automatic JSON polling fallback (ensures smooth live flow on iPad/iOS Edge & Safari)
+      if (!sseWatchdogTimer) {
+        sseWatchdogTimer = setInterval(async () => {
+          if (RUNTIME !== "local" || document.hidden) return;
+          if (Date.now() - lastSseMsgMs < 2000) return;
+          if (pollFallbackBusy) return;
+          pollFallbackBusy = true;
+          try {
+            const r = await fetch(`/api/stream/poll?after_seq=${lastStreamSeq}`, { cache: "no-store" });
+            if (r.ok) {
+              const d = await r.json();
+              if (Array.isArray(d.chunks)) {
+                for (const c of d.chunks) applyLiveStreamChunk(c);
+              }
+            }
+          } catch (_) {} finally {
+            pollFallbackBusy = false;
           }
-        } catch (_) {}
-      };
+        }, 400);
+
+        document.addEventListener("visibilitychange", () => {
+          if (!document.hidden && RUNTIME === "local") {
+            fetchLiveWindow().catch(() => {});
+            startSSE();
+          }
+        });
+      }
     }
 
     async function refreshStatusAndEvents() {
@@ -1565,16 +1703,26 @@
       return { ctx, w, h };
     }
 
-    function drawMinMaxSeismoTrace(ctx, values, padL, padT, pw, ph, yMax, strokeColor, fillTop, fillBot) {
+    function drawMinMaxSeismoTrace(ctx, values, padL, padT, pw, ph, yMax, strokeColor, fillTop, fillBot, subFrac = 0, nextVal = null) {
       const n = values.length;
-      if (n < 2) return;
+      if (n < 2) return null;
       const cy = padT + ph / 2;
       const halfH = ph / 2 - 4;
       const clampY = (v) => cy - Math.max(-1, Math.min(1, v / yMax)) * halfH;
 
-      // Always draw a 100% CONTINUOUS connected seismogram line.
-      // For <= 8000 samples (30s, 60s, 2min @ 50 SPS), draw exact sample-by-sample polyline.
+      const penVal = (nextVal !== null && nextVal !== undefined && subFrac > 0)
+        ? values[n - 1] + (nextVal - values[n - 1]) * subFrac
+        : values[n - 1];
+      const penY = clampY(penVal);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(padL, padT, pw, ph);
+      ctx.clip();
+
+      // Always draw a 100% CONTINUOUS connected seismogram line with sub-pixel smooth scrolling.
       if (n <= 8000) {
+        const denom = Math.max(1, n - 1);
         const grad = ctx.createLinearGradient(0, padT, 0, padT + ph);
         grad.addColorStop(0, fillTop);
         grad.addColorStop(0.5, fillBot);
@@ -1583,22 +1731,24 @@
         ctx.beginPath();
         ctx.moveTo(padL, cy);
         for (let i = 0; i < n; i++) {
-          ctx.lineTo(padL + (i / (n - 1)) * pw, clampY(values[i]));
+          ctx.lineTo(padL + ((i - subFrac) / denom) * pw, clampY(values[i]));
         }
+        ctx.lineTo(padL + pw, penY);
         ctx.lineTo(padL + pw, cy);
         ctx.closePath();
         ctx.fill();
 
         ctx.strokeStyle = strokeColor;
-        ctx.lineWidth = 1.25;
+        ctx.lineWidth = 1.3;
         ctx.lineJoin = "round";
         ctx.lineCap = "round";
         ctx.beginPath();
         for (let i = 0; i < n; i++) {
-          const x = padL + (i / (n - 1)) * pw;
+          const x = padL + ((i - subFrac) / denom) * pw;
           const y = clampY(values[i]);
           if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         }
+        ctx.lineTo(padL + pw, penY);
         ctx.stroke();
       } else {
         // Connected Min-Max path for very dense windows (5min+): visits first -> min -> max -> last per pixel
@@ -1634,6 +1784,8 @@
         }
         ctx.stroke();
       }
+      ctx.restore();
+      return penY;
     }
 
     function drawLive() {
@@ -1664,8 +1816,18 @@
 
       const autoScale = document.getElementById("liveAutoScale") && document.getElementById("liveAutoScale").checked;
       const scaleMult = parseFloat(document.getElementById("liveScale").value) || 2.5;
-      const rawRange = autoScale ? Math.max(40, peakVal * 1.18) : Math.max(30, 2500 / scaleMult);
-      const yMax = niceScaleMax(rawRange);
+      let yMax;
+      if (autoScale) {
+        const targetRange = Math.max(40, peakVal * 1.18);
+        if (!Number.isFinite(liveSmoothYMax) || liveSmoothYMax < 20) liveSmoothYMax = targetRange;
+        // Fast expansion on earthquake onset, gentle smooth decay when quiet (no vertical jumps!)
+        const alpha = targetRange > liveSmoothYMax ? 0.38 : 0.032;
+        liveSmoothYMax += (targetRange - liveSmoothYMax) * alpha;
+        yMax = liveSmoothYMax;
+      } else {
+        yMax = niceScaleMax(Math.max(30, 2500 / scaleMult));
+        liveSmoothYMax = yMax;
+      }
 
       // Plot frame
       ctx.strokeStyle = "#1c2d4a";
@@ -1712,12 +1874,22 @@
       }
       ctx.textAlign = "left";
 
-      // Draw crisp min-max seismogram trace
+      // Draw crisp sub-pixel scrolling seismogram trace + live pen tip
       if (n >= 2) {
         const strokeCol = liveInTrigger ? "#fb923c" : "#38bdf8";
         const fillTop = liveInTrigger ? "rgba(251,146,60,0.28)" : "rgba(56,189,248,0.24)";
         const fillBot = liveInTrigger ? "rgba(251,146,60,0.03)" : "rgba(56,189,248,0.02)";
-        drawMinMaxSeismoTrace(ctx, liveBuffer, padL, padT, pw, ph, yMax, strokeCol, fillTop, fillBot);
+        const penY = drawMinMaxSeismoTrace(ctx, liveBuffer, padL, padT, pw, ph, yMax, strokeCol, fillTop, fillBot, liveSubFrac, liveNextSample);
+        if (penY !== null) {
+          const penX = padL + pw;
+          const halo = ctx.createRadialGradient(penX, penY, 1, penX, penY, 10);
+          halo.addColorStop(0, liveInTrigger ? "rgba(251,146,60,0.95)" : "rgba(56,189,248,0.95)");
+          halo.addColorStop(1, "rgba(56,189,248,0)");
+          ctx.fillStyle = halo;
+          ctx.beginPath(); ctx.arc(penX, penY, 10, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#f8fafc";
+          ctx.beginPath(); ctx.arc(penX, penY, 2.7, 0, Math.PI * 2); ctx.fill();
+        }
       }
 
       // Top status bar inside plot
@@ -2652,6 +2824,7 @@
 
       if (!canvas._heliBound) {
         canvas._heliBound = true;
+        canvas.style.touchAction = "pan-y";
         canvas.addEventListener("mousedown", (e) => {
           if (heliXView.endFrac - heliXView.startFrac < 0.99) {
             heliXView.dragging = true;
@@ -2659,6 +2832,37 @@
             heliXView.dragS = heliXView.startFrac;
             heliXView.dragE = heliXView.endFrac;
             canvas.style.cursor = "grabbing";
+          }
+        });
+        canvas.addEventListener("touchstart", (e) => {
+          if (e.touches.length === 1 && heliXView.endFrac - heliXView.startFrac < 0.99) {
+            heliXView.dragging = true;
+            heliXView.dragX = e.touches[0].clientX;
+            heliXView.dragS = heliXView.startFrac;
+            heliXView.dragE = heliXView.endFrac;
+            e.preventDefault();
+          }
+        }, { passive: false });
+        canvas.addEventListener("touchmove", (e) => {
+          if (e.touches.length === 1 && heliXView.dragging && canvas._heliMeta) {
+            e.preventDefault();
+            const dx = e.touches[0].clientX - heliXView.dragX;
+            const span = heliXView.dragE - heliXView.dragS;
+            const df = -(dx / canvas._heliMeta.pw) * span;
+            let s = heliXView.dragS + df;
+            let en = s + span;
+            if (s < 0) { s = 0; en = span; }
+            if (en > 1) { en = 1; s = Math.max(0, 1 - span); }
+            heliXView.startFrac = s;
+            heliXView.endFrac = en;
+            drawHelicorder();
+            scheduleHeliHdFetch(150);
+          }
+        }, { passive: false });
+        canvas.addEventListener("touchend", () => {
+          if (heliXView.dragging) {
+            heliXView.dragging = false;
+            scheduleHeliHdFetch(40);
           }
         });
         window.addEventListener("mouseup", () => {
@@ -2827,7 +3031,9 @@
         return m.tStart + frac * (m.tEnd - m.tStart);
       };
 
-      const hitTestPick = (clientX) => {
+      c.style.touchAction = "pan-y";
+
+      const hitTestPick = (clientX, tolPx = 11) => {
         const m = c._plotMeta;
         const d = c._plotData;
         if (!m || !d) return null;
@@ -2838,60 +3044,66 @@
         const hits = [];
         if (d.pSec !== null && d.pSec !== undefined && d.pSec >= m.tStart && d.pSec <= m.tEnd) {
           const dist = Math.abs(x - pxOf(d.pSec));
-          if (dist <= 11) hits.push({ type: "P", dist });
+          if (dist <= tolPx) hits.push({ type: "P", dist });
         }
         if (d.sSec !== null && d.sSec !== undefined && d.sSec >= m.tStart && d.sSec <= m.tEnd) {
           const dist = Math.abs(x - pxOf(d.sSec));
-          if (dist <= 11) hits.push({ type: "S", dist });
+          if (dist <= tolPx) hits.push({ type: "S", dist });
         }
         hits.sort((a, b) => a.dist - b.dist);
         return hits.length ? hits[0].type : null;
       };
 
-      c.addEventListener("mousedown", (e) => {
+      const startDragAt = (clientX, tolPx, ev) => {
         const d = c._plotData;
         const v = c._view;
-        if (!d || !v) return;
+        if (!d || !v) return false;
 
-        // 1) Explicit click-to-place pick mode (from P / S buttons)
+        // 1) Explicit click/tap-to-place pick mode (from P / S buttons)
         const pending = d.getPendingMode ? d.getPendingMode() : null;
         if (pending) {
-          const t = Number(xToTime(e.clientX).toFixed(2));
+          const t = Number(xToTime(clientX).toFixed(2));
           if (d.onPick) d.onPick(pending, t, true);
-          return;
+          if (ev) ev.preventDefault();
+          return true;
         }
 
         // 2) Direct drag of P or S dashed line
-        const hit = hitTestPick(e.clientX);
+        const hit = hitTestPick(clientX, tolPx);
         if (hit) {
           v.dragging = hit;
+          v.hoverPick = hit;
           c.style.cursor = "ew-resize";
-          e.preventDefault();
-          return;
+          if (ev) ev.preventDefault();
+          drawWaveformWithPicks(canvasId, d.times, d.values, d.pSec, d.sSec, d.onPick, d.getPendingMode);
+          return true;
         }
 
         // 3) Pan left/right when zoomed in
         if (v.tEnd - v.tStart < v.tFull - 0.05) {
           v.dragging = "pan";
-          v.dragStartX = e.clientX;
+          v.dragStartX = clientX;
           v.dragStartT0 = v.tStart;
           v.dragStartT1 = v.tEnd;
           c.style.cursor = "grabbing";
-          e.preventDefault();
+          if (ev) ev.preventDefault();
+          return true;
         }
-      });
+        return false;
+      };
 
-      window.addEventListener("mousemove", (e) => {
+      const moveDragTo = (clientX, ev) => {
         const d = c._plotData;
         const v = c._view;
         const m = c._plotMeta;
         if (!d || !v || !m || !v.dragging) return;
+        if (ev) ev.preventDefault();
 
         if (v.dragging === "P" || v.dragging === "S") {
-          const t = Number(Math.max(0, Math.min(v.tFull, xToTime(e.clientX))).toFixed(2));
+          const t = Number(Math.max(0, Math.min(v.tFull, xToTime(clientX))).toFixed(2));
           if (d.onPick) d.onPick(v.dragging, t, false);
         } else if (v.dragging === "pan") {
-          const dx = e.clientX - v.dragStartX;
+          const dx = clientX - v.dragStartX;
           const span = v.dragStartT1 - v.dragStartT0;
           const dt = -(dx / m.pw) * span;
           let t0 = v.dragStartT0 + dt;
@@ -2902,6 +3114,14 @@
           v.tEnd = t1;
           drawWaveformWithPicks(canvasId, d.times, d.values, d.pSec, d.sSec, d.onPick, d.getPendingMode);
         }
+      };
+
+      c.addEventListener("mousedown", (e) => {
+        startDragAt(e.clientX, 11, e);
+      });
+
+      window.addEventListener("mousemove", (e) => {
+        moveDragTo(e.clientX, null);
       });
 
       window.addEventListener("mouseup", () => {
@@ -2910,6 +3130,65 @@
           c.style.cursor = "crosshair";
         }
       });
+
+      // Full iPad / Touchscreen & Apple Pencil support (drag P/S lines + 2-finger pinch zoom + pan)
+      let pinchInitDist = 0;
+      let pinchInitSpan = 0;
+      let pinchCenterT = 0;
+      c.addEventListener("touchstart", (e) => {
+        const v = c._view;
+        const m = c._plotMeta;
+        if (!v || !m) return;
+        if (e.touches.length === 2) {
+          v.dragging = "pinch";
+          const t0 = e.touches[0], t1 = e.touches[1];
+          pinchInitDist = Math.max(10, Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY));
+          pinchInitSpan = Math.max(0.5, v.tEnd - v.tStart);
+          pinchCenterT = xToTime((t0.clientX + t1.clientX) / 2);
+          e.preventDefault();
+          return;
+        }
+        if (e.touches.length === 1) {
+          // Generous 28px touch radius around P & S lines for effortless finger dragging on iPad
+          startDragAt(e.touches[0].clientX, 28, e);
+        }
+      }, { passive: false });
+
+      c.addEventListener("touchmove", (e) => {
+        const d = c._plotData;
+        const v = c._view;
+        if (!d || !v) return;
+        if (e.touches.length === 2 && v.dragging === "pinch" && pinchInitDist > 0) {
+          e.preventDefault();
+          const t0 = e.touches[0], t1 = e.touches[1];
+          const curDist = Math.max(10, Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY));
+          const newSpan = Math.max(1.5, Math.min(v.tFull, pinchInitSpan * (pinchInitDist / curDist)));
+          let ns = pinchCenterT - newSpan / 2;
+          let ne = pinchCenterT + newSpan / 2;
+          if (ns < 0) { ns = 0; ne = Math.min(v.tFull, newSpan); }
+          if (ne > v.tFull) { ne = v.tFull; ns = Math.max(0, v.tFull - newSpan); }
+          v.tStart = ns;
+          v.tEnd = ne;
+          drawWaveformWithPicks(canvasId, d.times, d.values, d.pSec, d.sSec, d.onPick, d.getPendingMode);
+          return;
+        }
+        if (e.touches.length === 1 && v.dragging && v.dragging !== "pinch") {
+          moveDragTo(e.touches[0].clientX, e);
+        }
+      }, { passive: false });
+
+      const endTouch = () => {
+        const d = c._plotData;
+        const v = c._view;
+        if (v && v.dragging) {
+          v.dragging = null;
+          v.hoverPick = null;
+          pinchInitDist = 0;
+          if (d) drawWaveformWithPicks(canvasId, d.times, d.values, d.pSec, d.sSec, d.onPick, d.getPendingMode);
+        }
+      };
+      c.addEventListener("touchend", endTouch);
+      c.addEventListener("touchcancel", endTouch);
 
       c.addEventListener("mousemove", (e) => {
         const v = c._view;
@@ -4498,11 +4777,22 @@
       setTimeout(() => playPingTone(660, 0.28), 240);
     }
 
+    let activeSonifyKind = null;
+
+    function _updateSonifyButtons() {
+      const bEv = document.getElementById("btnSonifyEv");
+      const bUp = document.getElementById("btnSonifyUp");
+      if (bEv) bEv.textContent = activeSonifyKind === "event" ? "⏹ Στοπ Ήχου" : "🔊 Άκουσε τον Σεισμό";
+      if (bUp) bUp.textContent = activeSonifyKind === "upload" ? "⏹ Στοπ" : "🔊 Ακρόαση";
+    }
+
     function stopSeismoAudio() {
       if (activeSonifySource) {
         try { activeSonifySource.stop(); } catch (_) {}
         activeSonifySource = null;
       }
+      activeSonifyKind = null;
+      _updateSonifyButtons();
       if (activeSonifyRaf) {
         cancelAnimationFrame(activeSonifyRaf);
         activeSonifyRaf = null;
@@ -4517,57 +4807,264 @@
       });
     }
 
-    function playSeismoAudio(sourceKind) {
-      stopSeismoAudio();
+    function toggleSeismoAudio(sourceKind) {
+      if (activeSonifyKind === sourceKind && activeSonifySource) {
+        stopSeismoAudio();
+      } else {
+        playSeismoAudio(sourceKind);
+      }
+    }
+
+    function _catmullRom(p0, p1, p2, p3, t) {
+      const t2 = t * t, t3 = t2 * t;
+      return 0.5 * (
+        (2 * p1) +
+        (-p0 + p2) * t +
+        (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 +
+        (-p0 + 3 * p1 - 3 * p2 + p3) * t3
+      );
+    }
+
+    function _buildCavernIR(ctx, seconds = 0.55) {
+      const rate = ctx.sampleRate;
+      const len = Math.floor(rate * seconds);
+      const ir = ctx.createBuffer(2, len, rate);
+      for (let ch = 0; ch < 2; ch++) {
+        const data = ir.getChannelData(ch);
+        let lp = 0;
+        for (let i = 0; i < len; i++) {
+          const decay = Math.pow(1 - i / len, 2.8);
+          const noise = (Math.random() * 2 - 1);
+          // Warm low-passed cavern reflection
+          lp = lp * 0.86 + noise * 0.14;
+          data[i] = lp * decay * (ch === 0 ? 1.0 : 0.96);
+        }
+      }
+      return ir;
+    }
+
+    async function renderSeismoBuffer(sourceKind) {
       const isEv = sourceKind === "event";
       const obj = isEv ? currentEvent : uploadData;
-      const canvasId = isEv ? "canvasEvWave" : "canvasUpWave";
-      if (!obj || !obj.filtered || obj.filtered.length < 20) {
-        showToast("Δεν υπάρχει κυματομορφή για ακρόαση.");
-        return;
-      }
-      const ctx = getAudioCtx();
-      if (!ctx) { showToast("Ο browser δεν υποστηρίζει Web Audio."); return; }
+      if (!obj || !obj.filtered || obj.filtered.length < 20) return null;
 
-      const speed = parseFloat((document.getElementById("sonifySpeed") && document.getElementById("sonifySpeed").value) || "40") || 40;
+      const speed = parseFloat((document.getElementById("sonifySpeed") && document.getElementById("sonifySpeed").value) || "15") || 15;
+      const mode = (document.getElementById("sonifyMode") && document.getElementById("sonifyMode").value) || "rumble";
       const vals = obj.filtered;
       const times = obj.times_sec || [];
       const durReal = times.length ? times[times.length - 1] : (vals.length / (obj.sample_rate || 50));
-      const durAudio = Math.max(0.6, Math.min(18.0, durReal / speed));
-      const outRate = 22050;
-      const outLen = Math.max(256, Math.floor(durAudio * outRate));
+      const durAudio = Math.max(1.2, Math.min(24.0, durReal / speed));
+      const pSec = isEv ? userPickP : upPickP;
+      const sSec = isEv ? userPickS : upPickS;
 
-      // Normalize amplitude cleanly
+      const outRate = 44100;
+      const tailPad = mode === "scientific" ? 0.05 : 0.45;
+      const playLen = Math.max(512, Math.floor(durAudio * outRate));
+      const totalLen = Math.floor((durAudio + tailPad) * outRate);
+
+      // Find peak and smooth local RMS envelope (so subtle P-waves become clearly audible!)
       let peak = 1e-6;
       for (let i = 0; i < vals.length; i++) {
         const a = Math.abs(vals[i]);
         if (a > peak) peak = a;
       }
-      const buf = ctx.createBuffer(1, outLen, outRate);
-      const ch = buf.getChannelData(0);
-      const scaleIdx = (vals.length - 1) / Math.max(1, outLen - 1);
-      for (let i = 0; i < outLen; i++) {
-        const pos = i * scaleIdx;
-        const i0 = Math.floor(pos);
-        const i1 = Math.min(vals.length - 1, i0 + 1);
-        const frac = pos - i0;
-        const v = (vals[i0] * (1 - frac) + vals[i1] * frac) / peak;
-        // Soft saturation makes faint P-waves clearly audible alongside strong S-waves
-        ch[i] = Math.tanh(v * 1.45) * 0.85;
+
+      // Compute short-window RMS envelope on input samples (~1.5s seismic window)
+      const fsIn = vals.length / Math.max(0.1, durReal);
+      const envHalf = Math.max(3, Math.round(fsIn * 0.75));
+      const env = new Float32Array(vals.length);
+      let sqSum = 0;
+      for (let i = 0; i < vals.length; i++) {
+        const vNorm = vals[i] / peak;
+        sqSum += vNorm * vNorm;
+        if (i >= envHalf * 2 + 1) {
+          const old = vals[i - (envHalf * 2 + 1)] / peak;
+          sqSum = Math.max(0, sqSum - old * old);
+        }
+        const winN = Math.min(i + 1, envHalf * 2 + 1);
+        env[Math.max(0, i - envHalf)] = Math.sqrt(sqSum / winN);
+      }
+      for (let i = Math.max(0, vals.length - envHalf); i < vals.length; i++) {
+        env[i] = env[Math.max(0, vals.length - envHalf - 1)] || 0;
       }
 
+      const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      const off = new OfflineCtx(2, totalLen, outRate);
+
+      // Synthesize smooth Catmull-Rom cubic upsampled waveform (zero linear-step buzz!)
+      const rawBuf = off.createBuffer(2, totalLen, outRate);
+      const chL = rawBuf.getChannelData(0);
+      const chR = rawBuf.getChannelData(1);
+      const nIn = vals.length;
+      const scaleIdx = (nIn - 1) / Math.max(1, playLen - 1);
+      const fadeSamples = Math.min(Math.floor(outRate * 0.035), Math.floor(playLen / 8));
+
+      let subPhase = 0;
+      for (let i = 0; i < playLen; i++) {
+        const pos = i * scaleIdx;
+        const idx = Math.floor(pos);
+        const frac = pos - idx;
+        const p0 = vals[Math.max(0, idx - 1)] / peak;
+        const p1 = vals[idx] / peak;
+        const p2 = vals[Math.min(nIn - 1, idx + 1)] / peak;
+        const p3 = vals[Math.min(nIn - 1, idx + 2)] / peak;
+        const vRaw = _catmullRom(p0, p1, p2, p3, frac);
+
+        // Smooth fade-in / fade-out envelope
+        let fade = 1.0;
+        if (i < fadeSamples) fade = i / fadeSamples;
+        else if (i > playLen - fadeSamples) fade = (playLen - i) / fadeSamples;
+
+        if (mode === "scientific") {
+          const s = Math.tanh(vRaw * 1.15) * 0.85 * fade;
+          chL[i] = s;
+          chR[i] = s;
+        } else {
+          // Adaptive gain boost for faint P-waves while keeping background floor quiet
+          const locEnv = env[Math.min(nIn - 1, idx)];
+          const boost = locEnv > 0.025 ? Math.min(3.2, 0.42 / (locEnv + 0.09)) : 1.0;
+          const vComp = Math.tanh(vRaw * boost * 1.25);
+
+          // Subtle harmonic warmth (makes deep bass physical & audible on iPad/laptop speakers)
+          const subFreq = 62 + Math.min(55, locEnv * 95);
+          subPhase += (2 * Math.PI * subFreq) / outRate;
+          const warmSub = (Math.sin(subPhase) * 0.65 + Math.sin(subPhase * 2) * 0.35) * Math.min(1, locEnv * 2.4) * 0.28;
+
+          // Gentle stereo micro-width (right channel slightly phase-offset by 1.2 ms)
+          const bed = mode === "edu" ? 0.78 : 0.92;
+          chL[i] = Math.tanh((vComp * 0.82 + warmSub) * bed) * fade;
+          const rIdx = Math.max(0, i - 52);
+          chR[i] = Math.tanh((vComp * 0.80 + warmSub * 0.95) * bed) * fade;
+          if (rIdx > 0 && i > 52) chR[i] = chR[i] * 0.75 + chL[rIdx] * 0.25;
+        }
+      }
+
+      const src = off.createBufferSource();
+      src.buffer = rawBuf;
+
+      // Studio mastering chain
+      const hp = off.createBiquadFilter();
+      hp.type = "highpass";
+      hp.frequency.value = mode === "scientific" ? 22 : 34;
+
+      const comp = off.createDynamicsCompressor();
+      comp.threshold.value = mode === "scientific" ? -6 : -15;
+      comp.knee.value = 18;
+      comp.ratio.value = mode === "scientific" ? 2 : 4.2;
+      comp.attack.value = 0.008;
+      comp.release.value = 0.16;
+
+      if (mode === "scientific") {
+        src.connect(hp);
+        hp.connect(comp);
+        comp.connect(off.destination);
+      } else {
+        const lowShelf = off.createBiquadFilter();
+        lowShelf.type = "lowshelf";
+        lowShelf.frequency.value = 135;
+        lowShelf.gain.value = 6.5;
+
+        const warmth = off.createBiquadFilter();
+        warmth.type = "peaking";
+        warmth.frequency.value = 260;
+        warmth.Q.value = 0.9;
+        warmth.gain.value = 2.8;
+
+        const lp = off.createBiquadFilter();
+        lp.type = "lowpass";
+        lp.frequency.value = 980;
+        lp.Q.value = 0.7;
+
+        const dryGain = off.createGain();
+        dryGain.gain.value = 0.82;
+        const wetGain = off.createGain();
+        wetGain.gain.value = 0.26;
+        const conv = off.createConvolver();
+        conv.buffer = _buildCavernIR(off, 0.52);
+
+        src.connect(hp);
+        hp.connect(lowShelf);
+        lowShelf.connect(warmth);
+        warmth.connect(lp);
+        lp.connect(dryGain);
+        lp.connect(conv);
+        conv.connect(wetGain);
+        dryGain.connect(comp);
+        wetGain.connect(comp);
+        comp.connect(off.destination);
+
+        // Educational mode: add crisp acoustic chime cues right at P and S arrivals!
+        if (mode === "edu") {
+          const addCue = (secIn, freqs, durCue, vol) => {
+            if (secIn === null || secIn === undefined || secIn < 0 || secIn > durReal) return;
+            const tAt = Math.max(0.02, (secIn / durReal) * durAudio);
+            freqs.forEach((f, idx) => {
+              const osc = off.createOscillator();
+              const g = off.createGain();
+              osc.type = idx === 0 ? "triangle" : "sine";
+              osc.frequency.setValueAtTime(f, tAt);
+              g.gain.setValueAtTime(0.0001, tAt);
+              g.gain.linearRampToValueAtTime(vol / freqs.length, tAt + 0.012);
+              g.gain.exponentialRampToValueAtTime(0.0001, tAt + durCue);
+              osc.connect(g);
+              g.connect(comp);
+              osc.start(tAt);
+              osc.stop(tAt + durCue + 0.02);
+            });
+          };
+          addCue(pSec, [587.33, 880.0], 0.32, 0.28); // P-wave: bright D5+A5 ping
+          addCue(sSec, [329.63, 220.0], 0.48, 0.32); // S-wave: deep resonant E4+A3 chord
+        }
+      }
+
+      src.start(0);
+      const rendered = await new Promise((resolve, reject) => {
+        try {
+          off.oncomplete = (ev) => resolve(ev.renderedBuffer);
+          const p = off.startRendering();
+          if (p && typeof p.then === "function") p.then(resolve, reject);
+        } catch (err) { reject(err); }
+      });
+      return { buffer: rendered, durAudio, durReal, speed, mode, obj };
+    }
+
+    async function playSeismoAudio(sourceKind) {
+      stopSeismoAudio();
+      const isEv = sourceKind === "event";
+      const canvasId = isEv ? "canvasEvWave" : "canvasUpWave";
+      const ctx = getAudioCtx();
+      if (!ctx) { showToast("Ο browser δεν υποστηρίζει Web Audio."); return; }
+      if (ctx.state === "suspended") { try { await ctx.resume(); } catch (_) {} }
+
+      let res;
+      try {
+        res = await renderSeismoBuffer(sourceKind);
+      } catch (err) {
+        showToast("Σφάλμα σύνθεσης ήχου: " + err.message);
+        return;
+      }
+      if (!res) {
+        showToast("Δεν υπάρχει κυματομορφή για ακρόαση.");
+        return;
+      }
+
+      const { buffer, durAudio, durReal, speed, mode } = res;
       const src = ctx.createBufferSource();
-      src.buffer = buf;
+      src.buffer = buffer;
       src.connect(ctx.destination);
       activeSonifySource = src;
+      activeSonifyKind = sourceKind;
+      _updateSonifyButtons();
+
       const tStartAudio = ctx.currentTime;
       const canvas = document.getElementById(canvasId);
-
       src.onended = () => {
         if (activeSonifySource === src) stopSeismoAudio();
       };
       src.start();
-      showToast(`🔊 Ακρόαση σεισμού (×${speed} — διάρκεια ${durAudio.toFixed(1)}s): ακούστε το P και το S!`, 3500);
+
+      const modeLbl = mode === "edu" ? "Εκπαιδ. P/S" : (mode === "scientific" ? "Επιστημονική" : "Γήινη Βουή");
+      showToast(`🔊 ${modeLbl} (×${speed} • ${durAudio.toFixed(1)}s): ακούστε το P και το S!`, 3800);
 
       const animatePlayhead = () => {
         if (activeSonifySource !== src) return;
@@ -4581,6 +5078,60 @@
         if (frac < 1) activeSonifyRaf = requestAnimationFrame(animatePlayhead);
       };
       activeSonifyRaf = requestAnimationFrame(animatePlayhead);
+    }
+
+    function _encodeWav16(audioBuf) {
+      const nCh = audioBuf.numberOfChannels;
+      const rate = audioBuf.sampleRate;
+      const len = audioBuf.length;
+      const dataBytes = len * nCh * 2;
+      const ab = new ArrayBuffer(44 + dataBytes);
+      const dv = new DataView(ab);
+      const wrStr = (off, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(off + i, s.charCodeAt(i)); };
+      wrStr(0, "RIFF");
+      dv.setUint32(4, 36 + dataBytes, true);
+      wrStr(8, "WAVE");
+      wrStr(12, "fmt ");
+      dv.setUint32(16, 16, true);
+      dv.setUint16(20, 1, true);
+      dv.setUint16(22, nCh, true);
+      dv.setUint32(24, rate, true);
+      dv.setUint32(28, rate * nCh * 2, true);
+      dv.setUint16(32, nCh * 2, true);
+      dv.setUint16(34, 16, true);
+      wrStr(36, "data");
+      dv.setUint32(40, dataBytes, true);
+
+      const channels = [];
+      for (let c = 0; c < nCh; c++) channels.push(audioBuf.getChannelData(c));
+      let pos = 44;
+      for (let i = 0; i < len; i++) {
+        for (let c = 0; c < nCh; c++) {
+          const s = Math.max(-1, Math.min(1, channels[c][i]));
+          dv.setInt16(pos, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+          pos += 2;
+        }
+      }
+      return new Blob([ab], { type: "audio/wav" });
+    }
+
+    async function downloadSeismoWav(sourceKind) {
+      const res = await renderSeismoBuffer(sourceKind);
+      if (!res) {
+        showToast("Δεν υπάρχει κυματομορφή για εξαγωγή ήχου.");
+        return;
+      }
+      const blob = _encodeWav16(res.buffer);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const baseName = (res.obj && (res.obj.id || res.obj.filename || "seismos")) || "seismos";
+      a.href = url;
+      a.download = `${baseName.replace(/[^\w.-]+/g, "_")}_${res.mode}_x${res.speed}.wav`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      showToast(`💾 Αποθηκεύτηκε ο ήχος WAV (${res.durAudio.toFixed(1)}s, 44.1 kHz Stereo)!`, 3200);
     }
 
     // -----------------------------------------------------------------
