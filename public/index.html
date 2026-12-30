@@ -3534,9 +3534,14 @@
       document.getElementById("evTitle").textContent =
         `${ev.id} — ${(ev.trigger_utc || "").replace("T", " ").substring(0, 19)} UTC (Peak: ${ev.peak_counts} counts)`;
       const dlBox = document.getElementById("evDownloads");
+      const m = ev.emsc_match;
       if (RUNTIME === "local" && ev.files) {
+        const calBtn = (m && m.magnitude && m.distance_km && ev.peak_counts > 0)
+          ? `<button class="btn" style="background:rgba(245,158,11,0.18);border-color:#f59e0b;color:#fde68a" onclick="calibrateFromCurrentEvent()" title="Αυτόματη βαθμονόμηση σταθεράς Ρίχτερ (C) του σταθμού PROT από αυτόν τον σεισμό EMSC (με 1 κλικ!)">🔧 Βαθμονόμηση Ρίχτερ</button>`
+          : "";
         dlBox.innerHTML =
           `<button class="btn green" onclick="sendEventToLocate()">🎯 Τριγωνισμός &amp; Μέγεθος</button>` +
+          calBtn +
           `<button class="btn primary" onclick="publishEventToFacebook('${ev.id}')">📘 Facebook</button>` +
           `<a class="btn" href="${ev.files.png}" target="_blank">🖼️ PNG</a>` +
           `<a class="btn" href="${ev.files.sac}">💾 SAC</a>` +
@@ -3546,7 +3551,6 @@
       } else {
         dlBox.innerHTML = "";
       }
-      const m = ev.emsc_match;
       document.getElementById("evMatchBadge").innerHTML = m
         ? `<span class="badge mag">EMSC M${m.magnitude} — ${m.region} (${m.distance_km} km, βάθος ${m.depth_km} km)</span>`
         : "Δεν έχει ταυτοποιηθεί ακόμα με επίσημο σεισμό EMSC";
@@ -4244,9 +4248,67 @@
       }
       document.getElementById("magPeak").value = Math.round(currentEvent.peak_counts || 0);
       document.getElementById("magDur").value = Math.round(currentEvent.duration_sec || 30);
+      const em = currentEvent.emsc_match;
+      if (em) {
+        if (em.depth_km > 0) {
+          document.getElementById("magDepth").value = em.depth_km;
+          document.getElementById("locDepthKm").value = em.depth_km;
+        }
+        if (em.magnitude) document.getElementById("calMag").value = em.magnitude;
+        if (currentEvent.peak_counts) document.getElementById("calPeak").value = Math.round(currentEvent.peak_counts);
+        if (em.distance_km) document.getElementById("calDist").value = em.distance_km;
+      }
       const navBtn = document.getElementById("navLocate");
       switchTab("locate", navBtn);
       showToast("Μεταφέρθηκαν τα στοιχεία του συμβάντος στον Τριγωνισμό & Μέγεθος!");
+    }
+
+    async function calibrateFromCurrentEvent() {
+      if (!currentEvent || !currentEvent.emsc_match) {
+        showToast("Αυτό το συμβάν δεν έχει ακόμα επίσημη αντιστοίχιση EMSC.");
+        return;
+      }
+      const m = currentEvent.emsc_match;
+      const officialMl = Number(m.magnitude);
+      const peakCounts = Math.round(Number(currentEvent.peak_counts || 0));
+      const distKm = Number(m.distance_km || 0);
+      const depthKm = Number(m.depth_km || 10);
+      if (!(officialMl > 0 && peakCounts > 0 && distKm > 0)) {
+        showToast("Λείπουν απαραίτητα στοιχεία (μέγεθος/counts/απόσταση) για βαθμονόμηση.");
+        return;
+      }
+      const ok = confirm(
+        `Βαθμονόμηση Σταθεράς Ρίχτερ (C) του σταθμού PROT από αυτόν τον σεισμό;\n\n` +
+        `• Επίσημο Μέγεθος EMSC: M ${officialMl}\n` +
+        `• Καταγεγραμμένα Peak Counts (PROT): ${peakCounts}\n` +
+        `• Απόσταση από Μυτιλήνη: ${distKm} km\n` +
+        `• Εστιακό Βάθος: ${depthKm} km\n\n` +
+        `Η νέα σταθερά C θα αποθηκευτεί μόνιμα για όλους τους μελλοντικούς σεισμούς.`
+      );
+      if (!ok) return;
+
+      const r = await adminFetch("/api/locate/calibrate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          official_ml: officialMl,
+          peak_counts: peakCounts,
+          distance_km: distKm,
+          depth_km: depthKm,
+        }),
+      });
+      if (!r.ok) return;
+      const d = await r.json();
+      if (d.ok) {
+        document.getElementById("calMag").value = officialMl;
+        document.getElementById("calPeak").value = peakCounts;
+        document.getElementById("calDist").value = distKm;
+        document.getElementById("magDepth").value = depthKm;
+        document.getElementById("calCurrentC").value = d.calibration_c;
+        showToast(`✅ Ο σταθμός PROT βαθμονομήθηκε επιτυχώς! Νέα σταθερά Ρίχτερ C = ${d.calibration_c}`, 6500);
+      } else {
+        showToast("❌ Σφάλμα βαθμονόμησης: " + (d.detail || "άγνωστο σφάλμα"), 5000);
+      }
     }
 
     async function publishEventToFacebook(evId) {
