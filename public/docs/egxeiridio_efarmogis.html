@@ -3,209 +3,716 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Εγχειρίδιο Χρήσης Εφαρμογής — PROT Seismograph Suite</title>
+  <title>Εγχειρίδιο Χρήσης Εφαρμογής — Πλήρης Εικονογραφημένος Οδηγός PROT Seismograph Suite v2.6.0</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
   <style>
-    :root { --ink: #0f172a; --muted: #475569; --accent: #0284c7; --bg: #f8fafc; --border: #cbd5e1; }
+    :root {
+      --ink: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-dark: #0c4a6e;
+      --green: #15803d;
+      --amber: #b45309;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+    }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.6; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.65;
+    }
+
+    /* Sticky Topbar */
     .topbar {
-      position: sticky; top: 0; z-index: 20;
-      background: #0f172a; color: #f8fafc; padding: 10px 22px;
+      position: sticky; top: 0; z-index: 30;
+      background: #0b1220; color: #f8fafc;
+      padding: 10px 20px;
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+      box-shadow: 0 3px 14px rgba(2, 6, 23, 0.3);
+      border-bottom: 1px solid #1e293b;
     }
-    .topbar a, .topbar button {
-      background: #1e293b; color: #f8fafc; border: 1px solid #334155;
-      padding: 6px 12px; border-radius: 7px; text-decoration: none; font-size: 0.86rem; font-weight: 600; cursor: pointer;
-    }
-    .topbar button.primary { background: #38bdf8; color: #082f49; border-color: #38bdf8; }
-    .page {
-      max-width: 960px; margin: 26px auto 60px; background: #ffffff;
-      padding: 40px 48px; border-radius: 14px; box-shadow: 0 4px 24px rgba(15,23,42,0.08);
-    }
-    .cover {
-      border-left: 6px solid var(--accent); padding: 14px 20px; background: #f0f9ff;
-      border-radius: 0 10px 10px 0; margin-bottom: 26px;
-    }
-    .cover h1 { margin: 0 0 6px; font-size: 1.85rem; color: #0c4a6e; }
+    .topbar-brand { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.95rem; }
     .ver-pill {
       display: inline-block; background: #0284c7; color: #fff; font-weight: 700;
-      font-size: 0.8rem; padding: 2px 9px; border-radius: 999px; margin-right: 6px;
+      font-size: 0.78rem; padding: 2px 9px; border-radius: 999px;
     }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .search-box {
+      background: #172338; color: #f8fafc; border: 1px solid #334155;
+      border-radius: 8px; padding: 6px 11px; font-size: 0.85rem; width: 225px; outline: none;
+    }
+    .search-box:focus { border-color: #38bdf8; }
+    .topbar a, .topbar button {
+      background: #1e293b; color: #f8fafc; border: 1px solid #334155;
+      padding: 6px 12px; border-radius: 8px; text-decoration: none;
+      font-size: 0.84rem; font-weight: 600; cursor: pointer;
+    }
+    .topbar a:hover, .topbar button:hover { background: #29384f; }
+    .topbar button.primary { background: #38bdf8; color: #082f49; border-color: #38bdf8; }
+
+    /* Layout with Sticky TOC */
+    .layout {
+      max-width: 1320px; margin: 22px auto 60px; padding: 0 18px;
+      display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 22px; align-items: start;
+    }
+    .toc {
+      position: sticky; top: 68px; max-height: calc(100vh - 88px); overflow-y: auto;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+    .toc-title {
+      font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--muted); font-weight: 800; margin: 0 0 10px;
+    }
+    .toc a {
+      display: block; padding: 6px 9px; margin: 2px 0; border-radius: 7px;
+      color: #1e293b; text-decoration: none; font-size: 0.83rem; font-weight: 500;
+      border-left: 3px solid transparent; transition: all 0.15s;
+    }
+    .toc a:hover { background: #f0f9ff; color: var(--accent-dark); border-left-color: var(--accent); }
+    .toc-meta {
+      margin-top: 12px; padding-top: 10px; border-top: 1px solid #e2e8f0;
+      font-size: 0.76rem; color: var(--muted);
+    }
+
+    /* Main Document Page */
+    .page {
+      background: var(--card); border: 1px solid var(--border);
+      padding: 38px 44px; border-radius: 16px;
+      box-shadow: 0 6px 26px rgba(15, 23, 42, 0.07);
+    }
+    .cover {
+      border-left: 6px solid var(--accent); padding: 18px 22px;
+      background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+      border-radius: 0 12px 12px 0; margin-bottom: 26px;
+    }
+    .cover h1 { margin: 0 0 8px; font-size: 1.85rem; color: var(--accent-dark); line-height: 1.25; }
+    .cover-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .tag {
+      display: inline-block; font-size: 0.76rem; font-weight: 700; padding: 2px 9px;
+      border-radius: 999px; background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd;
+    }
+    .tag.green { background: #dcfce7; color: #166534; border-color: #86efac; }
+    .tag.amber { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+
+    section.chapter {
+      scroll-margin-top: 74px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #e2e8f0;
+      margin-bottom: 26px;
+    }
+    section.chapter.search-hidden { display: none; }
+    section.chapter:last-of-type { border-bottom: none; }
+
     h2 {
-      margin-top: 32px; padding-bottom: 6px; border-bottom: 2px solid #e2e8f0;
-      color: #0c4a6e; font-size: 1.32rem; page-break-after: avoid;
+      margin: 8px 0 12px; font-size: 1.38rem; color: var(--accent-dark);
+      display: flex; align-items: center; gap: 10px;
     }
-    h3 { color: #1e293b; font-size: 1.06rem; margin-top: 20px; }
-    figure { margin: 16px 0; text-align: center; page-break-inside: avoid; }
-    figure img { width: 100%; border-radius: 10px; border: 1px solid #cbd5e1; box-shadow: 0 4px 14px rgba(15,23,42,0.12); }
-    figcaption { font-size: 0.84rem; color: var(--muted); margin-top: 6px; font-style: italic; }
-    table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 0.9rem; }
-    th, td { border: 1px solid #cbd5e1; padding: 7px 10px; text-align: left; }
-    th { background: #f1f5f9; color: #0f172a; }
-    code { background: #f1f5f9; padding: 2px 6px; border-radius: 5px; font-family: Consolas, monospace; font-size: 0.88em; }
+    .ch-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 30px; height: 30px; border-radius: 8px;
+      background: var(--accent); color: #fff; font-size: 0.92rem; font-weight: 800;
+    }
+    h3 { margin: 18px 0 8px; font-size: 1.06rem; color: #1e293b; }
+    p { margin: 8px 0; }
+    ul, ol { padding-left: 22px; margin: 8px 0 12px; }
+    li { margin-bottom: 5px; }
+
+    code {
+      background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 4px;
+      padding: 1px 5px; font-family: Consolas, ui-monospace, monospace; font-size: 0.87em;
+      color: #0f172a;
+    }
+    pre {
+      background: #0f172a; color: #e2e8f0; padding: 12px 15px; border-radius: 10px;
+      overflow-x: auto; font-family: Consolas, ui-monospace, monospace; font-size: 0.83rem;
+      line-height: 1.5;
+    }
+    pre code { background: none; border: none; color: inherit; padding: 0; }
+
+    /* Tables */
+    table {
+      width: 100%; border-collapse: collapse; margin: 12px 0 16px; font-size: 0.9rem;
+    }
+    th, td { border: 1px solid var(--border); padding: 8px 11px; text-align: left; vertical-align: top; }
+    th { background: #f8fafc; font-weight: 700; color: #0f172a; }
+    tr:nth-child(even) td { background: #fcfdff; }
+
+    /* Figures & Lightbox */
+    figure {
+      margin: 16px 0 18px; padding: 10px;
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 12px;
+      text-align: center;
+    }
+    figure img {
+      max-width: 100%; height: auto; border-radius: 8px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.14);
+      cursor: zoom-in; transition: transform 0.15s;
+    }
+    figure img:hover { transform: scale(1.006); }
+    figcaption {
+      margin-top: 8px; font-size: 0.83rem; color: var(--muted); font-style: italic;
+    }
+
+    /* Callouts & Worked Examples */
+    .example {
+      background: #f0fdf4; border: 1px solid #86efac; border-left: 5px solid #16a34a;
+      border-radius: 0 10px 10px 0; padding: 13px 16px; margin: 14px 0;
+    }
+    .example-title {
+      font-weight: 800; color: #166534; margin-bottom: 6px; font-size: 0.96rem;
+    }
+    .tip {
+      background: #eff6ff; border: 1px solid #bfdbfe; border-left: 5px solid #0284c7;
+      border-radius: 0 10px 10px 0; padding: 11px 15px; margin: 12px 0; font-size: 0.93rem;
+    }
+    .warn {
+      background: #fffbeb; border: 1px solid #fde68a; border-left: 5px solid #d97706;
+      border-radius: 0 10px 10px 0; padding: 11px 15px; margin: 12px 0; font-size: 0.93rem;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 12px 0; }
+    .mini-card {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+    }
+    .mini-card strong { color: var(--accent-dark); }
+
     .changelog {
-      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px 20px;
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px;
     }
-    .changelog li { margin-bottom: 8px; }
+    .changelog li { margin-bottom: 7px; font-size: 0.92rem; }
+
+    /* Two-column centered school footer */
+    .doc-footer {
+      margin-top: 32px; padding-top: 16px; border-top: 2px solid #e2e8f0;
+      display: flex; justify-content: space-between; align-items: center; gap: 18px;
+      flex-wrap: wrap; font-size: 0.85rem; color: var(--muted);
+    }
+    .doc-footer-col { text-align: center; flex: 1; min-width: 240px; line-height: 1.5; }
+    .doc-footer-col strong { color: var(--ink); }
+    .doc-footer-col a { color: var(--accent); text-decoration: none; }
+
+    /* Image Lightbox Modal */
+    .lightbox {
+      display: none; position: fixed; inset: 0; z-index: 100;
+      background: rgba(2, 6, 23, 0.9); align-items: center; justify-content: center;
+      padding: 20px; cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 96vw; max-height: 92vh; border-radius: 10px; box-shadow: 0 10px 40px rgba(0,0,0,0.6); }
+
+    .search-status {
+      display: none; background: #fef3c7; border: 1px solid #fde68a; color: #92400e;
+      padding: 8px 14px; border-radius: 8px; margin-bottom: 16px; font-size: 0.88rem;
+    }
+
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+      .toc { position: static; max-height: none; }
+      .page { padding: 24px 20px; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
     @media print {
-      .topbar { display: none !important; }
+      .topbar, .toc, .lightbox, .search-status { display: none !important; }
       body { background: #fff; }
-      .page { box-shadow: none; margin: 0; padding: 12px 16px; max-width: 100%; }
+      .layout { display: block; margin: 0; padding: 0; max-width: none; }
+      .page { border: none; box-shadow: none; padding: 0; }
+      section.chapter { page-break-inside: avoid; }
+      figure { break-inside: avoid; }
     }
   </style>
 </head>
 <body>
   <div class="topbar">
-    <div><strong>📘 Εγχειρίδιο Χρήσης Εφαρμογής</strong> — PROT Seismograph Suite <span class="ver-pill">v2.5.2</span></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <div class="topbar-brand">
+      <strong>📘 Πλήρης Οδηγός Χρήσης</strong>
+      <span>PROT Seismograph Suite</span>
+      <span class="ver-pill" id="topVer">v2.6.0</span>
+    </div>
+    <div class="topbar-actions">
+      <input type="search" id="guideSearch" class="search-box" placeholder="🔍 Αναζήτηση (π.χ. Κρήτη, iPad, WAV)..." oninput="filterGuide(this.value)" />
       <a href="/">← Επιστροφή στην Εφαρμογή</a>
       <a href="/docs/egxeiridio_ypologismon.html">📖 Εγχειρίδιο Υπολογισμών</a>
-      <button class="primary" onclick="window.print()">🖨️ Εκτύπωση / Αποθήκευση PDF</button>
+      <button class="primary" onclick="window.print()">🖨️ Εκτύπωση / PDF</button>
     </div>
   </div>
 
-  <article class="page">
-    <div class="cover">
-      <h1>Εγχειρίδιο Χρήσης Εφαρμογής — PROT Seismograph Suite</h1>
-      <div>
-        <span class="ver-pill">Έκδοση v2.5.2</span>
-        <strong>1ο Πρότυπο Γυμνάσιο Μυτιλήνης «Βύρων Σιβολαπένκο»</strong> — Σεισμογραφικός Σταθμός <code>PROT</code><br />
-        <small style="color:#475569">Ζωντανό έγγραφο • Ενημερώνεται σε κάθε νέα προσθήκη λειτουργιών της εφαρμογής.</small>
+  <div class="layout">
+    <!-- Sticky Left Table of Contents -->
+    <aside class="toc">
+      <div class="toc-title">Περιεχόμενα Οδηγού</div>
+      <a href="#ch-1">1. Γνωριμία, Δομή &amp; Κεφαλίδα</a>
+      <a href="#ch-2">2. Ζωντανά 60 FPS &amp; Ελικογράφος</a>
+      <a href="#ch-3">3. Συμβάντα, P/S, Ήχος WAV &amp; Βαθμονόμηση</a>
+      <a href="#ch-4">4. Τριγωνισμός (59 Σταθμοί), Ρίχτερ &amp; Τσουνάμι</a>
+      <a href="#ch-5">5. Επίσημοι Σεισμοί (EMSC) &amp; Ρήγματα</a>
+      <a href="#ch-6">6. Στατιστικά, Welch PSD &amp; MiniSEED</a>
+      <a href="#ch-7">7. Αρχείο &amp; Κοπή (jAmaSeis)</a>
+      <a href="#ch-8">8. Οθόνη Τάξης &amp; Τηλεματική (Kiosk)</a>
+      <a href="#ch-9">9. Ρυθμίσεις, Cloud, Email &amp; Facebook</a>
+      <a href="#ch-10">10. iPad, Tailscale &amp; Λειτουργία 24/7</a>
+      <a href="#ch-11">11. Επίλυση Προβλημάτων</a>
+      <a href="#ch-12">12. Ζωντανός Οδηγός &amp; Changelog</a>
+      <div class="toc-meta">
+        <strong>Έκδοση:</strong> <span id="tocVer">v2.6.0</span><br />
+        <strong>Ενημέρωση:</strong> <span id="tocDate">30/12/2026</span><br />
+        💡 <em>Κάντε κλικ σε οποιαδήποτε εικόνα για μεγέθυνση.</em>
       </div>
-    </div>
+    </aside>
 
-    <h2>1. Επισκόπηση &amp; Εγκατάσταση στον Η/Υ του Σχολείου</h2>
-    <p>
-      Η εφαρμογή συνδέεται απευθείας μέσω USB με την πλακέτα <strong>SeismicStream</strong>, καταγράφει 24/7 στα <strong>50 SPS</strong>, αναλύει αυτόματα σεισμούς (STA/LTA, Bandpass, P/S, FFT, Spectrogram, Τριγωνισμός, $M_L/M_d$/EMS-98), τηρεί μόνιμο ημερήσιο αρχείο ελικογράφου και δημοσιεύει αυτόματα σε <strong>Netlify Cloud</strong>, <strong>FTP/SFTP (<code>sch.gr</code>)</strong>, <strong>Σελίδα Facebook σχολείου</strong> και <strong>Email</strong>.
-    </p>
-    <ol>
-      <li>Αντιγράψτε τον φάκελο <code>prot-seismograph</code> (χωρίς τον υποφάκελο <code>.venv</code>) στο <code>C:\prot-seismograph</code>.</li>
-      <li>Εγκαταστήστε <strong>Python 3.10+</strong> από <code>python.org/downloads</code> τσεκάροντας <strong><code>☑ Add python.exe to PATH</code></strong>.</li>
-      <li>Κλείστε το <strong>jAmaSeis</strong> ώστε να ελευθερωθεί η θύρα USB <code>COM</code>.</li>
-      <li>Κάντε διπλό κλικ στο <code>start_station</code> — ανοίγει αυτόματα ο browser στο <code>http://localhost:5050</code>.</li>
-      <li>Στην καρτέλα <strong>⚙️ Ρυθμίσεις</strong> επιλέξτε <code>SeismicStream USB (Θύρα COM)</code>, θύρα <code>AUTO</code>, <code>Startup String: 8bx</code> και πατήστε <strong>Αποθήκευση</strong>.</li>
-      <li>Ορίστε στα Windows <strong>Αναστολή λειτουργίας (Sleep): Ποτέ</strong> και (προαιρετικά) τοποθετήστε συντόμευση του <code>start_station</code> στον φάκελο <code>shell:startup</code>.</li>
-    </ol>
-
-    <h2>2. Οδηγός των 6 Καρτελών της Εφαρμογής</h2>
-
-    <h3>2.1 Καρτέλα «📈 Ζωντανά &amp; 24ωρο»</h3>
-    <figure>
-      <img src="images/01_live_waveform_fft.png" alt="Ζωντανή κυματομορφή και FFT" />
-      <figcaption>Καρτέλα 1 (άνω τμήμα): Κάρτες KPIs, Ζωντανή Κυματομορφή (10s–30λ, ροδέλα zoom, Bandpass, hover) και Ζωντανό Φάσμα FFT.</figcaption>
-    </figure>
-    <ul>
-      <li><strong>Ζωντανή Κυματομορφή:</strong> Διάστημα από <code>10 δευτ.</code> έως <code>30 λεπτά</code>, ελεύθερο πεδίο δευτερολέπτων, <strong>ροδέλα ποντικιού</strong> για άμεσο άνοιγμα/στένεμα του χρόνου, <code>Auto</code> ή χειροκίνητη κλίμακα, φίλτρο <code>Bandpass</code>, ένδειξη <code>Peak / RMS / 50 SPS</code> και hover σταυρόνημα.</li>
-      <li><strong>Κουμπί «⚡ Δοκιμαστικός Σεισμός (M3.6)»:</strong> Εισάγει ρεαλιστικό ευρυζωνικό σεισμό σε Demo mode για επίδειξη στην τάξη.</li>
-    </ul>
-
-    <figure>
-      <img src="images/02_helicorder.png" alt="Ελικογράφος Κλασικό Χαρτί" />
-      <figcaption>Καρτέλα 1 (κάτω τμήμα): Ελικογράφος με μόνιμο ημερήσιο αρχείο, επιλογή ημερομηνίας, 15/30/60 λ. ανά γραμμή, οριζόντιο zoom, ζουμ έως ×80, κόκκινους δείκτες συμβάντων και πράσινη κουκκίδα LIVE.</figcaption>
-    </figure>
-    <ul>
-      <li><strong>Πλοήγηση Ημερομηνιών:</strong> <code>◀ / ▶</code>, ημερολόγιο για οποιαδήποτε παλιά ημέρα (`data/helicorder/YYYY-MM-DD.json`), κουμπί <code>🟢 LIVE</code> και λήψη <strong>🖼️ PNG</strong> της επιλεγμένης ημέρας.</li>
-      <li><strong>Χρονικό &amp; Κατακόρυφο Zoom:</strong> Επιλογή <code>60 / 30 / 15 λεπτά ανά γραμμή</code>, οριζόντιο zoom με <strong>ροδέλα ποντικιού</strong> ή <code>↔+ / ↔− / ↺</code>, και λογαριθμικό κατακόρυφο zoom έως <strong><code>×80</code></strong>.</li>
-      <li><strong>Θέμα:</strong> Εναλλαγή <em>Κλασικό Χαρτί (ΕΑΑ)</em> / <em>Σκούρο Παρατηρητήριο</em>. Κλικ σε οποιαδήποτε <strong>κόκκινη κουκκίδα</strong> ανοίγει απευθείας το αντίστοιχο συμβάν!</li>
-    </ul>
-
-    <h3>2.2 Καρτέλα «🌋 Συμβάντα &amp; P/S»</h3>
-    <figure>
-      <img src="images/03_events_ps_fft_spec.png" alt="Συμβάντα και P/S" />
-      <figcaption>Καρτέλα 2: Λίστα ανιχνευμένων συμβάντων, διαδραστική κυματομορφή με drag P/S &amp; zoom, FFT, Φασματογράφημα (Inferno/Turbo/Viridis) και χάρτης.</figcaption>
-    </figure>
-    <ul>
-      <li><strong>Σύρσιμο (Drag) γραμμών P &amp; S:</strong> Πιάστε απευθείας τις διακεκομμένες γραμμές με το ποντίκι για ρύθμιση ακριβείας, κάντε <strong>zoom με ροδέλα</strong> (ή <code>🔍+ / 🔍− / ↺</code>) και <strong>pan</strong> με σύρσιμο.</li>
-      <li><strong>Εξαγωγές &amp; Δράσεις:</strong> <code>🎯 Τριγωνισμός &amp; Μέγεθος</code>, <code>📘 Facebook</code> (χειροκίνητη ανάρτηση στη σελίδα σχολείου), <code>🖼️ PNG</code>, <code>💾 SAC</code>, <code>💾 MiniSEED</code>, <code>📄 CSV</code>.</li>
-    </ul>
-
-    <h3>2.3 Καρτέλα «🎯 Επίκεντρο &amp; Μέγεθος»</h3>
-    <figure>
-      <img src="images/04_triangulation_map.png" alt="Τριγωνισμός 3 σταθμών" />
-      <figcaption>Καρτέλα 3 (άνω): Παγκόσμιος &amp; τοπικός τριγωνισμός 3 σταθμών (EIDA/NOA, IRIS, GEOFON), διόρθωση βάθους h και ζώνη RMS.</figcaption>
-    </figure>
-    <figure>
-      <img src="images/05_magnitude_intensity.png" alt="Μέγεθος και Ένταση" />
-      <figcaption>Καρτέλα 3 (κάτω): Υπολογισμός Μεγέθους Ρίχτερ ML, Διάρκειας Md, Έντασης EMS-98 (I–XII) και Βαθμονόμησης C.</figcaption>
-    </figure>
-    <ul>
-      <li><strong>22 έτοιμοι σταθμοί</strong> (Αιγαίο, Ελλάδα/Κύπρος/Τουρκία, Ευρώπη/Κόσμος) + πεδίο <code>➕</code> για προσθήκη οποιουδήποτε κωδικού <code>NET.STA</code> παγκοσμίως.</li>
-      <li><strong>Ζωντανή λήψη κυματομορφών</strong> (Steim-1/Steim-2 MiniSEED, έως 900 s), drag P/S &amp; zoom ροδέλας σε κάθε σταθμό, καμπύλη <strong>IASP91</strong>, διόρθωση βάθους $h$, ημιδιάφανα popups και διακεκομμένος κύκλος αβεβαιότητας RMS.</li>
-    </ul>
-
-    <h3>2.4 Καρτέλα «🌍 Επίσημοι Σεισμοί (EMSC / USGS)»</h3>
-    <figure>
-      <img src="images/06_emsc_catalog_map.png" alt="Κατάλογος EMSC/USGS" />
-      <figcaption>Καρτέλα 4: Χάρτης &amp; πίνακας επίσημων σεισμών με επιλογή περιοχής (Αιγαίο / Ευρώπη / Παγκόσμια), ημερομηνιών και κουμπί 🎯 προς Τριγωνισμό.</figcaption>
-    </figure>
-
-    <h3>2.5 Καρτέλα «📂 Ανάλυση Αρχείου (.SAC / .MSEED / .CSV)»</h3>
-    <figure>
-      <img src="images/07_file_upload_analyzer.png" alt="Ανάλυση Αρχείου" />
-      <figcaption>Καρτέλα 5: Drag &amp; drop φόρτωση αρχείων .SAC (jAmaSeis), .MSEED και .CSV για πλήρη ανάλυση με Bandpass, P/S, FFT &amp; Spectrogram.</figcaption>
-    </figure>
-
-    <h3>2.6 Καρτέλα «⚙️ Ρυθμίσεις &amp; Ανέβασμα»</h3>
-    <figure>
-      <img src="images/08_settings_publishing.png" alt="Ρυθμίσεις και Δημοσίευση" />
-      <figcaption>Καρτέλα 6: Ρυθμίσεις SeismicStream, STA/LTA, Netlify Cloud, FTP/SFTP σχολείου (sch.gr), Σελίδας Facebook σχολείου &amp; Email SMTP.</figcaption>
-    </figure>
-
-    <h2>3. Δημοσίευση στο Διαδίκτυο &amp; Remote Control (Σπίτι / iPad)</h2>
-    <table>
-      <thead><tr><th>Σκοπός</th><th>Προτεινόμενο Δωρεάν Εργαλείο</th><th>Σύντομη Ρύθμιση</th></tr></thead>
-      <tbody>
-        <tr><td><strong>Δημόσια ιστοσελίδα για όλους</strong></td><td><strong>Netlify</strong> (φάκελος <code>cloud/</code>) ή <strong>SFTP <code>sch.gr</code></strong></td><td>Συμπληρώνετε URL + <code>STATION_API_KEY</code> (ή στοιχεία SFTP) στην Καρτέλα 6.</td></tr>
-        <tr><td><strong>Αυτόματες αναρτήσεις σχολείου</strong></td><td><strong>Σελίδα Facebook</strong> (Graph API)</td><td><code>Page ID</code> + <code>Page Access Token</code> + ενεργό φίλτρο <em>Μόνο επιβεβαιωμένοι EMSC</em>.</td></tr>
-        <tr><td><strong>Πρόσβαση εφαρμογής από iPad / Σπίτι</strong></td><td><strong>Tailscale</strong> (tailscale.com)</td><td>Ίδιος λογαριασμός σε Η/Υ σχολείου + iPad → <code>http://&lt;Tailscale-IP&gt;:5050</code> στο Safari.</td></tr>
-        <tr><td><strong>Έλεγχος Windows σχολείου</strong></td><td><strong>Chrome Remote Desktop</strong></td><td>Εγκατάσταση στο Chrome του σχολείου με PIN + εφαρμογή iPad App Store.</td></tr>
-      </tbody>
-    </table>
-
-    <h2>4. Ιστορικό Εκδόσεων (Changelog — Ανανεώνεται σε κάθε προσθήκη)</h2>
-    <div class="changelog">
-      <ul>
-        <li><strong>v2.5.2 (30/12/2026):</strong> <strong>Έξυπνο φυσικό φίλτρο EMSC &amp; Βαθμονόμηση Ρίχτερ με 1 κλικ</strong>: αποτρέπει ψευδείς αντιστοιχίσεις μικρών μακρινών σεισμών (π.χ. M3,2 στα 400 km) με τοπικό θόρυβο, ελέγχει άφιξη P/S &amp; συνέπεια S−P, και προσθέτει κουμπί <strong>🔧 Βαθμονόμηση Ρίχτερ</strong> (1 κλικ) στην καρτέλα Συμβάντων.</li>
-        <li><strong>v2.5.1 (30/12/2026):</strong> <strong>Ομαλή κύλιση ζωντανής κυματομορφής 60 FPS (παλμογράφος)</strong>: υπο-πιξελική κύλιση <code>requestAnimationFrame</code>, ταχύτερα πακέτα USB/SSE (<code>100 ms</code> / 10 Hz), απαλή προσαρμογή κλίμακας <code>Auto</code> &amp; φωτεινή ακίδα γραφίδας (live pen tip) στην κύρια οθόνη &amp; στο <code>/kiosk.html</code>.</li>
-        <li><strong>v2.5.0 (29/12/2026):</strong> <strong>Στουντιακός Ήχος Σεισμού (Seismic Sonification 44.1 kHz Stereo + 💾 WAV)</strong>: κυβική παρεμβολή Catmull-Rom, προσαρμοστική ενίσχυση ασθενών P-κυμάτων, 3 προφίλ ήχου (<strong>🌋 Γήινη Βουή</strong> με μπάσο &amp; υπόγεια αντήχηση, <strong>🎓 Εκπαιδ. P/S</strong> με ηχητικά σήματα άφιξης, <strong>🔬 Επιστημονική</strong>), ταχύτητες <code>×10 / ×15 / ×25 / ×40</code>, κουμπί <strong>⏹ Στοπ</strong> &amp; <strong>💾 Λήψη WAV</strong>.</li>
-        <li><strong>v2.4.4 (29/12/2026):</strong> <strong>Πλήρης υποστήριξη αφής για iPad / tablet &amp; Apple Pencil</strong>: σύρσιμο γραμμών P &amp; S με το δάχτυλο (διευρυμένη ζώνη αφής <code>±28 px</code>), <strong>pinch-to-zoom</strong> με δύο δάχτυλα &amp; κύλιση αριστερά-δεξιά σε όλες τις κυματομορφές (Συμβάντα, Τριγωνισμός, Εισαγωγή) και στον Ελικογράφο.</li>
-        <li><strong>v2.4.3 (29/12/2026):</strong> <strong>Απρόσκοπτη ζωντανή ροή σε iPad / iOS (Edge &amp; Safari) μέσω Tailscale/LAN</strong>: κεφαλίδες SSE συμβατές με iOS WebKit, άμεση εκκίνηση ροής, αυτόματη εναλλακτική <code>/api/stream/poll</code> αν διακοπεί το SSE σε κινητά, &amp; εργαλείο <code>allow_remote_firewall.bat</code>.</li>
-        <li><strong>v2.4.2 (29/12/2026):</strong> <strong>Ομαλή ζωντανή κύλιση κυματομορφής στο Netlify Cloud &amp; Οθόνη Τάξης (<code>/kiosk.html</code>)</strong>: συνεχής ροή <code>10 FPS</code> σε <code>25 SPS</code> χωρίς επιπλέον αιτήματα στο δωρεάν Netlify, ακριβής χρονική κλίμακα <code>60s/120s</code> στη δημόσια σελίδα &amp; αυτόματη συμπλήρωση <code>/.netlify/functions/ingest</code>.</li>
-        <li><strong>v2.4.1 (29/12/2026):</strong> <strong>Αυτόματη εσωτερική διόρθωση ρολογιού NTP (<code>station/clock_sync.py</code>)</strong>: εφαρμόζει αυτόματα το offset από <code>time.google.com</code>/<code>pool.ntp.org</code> σε όλα τα δείγματα 50 SPS, αρχεία SAC/MiniSEED, ελικογράφο &amp; ρολόι UTC χωρίς δικαιώματα διαχειριστή Windows.</li>
-        <li><strong>v2.4.0 (29/12/2026):</strong> <strong>Πλήρες Πακέτο Σεισμολόγου (6 εργαλεία):</strong> <strong>🧭 Ενεργά Τεκτονικά Ρήγματα Αιγαίου &amp; Λέσβου</strong> (16 ζώνες NOA/GreDaSS) στους χάρτες, <strong>⚡ Σεισμική Ενέργεια (Joules/TNT/kWh) &amp; Μήκος Ρήγματος (Wells–Coppersmith)</strong>, <strong>🌊 Θεωρητικές Φάσεις IASP91 (P, S &amp; Επιφανειακά L<sub>R</sub>)</strong> στην κυματομορφή, <strong>⏱️ Έλεγχος NTP Clock Offset (ms)</strong>, <strong>📊 Welch PSD (dB, 0,1–25 Hz log)</strong>, και <strong>🌊 Εκπαιδευτικός Εκτιμητής Κυματισμού (Τσουνάμι Αιγαίου)</strong>.</li>
-        <li><strong>v2.3.0 (29/12/2026):</strong> <strong>Οθόνη Τάξης &amp; Τηλεματικής (<code>/kiosk</code>, <code>?embed=1</code>)</strong>, <strong>Ακρόαση Σεισμού (Seismic Sonification ×25/×40/×60 με playhead)</strong> &amp; ηχητική ειδοποίηση STA/LTA, νέα καρτέλα <strong>📊 Στατιστικά &amp; Αρχείο</strong> (Ημερήσιοι σεισμοί, <strong>Gutenberg–Richter b-value</strong>, Εστιακά βάθη, <strong>24ωρο Προφίλ Θορύβου Σχολείου</strong>), και <strong>Συνεχής 24ωρη Αρχειοθέτηση MiniSEED (50 SPS)</strong>.</li>
-        <li><strong>v2.2.0 (29/12/2026):</strong> <strong>Ολοκληρωμένη θωράκιση ασφάλειας &amp; 24/7 λειτουργίας (10/10):</strong> Κωδικός Διαχειριστή (Admin PIN) στο LAN, αυστηρό <code>STATION_API_KEY</code> &amp; όριο 2,5 MB στο Netlify, προστασία path-traversal &amp; όριο upload 25 MB, <strong>Serial Watchdog</strong> &amp; hot-reload USB SeismicStream, Single-Instance Lock, κυκλικό log <code>data/station.log</code>, αυτόματη διαχείριση δίσκου (διατήρηση όλων των EMSC σεισμών), απενεργοποίηση αυτόματων email σε Demo mode, κουμπιά <strong>🗑️ Διαγραφή</strong> &amp; <strong>🧹 Καθαρισμός</strong>, + HD 720-bin Cloud ελικογράφος &amp; ανέβασμα <code>docs/</code> σε FTP/SFTP.</li>
-        <li><strong>v2.1.1 (29/12/2026):</strong> Αναβάθμιση του τύπου <strong>Τοπικού Μεγέθους Ρίχτερ (M<sub>L</sub>)</strong> και της βαθμονόμησης <code>C</code> ώστε να χρησιμοποιούν την <strong>3D υποκεντρική απόσταση $R = \sqrt{\Delta^2 + h^2}$</strong> (πρότυπο ΕΑΑ) για ακρίβεια και σε πολύ κοντινούς σεισμούς.</li>
-        <li><strong>v2.1.0 (29/12/2026):</strong> Κωδικοποίηση σεισμών στον χάρτη EMSC με <strong>διαφορετικό σχήμα &amp; διάμετρο ανά μέγεθος</strong> (<code>●</code> &lt;3, <code>⬤</code> 3–4, <code>■</code> 4–5, <code>★</code> ≥5) και <strong>χρώμα ανά παλαιότητα</strong> (κόκκινο &lt;1ω, πορτοκαλί &lt;24ω, κίτρινο 1–3ημ, πράσινο 4–7ημ, μωβ &gt;7ημ) + υπόμνημα &amp; ένδειξη «πριν από ...».</li>
-        <li><strong>v2.0.0 (29/12/2026):</strong> <strong>Χάρτης Ισοσεισμικών Καμπυλών Έντασης EMS-98 (ShakeMap, II–X+)</strong> με διεθνή χρωματική κλίμακα, ετικέτες βαθμών και υπόμνημα (Legend) σε όλους τους χάρτες (<em>EMSC</em>, <em>Τριγωνισμός</em>, <em>Συμβάντα</em>), + <strong>κινούμενος παλμικός κύκλος (pulsing ring)</strong> που ανοιγοκλείνει στο επίκεντρο του πιο πρόσφατου σεισμού!</li>
-        <li><strong>v1.9.0 (29/12/2026):</strong> <strong>Ζωντανός Τριγωνισμός σε πραγματικό χρόνο</strong>: καθώς σύρετε τις γραμμές <code>P</code>/<code>S</code> (ή αλλάζετε <code>S-P</code>, απόσταση ή βάθος <code>h</code>), οι 3 κύκλοι, το επίκεντρο, ο κύκλος RMS &amp; το μέγεθος ενημερώνονται αμέσως στον χάρτη διατηρώντας το zoom, + κουμπί <strong>🎯 Τριγωνισμός</strong> σε πίνακα &amp; χάρτη EMSC.</li>
-        <li><strong>v1.8.3 (29/12/2026):</strong> Μόνιμη αποθήκευση διορθωμένων <strong>P &amp; S</strong> (<code>💾 Αποθήκευση P/S</code>) με επανυπολογισμό <code>ML</code>/EMS-98 και άμεση ανανέωση της εικόνας <strong>PNG</strong> του συμβάντος.</li>
-        <li><strong>v1.8.2 (29/12/2026):</strong> Αναβάθμιση αυτόματου εντοπισμού <strong>P &amp; S</strong> με αλγόριθμο <strong>Maeda AIC + Smooth RMS Envelope Jump</strong> (ακρίβεια <code>±0.05–0.15 s</code> σε Συμβάντα, Τριγωνισμό &amp; Upload), κουμπί <strong>🤖 Αυτόματα</strong> και <strong>μικρομετρική διόρθωση</strong> (<code>◀ −0.05s / +0.05s ▶</code> &amp; βελάκια <code>← / →</code>).</li>
-        <li><strong>v1.8.1 (29/12/2026):</strong> Προσθήκη επιστημονικού φίλτρου <strong>«Μόνο σεισμοί αισθητοί στη Λέσβο (EMS-98)»</strong> για τις αυτόματες αναρτήσεις Facebook (προεπιλογή βαθμός <code>III</code> στη Λέσβο, επιλέξιμο <code>II / III / IV</code> στις Ρυθμίσεις), ενώ τα Emails συνεχίζουν κανονικά για όλους τους σεισμούς.</li>
-        <li><strong>v1.8.0 (29/12/2026):</strong> Αυτόματο <strong>σύστημα 2 σταδίων ειδοποιήσεων (Email &amp; Facebook)</strong>: άμεση 1η <em>Προκαταρκτική Εκτίμηση Σταθμού</em> και αυτόματη <strong>2η Επίσημη Ενημέρωση</strong> μόλις επιβεβαιωθεί από EMSC/USGS (2–12 λεπτά μετά), με ανανεωμένο PNG, επίσημο μέγεθος/επίκεντρο/βάθος και ρυθμιζόμενη καθυστέρηση.</li>
-        <li><strong>v1.7.1 (29/12/2026):</strong> Εμπλουτισμός ειδοποιήσεων <strong>Email &amp; Facebook</strong> με αυτόματη εκτίμηση μεγέθους σταθμού (Ρίχτερ <code>ML</code> &amp; Διάρκειας <code>Md</code>), εκτιμώμενη <strong>Ένταση EMS-98</strong> στη Μυτιλήνη (<code>PGA %g</code>) και εμφάνιση μεγέθους στο θέμα του email, + αυτόματος καθαρισμός κενών Google App Password.</li>
-        <li><strong>v1.7.0 (28/12/2026):</strong> Αναβάθμιση ελικογράφου σε <strong>Προσαρμοστική Υψηλή Ανάλυση (Adaptive HD 50 SPS)</strong>: αυτόματη εναλλαγή σε αληθινή συνεχή κυματομορφή 50 δειγμάτων/δευτ. σε κοντινό χρονικό zoom (έως <code>250×</code>), χρονολογικά διατεταγμένα ακρότατα (<code>p1/p2</code>) χωρίς κατακόρυφα κενά, και 5× πυκνότερο ημερήσιο αρχείο δίσκου (<code>3600</code> bins/ώρα = 1 bin/δευτ.).</li>
-        <li><strong>v1.6.1 (28/12/2026):</strong> Προσθήκη μόνιμου υποσέλιδου δημιουργού (<code>Κατασκευή Ε. ΒΑΛΑΚΟΣ - Μυτιλήνη 2026, svalakos1@gmail.com</code>) στην εφαρμογή και στα εκτυπώσιμα εγχειρίδια.</li>
-        <li><strong>v1.6.0 (28/12/2026):</strong> Προσθήκη δύο πλήρων εγχειριδίων (Υπολογισμών Σεισμού &amp; Χρήσης Εφαρμογής) σε Markdown &amp; εκτυπώσιμη μορφή HTML/PDF με πραγματικές εικόνες, προσβάσιμα απευθείας από το μενού της εφαρμογής.</li>
-        <li><strong>v1.5.0 (28/12/2026):</strong> Μόνιμο ημερήσιο αρχείο ελικογράφου (<code>data/helicorder/YYYY-MM-DD.json</code>), επιλογέας ημερομηνίας (<code>◀ / ▶ / LIVE</code>), λογαριθμικό zoom έως <code>×80</code>, <code>15/30/60 λ.</code> ανά γραμμή, οριζόντιο χρονικό zoom &amp; ελεύθερο παράθυρο <code>5–1800 s</code> στη ζωντανή κυματομορφή.</li>
-        <li><strong>v1.4.0 (28/12/2026):</strong> Αναβάθμιση ελικογράφου σε Min–Max drum-plot (720 ζεύγη/ώρα), θέμα <em>Κλασικό Χαρτί (ΕΑΑ)</em> / <em>Σκούρο</em>, πράσινη κουκκίδα <code>LIVE</code>, κόκκινοι δείκτες συμβάντων με κλικ &amp; hover tooltip.</li>
-        <li><strong>v1.3.0 (28/12/2026):</strong> Διαδραστικό drag γραμμών P &amp; S + zoom ροδέλας &amp; pan σε όλες τις κυματομορφές· αναζήτηση EMSC/USGS με εύρος ημερομηνιών &amp; παγκόσμια προβολή· άμεσος καθαρισμός καμβά σε αλλαγή σταθμού &amp; δρομολόγηση GEOFON.</li>
-        <li><strong>v1.2.0 (28/12/2026):</strong> Παγκόσμιος τριγωνισμός 3 σταθμών (22 έτοιμοι σταθμοί + ελεύθερο <code>NET.STA</code> από EIDA/NOA, IRIS &amp; GEOFON), αποκωδικοποιητής Steim-1/Steim-2, καμπύλη IASP91, διόρθωση βάθους $h$, κύκλος RMS, ημιδιάφανα popups, υπολογισμός $M_L$, $M_d$, EMS-98 &amp; βαθμονόμηση $C$.</li>
-        <li><strong>v1.1.0 (28/12/2026):</strong> Αντικατάσταση Telegram με αυτόματη/χειροκίνητη ανάρτηση σε Σελίδα Facebook (με φίλτρο EMSC), συνεχής κυματομορφή παρατηρητηρίου &amp; φασματογράφημα με bilinear smoothing, colorbar dB, 3 παλέτες &amp; hover.</li>
-        <li><strong>v1.0.0 (28/12/2026):</strong> Αρχική κυκλοφορία PROT Seismograph Suite (SeismicStream USB + Demo, DSP Bandpass &amp; STA/LTA, SAC/MiniSEED/CSV/PNG, EMSC, Netlify Cloud &amp; FTP/SFTP, αυτόματη επιλογή θύρας).</li>
-      </ul>
-    </div>
-    <footer style="margin-top:28px;padding-top:14px;border-top:1px solid #cbd5e1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;font-size:0.86rem;line-height:1.55;color:#475569">
-      <div style="text-align:center">
-        <div><strong>PROT Seismograph Suite</strong></div>
-        <div>Σεισμογραφικός Σταθμός 1ου Πρότυπου Γυμνασίου Μυτιλήνης &quot;Βύρων Σιβολαπένκο&quot;</div>
+    <!-- Main Content -->
+    <main class="page">
+      <div class="cover">
+        <div class="cover-badges">
+          <span class="ver-pill">Έκδοση v2.6.0</span>
+          <span class="tag green">Πραγματικός Σταθμός COM3 • 50 SPS</span>
+          <span class="tag">59 Σταθμοί EIDA / IRIS / jAmaSeis</span>
+          <span class="tag amber">Ζωντανός Οδηγός (Αναπροσαρμόζεται αυτόματα)</span>
+        </div>
+        <h1>Πλήρης Εικονογραφημένος Οδηγός Χρήσης — PROT Seismograph Suite</h1>
+        <div>
+          <strong>1ο Πρότυπο Γυμνάσιο Μυτιλήνης «Βύρων Σιβολαπένκο»</strong> — Σεισμογραφικός Σταθμός <code>PROT</code> (39.1040°N, 26.5546°E • Κανάλι <code>EHZ</code>)<br />
+          <small style="color:#475569">Πλήρης τεκμηρίωση κάθε δυνατότητας της εφαρμογής με πραγματικές εικόνες, αναλυτικά παραδείγματα και ενσωματωμένο μητρώο ενημερώσεων (<code>manual_registry.json</code>).</small>
+        </div>
       </div>
-      <div style="text-align:center">
-        <div>Κατασκευή <strong>Ε. ΒΑΛΑΚΟΣ</strong> - Μυτιλήνη 2026</div>
-        <div><a href="mailto:svalakos1@gmail.com" style="color:#0284c7;text-decoration:none">svalakos1@gmail.com</a></div>
-      </div>
-    </footer>
-  </article>
+
+      <div id="searchStatus" class="search-status"></div>
+
+      <!-- CHAPTER 1 -->
+      <section class="chapter" id="ch-1">
+        <h2><span class="ch-num">1</span> Γνωριμία με την Εφαρμογή, Δομή &amp; Μπάρα Κεφαλίδας</h2>
+        <p>
+          Η εφαρμογή <strong>PROT Seismograph Suite</strong> συνδέεται απευθείας μέσω USB με την πλακέτα <strong>Redfern SeismicStream</strong> του σχολικού σεισμογράφου (Slinky) και λειτουργεί αδιάκοπα <strong>24/7 στα 50 SPS</strong>, προσφέροντας:
+        </p>
+        <ul>
+          <li>Αυτόματη ανίχνευση σεισμών (STA/LTA), ακριβή χρονισμό <strong>NTP (±5–20 ms)</strong> και φυσικό φίλτρο ταυτοποίησης <strong>EMSC/USGS</strong>.</li>
+          <li>Επιστημονική ανάλυση επιπέδου αστεροσκοπείου: <strong>Maeda AIC P/S</strong>, <strong>FFT</strong>, <strong>Φασματογράφημα dB</strong>, <strong>Welch PSD</strong>, <strong>Τριγωνισμός με 59 σταθμούς EIDA/IRIS/jAmaSeis</strong>, <strong>Ισοσεισμικές Καμπύλες EMS-98</strong>, <strong>16 Ενεργά Ρήγματα Αιγαίου</strong>, <strong>Στουντιακός Ήχος `.WAV`</strong> και <strong>Κοπή 24ώρου Αρχείου 50 SPS</strong> (όπως στο jAmaSeis).</li>
+          <li>Δημόσια προβολή στο <strong>Netlify</strong> (<a href="https://seismografos-1progym-myt.netlify.app" target="_blank">seismografos-1progym-myt.netlify.app</a>), <strong>Οθόνη Τάξης &amp; Τηλεματικής</strong> (<code>/kiosk.html</code>), ειδοποιήσεις 2 σταδίων σε <strong>Email</strong> &amp; <strong>Σελίδα Facebook</strong> και πλήρη χειρισμό αφής από <strong>iPad</strong> μέσω Tailscale.</li>
+        </ul>
+
+        <h3>Δομή Αρχείων &amp; Φακέλων</h3>
+        <table>
+          <thead><tr><th>Αρχείο / Φάκελος</th><th>Χρήση</th></tr></thead>
+          <tbody>
+            <tr><td><code>start_station.bat</code></td><td>Εκκίνηση με διπλό κλικ στα Windows — ανοίγει τον browser στο <code>http://localhost:5050</code>.</td></tr>
+            <tr><td><code>allow_remote_firewall.bat</code></td><td>Με 1 διπλό κλικ ανοίγει τη θύρα <code>5050</code> στο Windows Firewall <strong>μόνο</strong> για Tailscale VPN &amp; LAN.</td></tr>
+            <tr><td><code>config.json</code></td><td>Όλες οι αποθηκευμένες ρυθμίσεις (<code>COM3</code>, <code>8by</code>, φίλτρα, Netlify, Email, Facebook, Admin PIN, σταθερά $C$).</td></tr>
+            <tr><td><code>station/</code></td><td>Ο πυρήνας Python (λήψη USB, DSP, NTP, SAC/MiniSEED/PNG, EMSC/USGS, 59 σταθμοί IRIS/EIDA, alerts, FastAPI).</td></tr>
+            <tr><td><code>web/public/</code> &amp; <code>cloud/</code></td><td>Η ελληνική διεπαφή (<code>index.html</code>), η Οθόνη Τάξης (<code>kiosk.html</code>) και το έτοιμο πακέτο Netlify Blobs/Functions.</td></tr>
+            <tr><td><code>data/</code></td><td><code>events/</code> (μόνιμα συμβάντα), <code>helicorder/</code> (ημερήσιο αρχείο), <code>archive/</code> (ωριαία 50 SPS MiniSEED 30 ημερών), <code>station.log</code>.</td></tr>
+            <tr><td><code>docs/</code></td><td>Ο παρών οδηγός, το Εγχειρίδιο Υπολογισμών, οι εικόνες (<code>docs/images/</code>) και το <code>manual_registry.json</code>.</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Η Επάνω Μπάρα Κεφαλίδας</h3>
+        <div class="grid-2">
+          <div class="mini-card"><strong>🟢 Live (COM3) / Demo Mode:</strong> Δείχνει άμεσα αν λαμβάνεται σήμα από τον πραγματικό αισθητήρα USB ή από προσομοίωση.</div>
+          <div class="mini-card"><strong>⏱️ NTP Διορθ. (+XXms) ✅:</strong> Εσωτερικός συγχρονισμός ώρας UTC κάθε 5 λεπτά — διορθώνει τυχόν απόκλιση των Windows σε όλα τα αρχεία.</div>
+          <div class="mini-card"><strong>📺 Οθόνη Τάξης:</strong> Ανοίγει σε 1 κλικ τη λειτουργία <code>/kiosk.html</code> για προτζέκτορα, οθόνη διαδρόμου ή τηλεματική.</div>
+          <div class="mini-card"><strong>📖 Υπολογισμοί &amp; 📘 Εγχειρίδιο:</strong> Πρόσβαση στους δύο εικονογραφημένους οδηγούς (και εκτυπώσιμους σε PDF).</div>
+        </div>
+      </section>
+
+      <!-- CHAPTER 2 -->
+      <section class="chapter" id="ch-2">
+        <h2><span class="ch-num">2</span> Ζωντανή Κυματομορφή 60 FPS, Φάσμα FFT &amp; Ελικογράφος 24ώρου</h2>
+
+        <figure>
+          <img src="images/01_live_v26.png" alt="Ζωντανή κυματομορφή 60 FPS, FFT και Ελικογράφος" onclick="openLightbox(this.src)" />
+          <figcaption>Εικόνα 1: Η αρχική οθόνη «Ζωντανά &amp; 24ωρο» συνδεδεμένη στον πραγματικό σεισμογράφο του σχολείου (COM3, 8by, 0.5–12 Hz, NTP ✅).</figcaption>
+        </figure>
+
+        <h3>Α. Κάρτες Κατάστασης &amp; Ζωντανός Παλμογράφος 60 FPS</h3>
+        <ul>
+          <li><strong>4 Κάρτες KPI:</strong> Κατάσταση αισθητήρα (<code>SeismicStream COM3 8by</code>), ζωντανός δείκτης <strong>STA/LTA</strong> (σε ηρεμία <code>0,4–1,5</code>, σε σεισμό <code>≥4,5</code> με πορτοκαλί ένδειξη), <strong>Κυρίαρχη Συχνότητα (Hz)</strong> και πλήθος <strong>Συμβάντων / Cloud OK</strong>.</li>
+          <li><strong>Ομαλή κύλιση 60 FPS &amp; Φωτεινή Ακίδα Γραφίδας:</strong> Υπο-πιξελική κίνηση χωρίς «πηδηματάκια» με φωτεινή ακίδα στο δεξί άκρο (που δείχνει ζωντανά την τρέχουσα ταλάντωση ακόμα και σε απόλυτη ησυχία).</li>
+          <li><strong>Διάστημα (s) &amp; Ροδέλα:</strong> Επιλέξτε από <code>5 s</code> έως <code>1800 s</code> (30 λεπτά) ή κυλήστε τη ροδέλα του ποντικιού πάνω στο γράφημα για άμεσο άνοιγμα/κλείσιμο του χρονικού εύρους.</li>
+          <li><strong>☑ Auto (Smooth Auto-Scale):</strong> Ανοίγει ακαριαία αν έρθει σεισμός ώστε να μη ψαλιδιστεί η κυματομορφή και επιστρέφει ομαλά όταν ηρεμήσει. Ξετικάροντάς το, ρυθμίζετε χειροκίνητα το ζουμ με τον ολισθητήρα.</li>
+          <li><strong>☑ Bandpass &amp; 🔊 Ήχος:</strong> Το <code>Bandpass</code> ενεργοποιεί/απενεργοποιεί το φίλτρο ζώνης, ενώ το κουμπί <code>Ήχος</code> ενεργοποιεί ηχητικό συναγερμό μόλις χτυπήσει STA/LTA.</li>
+          <li><strong>Ζωντανό Φάσμα FFT (0–25 Hz):</strong> Δείχνει διαρκώς ποιες συχνότητες επικρατούν στον χώρο.</li>
+        </ul>
+
+        <h3>Β. Ελικογράφος 24ώρου (Προσαρμοστικό HD έως 50 SPS)</h3>
+        <figure>
+          <img src="images/02_helicorder.png" alt="Ελικογράφος 24ώρου σε κλασικό χαρτί ΕΑΑ" onclick="openLightbox(this.src)" />
+          <figcaption>Εικόνα 2: Ο 24ωρος Ελικογράφος σε στυλ Κλασικού Χαρτιού ΕΑΑ με διπλή ώρα (UTC &amp; Ελλάδας), πράσινη κουκκίδα «Τώρα» και κόκκινες κουκκίδες συμβάντων.</figcaption>
+        </figure>
+        <ul>
+          <li><strong>Πλοήγηση ημερομηνιών:</strong> Με τα βελάκια <code>◀</code> / <code>▶</code> και το ημερολόγιο βλέπετε οποιαδήποτε παλιά ημέρα του αρχείου — με <code>🟢 LIVE</code> γυρίζετε στο παρόν.</li>
+          <li><strong>Διάρκεια &amp; Γραμμή:</strong> Επιλογή <code>6 / 12 / 24 ωρών</code> και <code>15 / 30 / 60 λεπτών</code> ανά γραμμή.</li>
+          <li><strong>Προσαρμοστικό HD Ζουμ (έως 250×):</strong> Με τα <code>↔+</code> / <code>↔−</code> ή τη ροδέλα του ποντικιού πάνω στον Ελικογράφο κάνετε βαθύ χρονικό ζουμ — σε κοντινά διαστήματα η εφαρμογή γυρνάει αυτόματα σε <strong>πραγματική κυματομορφή 50 SPS</strong>! Σύρετε οριζόντια με ποντίκι ή δάχτυλο (iPad) για μετακίνηση.</li>
+          <li><strong>Κουκκίδες &amp; PNG:</strong> Η <strong>πράσινη κουκκίδα</strong> δείχνει το παρόν. Κάθε <strong>κόκκινη κουκκίδα</strong> είναι καταγεγραμμένο συμβάν — <strong>κάντε κλικ πάνω της</strong> για να ανοίξει αμέσως για ανάλυση! Με <code>🖼️ PNG</code> κατεβάζετε εικόνα υψηλής ανάλυσης του 24ώρου.</li>
+        </ul>
+
+        <div class="example">
+          <div class="example-title">📝 Πρακτικό Παράδειγμα 1 — Πρωινός έλεγχος σταθμού σε 10 δευτερόλεπτα</div>
+          <ol>
+            <li>Ελέγχετε πάνω-πάνω τις δύο πράσινες ενδείξεις: <code>🟢 Live (COM3)</code> και <code>⏱️ NTP Διορθ. ✅</code>.</li>
+            <li>Κοιτάζετε το <code>RMS</code> στη Ζωντανή Κυματομορφή: το βράδυ/νωρίς το πρωί είναι μόλις <code>2–18 counts</code> (ενώ σε διάλειμμα μπορεί να φτάσει <code>60–150 counts</code>).</li>
+            <li>Ρίχνετε μια ματιά στον Ελικογράφο για όλη τη νύχτα: αν υπάρχει κόκκινη κουκκίδα, κάνετε κλικ πάνω της. Αν δείτε ένα ατρακτοειδές κύμα χωρίς κουκκίδα, στρέφετε τη ροδέλα πάνω του για ζουμ 50 SPS και σημειώνετε την ώρα UTC για κοπή (Κεφάλαιο 7).</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- CHAPTER 3 -->
+      <section class="chapter" id="ch-3">
+        <h2><span class="ch-num">3</span> Συμβάντα, Ανάλυση P/S, Στουντιακός Ήχος WAV &amp; Βαθμονόμηση 1 Κλικ</h2>
+
+        <figure>
+          <img src="images/03_events_ps_fft_spec.png" alt="Καρτέλα Συμβάντα & P/S με FFT και Φασματογράφημα" onclick="openLightbox(this.src)" />
+          <figcaption>Εικόνα 3: Πλήρης ανάλυση καταγεγραμμένου συμβάντος — διαδραστικές γραμμές P &amp; S, φάσμα FFT και φασματογράφημα dB (παλέτα Inferno).</figcaption>
+        </figure>
+
+        <table>
+          <thead><tr><th>Εργαλείο</th><th>Τι κάνει</th></tr></thead>
+          <tbody>
+            <tr><td><code>🧹 Καθαρισμός</code> / <code>🗑️</code></td><td>Ο <code>Καθαρισμός</code> σβήνει μη-επιβεβαιωμένα συμβάντα/χτυπήματα, <strong>κρατώντας πάντα τους επίσημους σεισμούς EMSC</strong>. Το <code>🗑️</code> διαγράφει το επιλεγμένο συμβάν (ζητάει Admin PIN).</td></tr>
+            <tr><td><code>🤖 Αυτόματα</code></td><td>Αυτόματος εντοπισμός αφίξεων P &amp; S με τον αλγόριθμο <strong>Maeda AIC + φάκελος RMS</strong> (ακρίβεια ±0,05–0,15 s).</td></tr>
+            <tr><td><code>📍 P</code> / <code>📍 S</code> &amp; Σύρσιμο</td><td>Σύρετε απευθείας τις διακεκομμένες γραμμές με ποντίκι <strong>ή με το δάχτυλο / Apple Pencil στο iPad</strong>! Με <code>◀ −0.05s</code> / <code>+0.05s ▶</code> (ή βελάκια <code>← →</code>) κάνετε μικρομετρική ρύθμιση.</td></tr>
+            <tr><td><code>💾 Αποθήκευση P/S</code></td><td>Αποθηκεύει μόνιμα τις διορθωμένες αφίξεις P/S και αναδημιουργεί την εικόνα <code>PNG</code> του συμβάντος.</td></tr>
+            <tr><td><code>☑ Φάσεις P/S/L<sub>R</sub></code></td><td>Σχεδιάζει θεωρητικές γραμμές άφιξης <strong>IASP91</strong> για κύματα P, S και επιφανειακά κύματα Rayleigh ($L_R$) — εξαιρετικός τρόπος να επιβεβαιώσετε αν ένα σήμα ταιριάζει με το επίσημο EMSC!</td></tr>
+            <tr><td><code>🔊 Άκουσε τον Σεισμό</code> &amp; <code>💾 WAV</code></td><td><strong>Στουντιακός Ήχος 44,1 kHz Stereo:</strong> 3 προφίλ — <strong>🌋 Γήινη Βουή</strong> (κυβική παρεμβολή, ενίσχυση ασθενών P-κυμάτων, βαθύ μπάσο &amp; υπόγεια αντήχηση), <strong>🎓 Εκπαιδ. (P/S)</strong> (με διακριτικούς μουσικούς τόνους ακριβώς στις αφίξεις P &amp; S!) και <strong>🔬 Επιστημονική</strong> (καθαρή USGS/IRIS). Ταχύτητες <code>×10 / ×15 / ×25 / ×40</code>, κίτρινη γραμμή playhead και εξαγωγή αρχείου <code>.wav</code>!</td></tr>
+            <tr><td><code>🔧 Βαθμονόμηση Ρίχτερ</code></td><td><em>(Εμφανίζεται μόλις ο σεισμός ταιριάξει με EMSC)</em> <strong>Βαθμονόμηση 1 κλικ:</strong> τραβάει αυτόματα Μέγεθος EMSC, Peak Counts, Απόσταση &amp; Βάθος και αποθηκεύει μόνιμα τη σταθερά $C$ του σταθμού σας!</td></tr>
+            <tr><td><code>🎯 Τριγωνισμός</code>, <code>📘 Facebook</code>, <code>PNG / SAC / MiniSEED / CSV</code></td><td>Αποστολή στον Τριγωνισμό, χειροκίνητη ανάρτηση στη σελίδα Facebook του σχολείου και λήψη όλων των επιστημονικών αρχείων.</td></tr>
+          </tbody>
+        </table>
+
+        <div class="tip">
+          <strong>💡 Ανάγνωση Φασματογραφήματος (Spectrogram dB):</strong> Επιτρέπει την άμεση διάκριση ανάμεσα σε <em>βηματισμό/χτύπημα πόρτας</em> (στενή κατακόρυφη γραμμή στις υψηλές συχνότητες), <em>ηλεκτρικό/μηχανικό βόμβο</em> (συνεχής οριζόντια γραμμή), <em>κοντινό σεισμό</em> (ενέργεια έως 12 Hz με σταδιακή διαγώνια απόσβεση της ουράς — <em>coda</em>) και <em>μακρινό σεισμό</em> (ενέργεια κυρίως κάτω από 1–2 Hz).
+        </div>
+
+        <div class="example">
+          <div class="example-title">📝 Πρακτικό Παράδειγμα 2 — Από την καταγραφή σεισμού M 3,6 στη βαθμονόμηση &amp; ακρόαση στην τάξη</div>
+          <ol>
+            <li>Ανοίγετε τον σεισμό στην καρτέλα <code>Συμβάντα &amp; P/S</code> (φαίνεται η ετικέτα <code>EMSC M3.6 — 35 km</code>).</li>
+            <li>Κάνετε ζουμ με τη ροδέλα (ή με 2 δάχτυλα στο iPad), ελέγχετε/διορθώνετε τις γραμμές P &amp; S και πατάτε <code>💾 Αποθήκευση P/S</code>.</li>
+            <li>Επιλέγετε προφίλ <code>🎓 Εκπαιδ. (P/S)</code>, ταχύτητα <code>×15</code> και πατάτε <code>🔊 Άκουσε τον Σεισμό</code>: οι μαθητές ακούνε και βλέπουν ταυτόχρονα πότε φτάνει το P και πότε χτυπάει το S! Αν θέλετε τον ήχο για παρουσίαση, πατάτε <code>💾 WAV</code>.</li>
+            <li>Για να βαθμονομήσετε τον σταθμό (γίνεται 1 φορά!), πατάτε <code>🔧 Βαθμονόμηση Ρίχτερ</code> → Επιβεβαίωση → έτοιμο!</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- CHAPTER 4 -->
+      <section class="chapter" id="ch-4">
+        <h2><span class="ch-num">4</span> Εντοπισμός Επικέντρου (59 Σταθμοί IRIS/EIDA), Ρίχτερ, EMS-98 &amp; Τσουνάμι</h2>
+
+        <figure>
+          <img src="images/04_triangulation_v26.png" alt="Τριγωνισμός με 59 σταθμούς, ενεργά ρήγματα και ισοσεισμικές καμπύλες EMS-98" onclick="openLightbox(this.src)" />
+          <figcaption>Εικόνα 4: Εντοπισμός επικέντρου με τριγωνισμό 3 σταθμών, 16 Ενεργά Ρήγματα Αιγαίου και Χάρτη Ισοσεισμικών Καμπυλών Έντασης EMS-98 (II–X+).</figcaption>
+        </figure>
+
+        <h3>Α. 59 Επιβεβαιωμένοι Ζωντανοί Σταθμοί (EIDA / GEOFON / IRIS-jAmaSeis)</h3>
+        <ul>
+          <li><strong>Βόρειο Αιγαίο &amp; Δυτ. Τουρκία (13):</strong> Λέσβος (<code>HL.PRK</code>, <code>HT.SIGR</code>, <code>HT.AMPK</code>), <strong><code>KO.DKL</code> Δικελί Τουρκίας (30 km ανατολικά της Μυτιλήνης μέσω IRIS!)</strong>, Χίος, Λήμνος, Ψαρά, Σάμος, Σαμοθράκη, Αλεξανδρούπολη, Καβάλα, Ουρανούπολη, Χαλκιδική.</li>
+          <li><strong>Ελλάδα, Κύπρος &amp; Ανατ. Μεσόγειος (13):</strong> Αθήνα, Θεσσαλονίκη, Νάξος (<code>GE.APE</code>), Κοζάνη, Ιωάννινα, Κέρκυρα, Λακωνία, Κρήτη (<code>HL.IDI</code>, <code>HL.ZKR</code>), Κάρπαθος, Ρόδος, Κύπρος (<code>GE.CSS</code>), Ισπάρτα.</li>
+          <li><strong>Ευρώπη &amp; Ατλαντικός (10):</strong> Ιταλία, Γερμανία (<code>GE.STU</code>, <code>IU.GRFO</code>), Τσεχία, Ισπανία, Νορβηγία, Φινλανδία, Ισλανδία (<code>II.BORG</code>), Κανάρια, Γροιλανδία.</li>
+          <li><strong>Αμερική — IRIS/jAmaSeis (13):</strong> Harvard, Πενσιλβάνια, Μιζούρι, Ν. Μεξικό, Καλιφόρνια (<code>II.PFO</code>), Όρεγκον, Αλάσκα (<code>IU.COLA</code>, <code>II.KDAK</code>), Χαβάη (<code>IU.POHA</code>), Κόστα Ρίκα, Εκουαδόρ, Περού, Χιλή (<code>IU.LCO</code>).</li>
+          <li><strong>Ασία, Ωκεανία &amp; Αφρική — IRIS/jAmaSeis (10):</strong> Ιαπωνία (<code>IU.MAJO</code>), Ταϊβάν, Ταϊλάνδη, Γκουάμ, Σαμόα, Αυστραλία, Τασμανία, Νέα Ζηλανδία (<code>IU.SNZO</code>), Νότια Αφρική (<code>II.SUR</code>).</li>
+          <li><strong>Προσθήκη οποιουδήποτε σταθμού:</strong> Πληκτρολογήστε <code>NET.STA</code> (π.χ. <code>GR.BFO</code> ή <code>IU.CASY</code>) → <code>➕</code>.</li>
+        </ul>
+
+        <h3>Β. Ζωντανός Τριγωνισμός, Μέγεθος Ρίχτερ, Ενέργεια &amp; Τσουνάμι</h3>
+        <figure>
+          <img src="images/05_magnitude_intensity.png" alt="Υπολογισμός Μεγέθους Ρίχτερ, Έντασης EMS-98 και Βαθμονόμηση" onclick="openLightbox(this.src)" />
+          <figcaption>Εικόνα 5: Υπολογισμός Μεγέθους Ρίχτερ (ML / Md), Μακροσεισμικής Έντασης EMS-98 στη Μυτιλήνη και βαθμονόμηση σταθεράς C.</figcaption>
+        </figure>
+        <ul>
+          <li><strong>Ζωντανή κίνηση κύκλων:</strong> Μόλις κατεβάσετε τις κυματομορφές (<code>📥 Λήψη Κυματομορφών</code>), <strong>καθώς σύρετε τις γραμμές P &amp; S των σταθμών, οι 3 κύκλοι και το επίκεντρο κινούνται ζωντανά στον χάρτη</strong> χωρίς να πατήσετε ξανά κουμπί!</li>
+          <li><strong>Υποκεντρική απόσταση $R = \sqrt{\Delta^2 + h^2}$:</strong> Χρησιμοποιείται τόσο στη διόρθωση βάθους των κύκλων όσο και στον τύπο Ρίχτερ $M_L = \log_{10}(A) + 1{,}11\,\log_{10}(R) + 0{,}00189\,R + C$.</li>
+          <li><strong>Σεισμική Ενέργεια &amp; Μήκος Ρήγματος:</strong> Υπολογίζει την εκλυόμενη ενέργεια ($\log_{10} E = 4{,}8 + 1{,}5 M$) σε Joules, τόνους TNT &amp; kWh, καθώς και το εκτιμώμενο μήκος ρήγματος (Wells–Coppersmith).</li>
+          <li><strong>Εκπαιδευτικός Εκτιμητής Κυματισμού (Τσουνάμι Αιγαίου):</strong> Για μεγάλους υποθαλάσσιους σεισμούς ($M \ge 5{,}5$) εκτιμά τον χρόνο άφιξης κύματος στη Μυτιλήνη από την ταχύτητα $v = \sqrt{g \cdot D}$.</li>
+          <li><strong>Χάρτης Ισοσεισμικών Καμπυλών Έντασης EMS-98 (II–X+) &amp; 16 Ενεργά Ρήγματα:</strong> Με διακόπτες <code>☑ Ενεργά Ρήγματα</code> (περάστε το ποντίκι πάνω σε κάθε κόκκινη γραμμή για να δείτε τον τύπο του ρήγματος!) και <code>☑ Ισοσεισμικές EMS-98</code>.</li>
+        </ul>
+
+        <div class="example">
+          <div class="example-title">📝 Πρακτικό Παράδειγμα 3 — Τριγωνισμός σεισμού Λέσβου με PROT + Αγ. Παρασκευή + Δικελί</div>
+          <ol>
+            <li>Επιλέξτε Σταθμό 2 <code>HL.PRK</code> (Αγ. Παρασκευή) και Σταθμό 3 <code>KO.DKL</code> (Δικελί, Τουρκία) — σχηματίζουν ιδανικό τρίγωνο γύρω από τη Μυτιλήνη!</li>
+            <li>Πατήστε <code>📥 Λήψη Κυματομορφών (EIDA / IRIS)</code> — κατεβαίνουν ζωντανές κυματομορφές και μπαίνουν αυτόματα οι γραμμές P &amp; S.</li>
+            <li>Σύρετε ελαφρώς τις γραμμές P &amp; S (στο ποντίκι ή στο iPad) βλέποντας τους 3 κύκλους να κλείνουν πάνω στο πραγματικό επίκεντρο (στόχος: ζώνη αβεβαιότητας RMS <code>&lt; 5 km</code>).</li>
+            <li>Ελέγξτε πάνω σε ποιο ενεργό ρήγμα έπεσε το επίκεντρο και διαβάστε το $M_L$, την Ένταση EMS-98 και την Ενέργεια σε TNT/kWh!</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- CHAPTER 5 -->
+      <section class="chapter" id="ch-5">
+        <h2><span class="ch-num">5</span> Επίσημοι Σεισμοί (EMSC / USGS), Ενεργά Ρήγματα &amp; Ισοσεισμικές Καμπύλες</h2>
+
+        <figure>
+          <img src="images/06_emsc_v26.png" alt="Καρτέλα Επίσημοι Σεισμοί EMSC με παλλόμενο επίκεντρο και πίνακα ενεργειών" onclick="openLightbox(this.src)" />
+          <figcaption>Εικόνα 6: Ζωντανός κατάλογος EMSC/USGS με παλλόμενο κύκλο στον πιο πρόσφατο σεισμό, 16 Ενεργά Ρήγματα και κουμπιά «🔍 Δες στο PROT» &amp; «🎯 Τριγωνισμός».</figcaption>
+        </figure>
+
+        <ul>
+          <li><strong>Αναζήτηση σε 3 κλίμακες:</strong> <code>Αιγαίο / Ελλάδα (450 km)</code>, <code>Ευρώπη &amp; Μεσόγειος</code> και <code>Παγκόσμιοι Σεισμοί</code>, με ελεύθερη επιλογή ημερομηνιών (<strong>Από / Έως</strong>) και ελάχιστου μεγέθους.</li>
+          <li><strong>Σύμβολα Μεγέθους &amp; Παλαιότητας:</strong> Μικρός κύκλος (<code>&lt;3</code>), μεγάλος κύκλος (<code>3–4</code>), τετράγωνο (<code>4–5</code>), <strong>αστέρι ★ (<code>≥5</code>)</strong>. Χρώματα: κόκκινος (<code>&lt;1 ώρα</code>), πορτοκαλί (<code>&lt;24 ώρες</code>), κίτρινος (<code>1–3 ημ.</code>), πράσινος (<code>4–7 ημ.</code>), γαλάζιος (<code>&gt;7 ημ.</code>). Ο πιο πρόσφατος σεισμός έχει πάντα <strong>παλλόμενο κύκλο ραντάρ</strong>.</li>
+          <li><strong>3 Κουμπιά Ενεργειών σε κάθε σεισμό (πίνακας &amp; χάρτης):</strong>
+            <ul>
+              <li><code>🗺️ EMS-98</code> — σχεδιάζει τον Χάρτη Ισοσεισμικών Καμπυλών Έντασης EMS-98 γύρω από το συγκεκριμένο επίκεντρο.</li>
+              <li><code>🔍 Δες στο PROT</code> — κόβει με 1 κλικ την ακριβή ώρα άφιξης από το <strong>δικό σας 24ωρο αρχείο 50 SPS</strong> (με αυτόματο ιδανικό φίλτρο &amp; διάρκεια)!</li>
+              <li><code>🎯 Τριγωνισμός</code> — μεταφέρει τον σεισμό στον Τριγωνισμό και <strong>διαλέγει αυτόματα τους 2 κοντινότερους ενεργούς σταθμούς</strong> από τους 59 (σε Ελλάδα, Ευρώπη, Ιαπωνία, Χιλή, Αλάσκα κ.λπ.)!</li>
+            </ul>
+          </li>
+        </ul>
+
+        <div class="example">
+          <div class="example-title">📝 Πρακτικό Παράδειγμα 4 — Παγκόσμιος σεισμός στην Ιαπωνία ή τη Χιλή</div>
+          <ol>
+            <li>Επιλέγετε <code>Παγκόσμιοι Σεισμοί</code>, Ελάχιστο Μέγεθος <code>5.5</code> → <code>🔍 Αναζήτηση</code>.</li>
+            <li>Πατάτε <code>🎯 Τριγωνισμός</code> σε έναν σεισμό της Ιαπωνίας → η εφαρμογή διαλέγει αυτόματα <code>IU.MAJO</code> &amp; <code>IU.TATO</code> και διάρκεια <code>480 s</code> για τριγωνισμό σε παγκόσμια κλίμακα!</li>
+            <li>Πατάτε <code>🔍 Δες στο PROT</code> για να δείτε αν τα μακράς περιόδου κύματα (<code>0,08–1,5 Hz</code>) έφτασαν έως τον σεισμογράφο του σχολείου στη Μυτιλήνη!</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- CHAPTER 6 -->
+      <section class="chapter" id="ch-6">
+        <h2><span class="ch-num">6</span> Στατιστικά Σεισμικότητας, Welch PSD &amp; 24ωρο Αρχείο MiniSEED</h2>
+
+        <figure>
+          <img src="images/09a_stats_charts.png" alt="Στατιστικά Σεισμικότητας και 24ωρο Προφίλ Θορύβου Σχολείου" onclick="openLightbox(this.src)" />
+          <figcaption>Εικόνα 7: Σεισμοί ανά ημέρα, Νόμος Gutenberg–Richter (b-value), Κατανομή Εστιακών Βαθών και 24ωρο Προφίλ Θορύβου Σχολείου.</figcaption>
+        </figure>
+
+        <figure>
+          <img src="images/09b_psd_archive.png" alt="Διάγνωση Σταθμού Welch PSD και Συνεχές 24ωρο Αρχείο MiniSEED" onclick="openLightbox(this.src)" />
+          <figcaption>Εικόνα 8: Διάγνωση σταθμού Welch PSD (0,1–25 Hz λογαριθμικός άξονας) και Συνεχές 24ωρο Αρχείο ωριαίων MiniSEED 50 SPS με κουμπιά «✂️ Μελέτη» &amp; «💾 Λήψη».</figcaption>
+        </figure>
+
+        <ul>
+          <li><strong>Σεισμοί ανά Ημέρα:</strong> Εντοπίζει αμέσως σεισμικά σμήνη ή μετασεισμικές ακολουθίες.</li>
+          <li><strong>Νόμος Gutenberg–Richter ($\log_{10} N = a - bM$):</strong> Υπολογίζει την κλίση <strong>$b$-value</strong> (στη φύση τυπικά $b \approx 1{,}0$ — ιδανικό για εργασία στατιστικής/φυσικής στην τάξη).</li>
+          <li><strong>Κατανομή Εστιακών Βαθών:</strong> Διαχωρίζει επιφανειακούς σεισμούς (<code>0–15 km</code>) από βαθύτερους του Ελληνικού Τόξου (<code>&gt;30 km</code>).</li>
+          <li><strong>24ωρο Προφίλ Θορύβου Σχολείου:</strong> Διάμεση τιμή RMS ανά ώρα Ελλάδας: <strong>Πράσινο (&lt;25 — Ησυχία)</strong>, <strong>Κίτρινο (Κανονικό)</strong>, <strong>Κόκκινο (&gt;80 — Διάλειμμα)</strong>.</li>
+          <li><strong>Διάγνωση Σταθμού — Welch PSD (dB, 0,1–25 Hz):</strong> Δείχνει ξεχωριστά τους <em>Μικροσεισμούς Αιγαίου (0,15–0,5 Hz)</em>, τη <em>Ζώνη Σεισμών &amp; Κτιρίου (1,5–6 Hz)</em> και τον <em>Ανθρωπογενή Θόρυβο (6–20 Hz)</em>.</li>
+          <li><strong>Συνεχές 24ωρο Αρχείο MiniSEED (50 SPS):</strong> Αυτόματη αποθήκευση ωριαίων αρχείων (~800 KB/ώρα, διατήρηση 30 ημερών). Πατήστε <code>✂️ Μελέτη</code> για άμεσο άνοιγμα στον κόφτη ή <code>💾 Λήψη .mseed</code> για εξαγωγή.</li>
+        </ul>
+
+        <div class="example">
+          <div class="example-title">📝 Πρακτικό Παράδειγμα 5 — Αξιολόγηση της θέσης του σεισμογράφου με το PSD</div>
+          <p>Στην Εικόνα 8 από τον πραγματικό σας σταθμό, το PSD στα <code>1,5–6 Hz</code> είναι επίπεδο (~<code>−6,5 dB</code>) χωρίς αιχμηρές κορυφές μηχανημάτων, ενώ το 24ωρο προφίλ θορύβου δείχνει όλες τις βραδινές ώρες πράσινες (<code>2,3–2,9 counts RMS</code>) — ένδειξη άριστης εγκατάστασης!</p>
+        </div>
+      </section>
+
+      <!-- CHAPTER 7 -->
+      <section class="chapter" id="ch-7">
+        <h2><span class="ch-num">7</span> Αρχείο &amp; Κοπή 50 SPS (όπως στο jAmaSeis) &amp; Εξωτερικά Αρχεία</h2>
+
+        <figure>
+          <img src="images/10_archive_cutter_jamaseis.png" alt="Καρτέλα Αρχείο & Κοπή jAmaSeis — Εξαγωγή 50 SPS και ανάλυση" onclick="openLightbox(this.src)" />
+          <figcaption>Εικόνα 9: Καρτέλα «✂️ Αρχείο &amp; Κοπή (jAmaSeis)» — εξαγωγή οποιουδήποτε χρονικού παραθύρου 50 SPS με 3 προφίλ φίλτρων, P/S, FFT, Φασματογράφημα, WAV &amp; Αποθήκευση ως Συμβάν.</figcaption>
+        </figure>
+
+        <h3>Α. Κοπή &amp; Μελέτη από το 24ωρο Αρχείο του PROT</h3>
+        <p>Ακριβώς όπως το <em>Event View / Cut</em> του <strong>jAmaSeis</strong>, μπορείτε να ανατρέξετε σε <strong>οποιαδήποτε ημερομηνία και ώρα UTC</strong> του συνεχούς αρχείου 50 SPS — ακόμα κι αν ένας μικρός ή μακρινός σεισμός δεν πέρασε το αυτόματο κατώφλι STA/LTA!</p>
+        <ul>
+          <li><strong>3 Έτοιμα Προφίλ Φίλτρου:</strong> <code>Τοπικός (1–12 Hz)</code> (&lt;250 km), <code>Κρήτη/Αιγαίο (0,5–8 Hz)</code> (250–700 km) και <code>Τηλεσεισμός (0,08–1,5 Hz)</code> (&gt;700 km).</li>
+          <li><strong>Διάρκεια:</strong> Από <code>60 s</code> έως <code>600 s</code> (10 λεπτά) — ενώνει αυτόματα τη μνήμη 24ώρου με τα ωριαία <code>.mseed</code> του δίσκου, ακόμα κι αν το παράθυρο αλλάζει ώρα ή μεσάνυχτα!</li>
+          <li><strong><code>🕒 Τελευταία 2'</code>:</strong> Κόβει με 1 κλικ τα τελευταία 2 λεπτά της ζωντανής ροής για άμεση μελέτη.</li>
+          <li><strong><code>💾 Αποθήκευση ως Συμβάν</code> &amp; <code>🎯 Τριγωνισμός</code>:</strong> Κρατάει μόνιμα το απόσπασμα στα <code>Συμβάντα &amp; P/S</code> (παράγοντας <code>.SAC</code>, <code>.mseed</code>, <code>.csv</code>, <code>.png</code> χωρίς ακούσια Email/Facebook!) ή το στέλνει στον Τριγωνισμό.</li>
+        </ul>
+
+        <h3>Β. Φόρτωση Εξωτερικών Αρχείων (<code>.SAC</code>, <code>.MSEED</code>, <code>.CSV</code>, <code>.TXT</code>)</h3>
+        <p>Σύρετε στο πλαίσιο οποιοδήποτε εξωτερικό αρχείο (έως <code>25 MB</code>), συμπεριλαμβανομένων παλιών αρχείων <code>.sac</code> από το <strong>jAmaSeis</strong>, για πλήρη ανάλυση (P/S, FFT, Φασματογράφημα, Ήχος WAV).</p>
+
+        <div class="example">
+          <div class="example-title">📝 Πρακτικό Παράδειγμα 6 — Ανάκτηση σεισμού M 5,0 νότια της Κρήτης που έγινε σε διάλειμμα</div>
+          <ol>
+            <li>Μπαίνετε στην καρτέλα <code>🌍 Επίσημοι Σεισμοί (EMSC)</code> και βρίσκετε τον σεισμό της Κρήτης (~530 km).</li>
+            <li>Πατάτε <code>🔍 Δες στο PROT</code>: ανοίγει αυτόματα το <code>✂️ Αρχείο &amp; Κοπή</code> με ώρα <code>expected_p − 20s</code>, διάρκεια <code>300 s</code> και φίλτρο <code>0,5–8 Hz</code>!</li>
+            <li>Μελετάτε την κυματομορφή, βάζετε P &amp; S (διαφορά ~60 s), ακούτε τον σεισμό σε <code>WAV</code> και πατάτε <code>💾 Αποθήκευση ως Συμβάν</code> για να μείνει μόνιμα στο αρχείο της τάξης!</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- CHAPTER 8 -->
+      <section class="chapter" id="ch-8">
+        <h2><span class="ch-num">8</span> Οθόνη Τάξης, Προβολέα &amp; Ενσωμάτωση στην Τηλεματική (Kiosk Mode)</h2>
+
+        <figure>
+          <img src="images/11_kiosk_classroom.png" alt="Οθόνη Τάξης & Τηλεματικής Kiosk Mode" onclick="openLightbox(this.src)" />
+          <figcaption>Εικόνα 10: Η Οθόνη Τάξης (/kiosk.html) με ζωντανή 60 FPS κυματομορφή, Χάρτη Αιγαίου με παλλόμενο επίκεντρο και 8ωρο Ελικογράφο σε πραγματικό χρόνο.</figcaption>
+        </figure>
+
+        <ul>
+          <li><strong>Διευθύνσεις:</strong> Τοπικά <code>http://localhost:5050/kiosk.html</code> • Δημόσια <code>https://seismografos-1progym-myt.netlify.app/kiosk.html</code>.</li>
+          <li><strong>Πλήρης Οθόνη (<code>⛶</code>) &amp; Συναγερμός:</strong> Ιδανική για οθόνη διαδρόμου ή διαδραστικό πίνακα — σε σεισμό η κεφαλίδα ανάβει κόκκινη <code>🚨 ΚΑΤΑΓΡΑΦΗ ΣΕΙΣΜΟΥ!</code>.</li>
+          <li><strong>Παράμετροι URL για Τηλεματική:</strong> <code>?embed=1</code> (κρύβει την επάνω μπάρα), <code>&amp;hours=8</code> (4–24 ώρες), <code>&amp;theme=paper</code> (ή <code>dark</code>), <code>&amp;zoom=5</code>.</li>
+        </ul>
+
+        <h3>Έτοιμος κώδικας <code>&lt;iframe&gt;</code> για ενσωμάτωση στην Τηλεματική / Ιστοσελίδα του Σχολείου:</h3>
+        <pre><code>&lt;iframe
+  src="https://seismografos-1progym-myt.netlify.app/kiosk.html?embed=1&amp;hours=8&amp;theme=paper&amp;zoom=5"
+  width="100%" height="680" style="border:0;border-radius:12px;" allowfullscreen&gt;
+&lt;/iframe&gt;</code></pre>
+      </section>
+
+      <!-- CHAPTER 9 -->
+      <section class="chapter" id="ch-9">
+        <h2><span class="ch-num">9</span> Ρυθμίσεις Υλικού, Netlify Cloud, FTP &amp; Ειδοποιήσεις (Email / Facebook)</h2>
+
+        <figure>
+          <img src="images/08_settings_publishing.png" alt="Καρτέλα Ρυθμίσεις & Ανέβασμα" onclick="openLightbox(this.src)" />
+          <figcaption>Εικόνα 11: Η ενιαία καρτέλα Ρυθμίσεων — Αισθητήρας SeismicStream, Φίλτρα/STA-LTA, Netlify Cloud, FTP/SFTP, Facebook &amp; Email.</figcaption>
+        </figure>
+
+        <ol>
+          <li><strong>Σύνδεση SeismicStream &amp; Σταθμού:</strong> Λειτουργία <code>SeismicStream USB (Θύρα COM)</code>, Θύρα <code>AUTO</code> (<code>COM3</code>), Startup String <strong><code>8by</code></strong> (Gain ×8, 50 SPS, Είσοδος 2 / βίδες — ή <code>8bx</code> για 3,5 mm jack). Ο <strong>Κωδικός Διαχειριστή (Admin PIN)</strong> κλειδώνει όλες τις αλλαγές/διαγραφές σε LAN &amp; Tailscale.</li>
+          <li><strong>Φίλτρο &amp; STA/LTA:</strong> Συνιστώμενο Bandpass <strong><code>0,5 – 12 Hz</code></strong> (πιάνει καθαρά και Λέσβο και Κρήτη/Αιγαίο), <code>Trigger ON: 4,5</code>, <code>OFF: 1,8</code>, <code>Ελάχιστο Πλάτος: 150 counts</code>.</li>
+          <li><strong>Δημοσίευση στο Cloud (Netlify — Δωρεάν):</strong> Ingest URL <code>https://seismografos-1progym-myt.netlify.app/.netlify/functions/ingest</code>, κλειδί <code>X-Station-Key</code> (= <code>STATION_API_KEY</code> στο Netlify) και διάστημα <strong><code>30 sec</code></strong> (60 FPS ομαλή ροή στη δημόσια σελίδα εντός του δωρεάν πλάνου!).</li>
+          <li><strong>Ανέβασμα σε Ιστοσελίδα Σχολείου (FTP/SFTP):</strong> Προαιρετικός συγχρονισμός σε <code>users.sch.gr</code> (SFTP θύρα 22).</li>
+          <li><strong>Αυτόματες Ειδοποιήσεις 2 Σταδίων (Email &amp; Σελίδα Facebook):</strong>
+            <ul>
+              <li><strong>Email (Gmail SMTP):</strong> Port <code>465</code> με 16ψήφιο Google App Password. Στέλνει 1η προκαταρκτική ειδοποίηση + 2η <code>✅ ΕΠΙΣΗΜΗ ΕΝΗΜΕΡΩΣΗ</code> μόλις επιβεβαιωθεί από το EMSC!</li>
+              <li><strong>Σελίδα Facebook:</strong> Μόνιμο Page Access Token (<code>Expires: Never</code>) με Meta App σε κατάσταση <code>Live</code> και ενεργό φίλτρο <strong><code>☑ Μόνο σεισμοί αισθητοί στη Λέσβο (EMS-98 ≥ III)</code></strong>.</li>
+            </ul>
+          </li>
+        </ol>
+      </section>
+
+      <!-- CHAPTER 10 -->
+      <section class="chapter" id="ch-10">
+        <h2><span class="ch-num">10</span> Απομακρυσμένος Έλεγχος (iPad / Tailscale / Chrome Remote Desktop) &amp; 24/7 Λειτουργία</h2>
+
+        <div class="grid-2">
+          <div class="mini-card">
+            <strong>📱 Tailscale (Απευθείας η Εφαρμογή σε iPad &amp; Σπίτι):</strong><br />
+            Εγκαθιστάτε το δωρεάν <strong>Tailscale</strong> με τον ίδιο λογαριασμό σε σχολικό laptop, PC σπιτιού &amp; iPad. Τρέχετε 1 φορά το <code>allow_remote_firewall.bat</code> στο σχολείο. Μπαίνετε από Safari/Edge στο <code>http://&lt;IP-Tailscale&gt;:5050</code> (<code>http://</code> χωρίς <code>s</code>!) με πλήρη αφή P/S &amp; pinch-to-zoom!
+          </div>
+          <div class="mini-card">
+            <strong>🖥️ Chrome Remote Desktop (Έλεγχος Windows):</strong><br />
+            Από το <code>remotedesktop.google.com/access</code> (δωρεάν της Google με 6ψήφιο PIN) βλέπετε ζωντανά ολόκληρη την επιφάνεια εργασίας των Windows του σχολείου για επανεκκινήσεις ή έλεγχο θύρας USB.
+          </div>
+        </div>
+
+        <h3>Checklist Αδιάκοπης Λειτουργίας 24/7 (και για laptop χωρίς μπαταρία)</h3>
+        <ul>
+          <li><strong>Επιλογές Ενέργειας (<code>powercfg.cpl</code>):</strong> <code>Μετάβαση σε αναστολή λειτουργίας (Στην πρίζα): Ποτέ</code> &amp; <code>Απενεργοποίηση σκληρού δίσκου (Στην πρίζα): 0</code> (= Ποτέ).</li>
+          <li><strong>Διαχείριση Συσκευών (USB):</strong> Στα <code>USB Root Hub → Ιδιότητες → Διαχείριση Ενέργειας</code> ξετικάρετε την εξοικονόμηση ενέργειας USB.</li>
+          <li><strong>Αυτόματη Εκκίνηση:</strong> <code>Win + R</code> → <code>shell:startup</code> → συντόμευση του <code>start_station.bat</code>. (Προτείνεται ένα μικρό UPS ώστε σε στιγμιαία διακοπή ρεύματος να μην σβήνει το laptop.)</li>
+        </ul>
+      </section>
+
+      <!-- CHAPTER 11 -->
+      <section class="chapter" id="ch-11">
+        <h2><span class="ch-num">11</span> Γρήγορη Αντιμετώπιση Προβλημάτων (Troubleshooting)</h2>
+        <table>
+          <thead><tr><th>Σύμπτωμα</th><th>Πιθανή Αιτία</th><th>Άμεση Λύση</th></tr></thead>
+          <tbody>
+            <tr><td>Συνδέεται στη <code>COM3</code>, αλλά το ταρακούνημα δεν κουνάει τη γραμμή</td><td>Επιλεγμένη η άδεια είσοδος της πλακέτας (<code>x</code> αντί <code>y</code>)</td><td>Αλλάξτε <code>Startup String</code> από <code>8bx</code> σε <strong><code>8by</code></strong> (ή αντίστροφα) → Αποθήκευση.</td></tr>
+            <tr><td><code>PermissionError(13)</code> στη <code>COM3</code> / Αποσυνδεδεμένο</td><td>Ανοιχτό <code>jAmaSeis</code> ή «κοιμήθηκε» η USB από Sleep</td><td>Κλείστε το <code>jAmaSeis</code>, <strong>βγάλτε &amp; ξαναβάλτε το USB</strong>, βάλτε <code>Sleep: Ποτέ</code> και ξανατρέξτε <code>start_station.bat</code>.</td></tr>
+            <tr><td><code>ERR_SSL_PROTOCOL_ERROR</code> στο iPad</td><td>Ο Edge πρόσθεσε <code>https://</code></td><td>Γράψτε ρητά <strong><code>http://100.x.x.x:5050</code></strong> (ή ανοίξτε στον Safari).</td></tr>
+            <tr><td>Το iPad «γυρίζει» χωρίς να φορτώνει</td><td>Windows Firewall στο Private προφίλ Tailscale</td><td>Κάντε διπλό κλικ 1 φορά στο <code>allow_remote_firewall.bat</code> (Ναι).</td></tr>
+            <tr><td>Σφάλμα Gmail <code>BadCredentials</code></td><td>Μπήκε ο απλός κωδικός αντί App Password</td><td>Φτιάξτε 16ψήφιο Google App Password (Ασφάλεια Λογαριασμού Google με 2FA).</td></tr>
+            <tr><td>Σφάλμα Facebook <code>(#200)</code></td><td>User Token αντί Page Token ή App σε Development</td><td>Χρησιμοποιήστε το <code>access_token</code> από <code>me/accounts</code> για το Page ID και βάλτε την App σε <strong>Live</strong>.</td></tr>
+            <tr><td>Το Netlify ζητάει Login (<code>401</code>)</td><td>Νέο project με προεπιλογή Private</td><td><code>Project configuration → General → Project visibility → Public</code>.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- CHAPTER 12 -->
+      <section class="chapter" id="ch-12">
+        <h2><span class="ch-num">12</span> Ζωντανός Οδηγός &amp; Πλήρες Ιστορικό Εκδόσεων (Changelog)</h2>
+
+        <div class="tip">
+          <strong>🔄 Μηχανισμός Αναπροσαρμογής του Οδηγού:</strong> Ο παρών οδηγός συνοδεύεται από το δομημένο μητρώο <code>docs/manual_registry.json</code>. Κάθε φορά που εμπλουτίζεται η εφαρμογή με νέα δυνατότητα, προστίθεται/ενημερώνεται το αντίστοιχο κεφάλαιο με φρέσκο screenshot και παράδειγμα, ενημερώνεται το Changelog παρακάτω και συγχρονίζονται αυτόματα τόσο το τοπικό (<code>docs/</code>) όσο και το δημόσιο online εγχειρίδιο (<code>cloud/public/docs/</code>).
+        </div>
+
+        <div class="changelog">
+          <ul>
+            <li><strong>v2.6.0 (30/12/2026):</strong> <strong>Κοπή &amp; Μελέτη από το 24ωρο Αρχείο 50 SPS (όπως στο jAmaSeis)</strong>: νέα καρτέλα <strong>✂️ Αρχείο &amp; Κοπή (jAmaSeis)</strong> με 3 προφίλ φίλτρων (<em>Τοπικός / Κρήτη-Αιγαίο / Τηλεσεισμός</em>), κουμπί <strong>🔍 Δες στο PROT</strong> σε κάθε σεισμό EMSC, <strong>✂️ Μελέτη</strong> στα ωριαία MiniSEED, <strong>💾 Αποθήκευση ως Συμβάν</strong> + <strong>Πλήρης Εικονογραφημένος Οδηγός 12 Κεφαλαίων</strong> με αναζήτηση, 11 screenshots, lightbox &amp; <code>manual_registry.json</code>.</li>
+            <li><strong>v2.5.3 (30/12/2026):</strong> <strong>59 ζωντανοί σταθμοί IRIS / jAmaSeis, EIDA &amp; GEOFON</strong> (+37 επιβεβαιωμένοι σταθμοί, συμπεριλαμβανομένου του <code>KO.DKL</code> Δικελί) + <strong>έξυπνη αυτόματη επιλογή</strong> των 2 κοντινότερων σταθμών από κάθε σεισμό EMSC/USGS.</li>
+            <li><strong>v2.5.2 (30/12/2026):</strong> <strong>Έξυπνο φυσικό φίλτρο EMSC</strong> (καμπύλη ανιχνευσιμότητας ανά απόσταση &amp; έλεγχος S−P) + <strong>Βαθμονόμηση Ρίχτερ 1 κλικ</strong> (<code>🔧 Βαθμονόμηση Ρίχτερ</code>) στα Συμβάντα.</li>
+            <li><strong>v2.5.1 (30/12/2026):</strong> <strong>Ομαλή κύλιση 60 FPS (παλμογράφος)</strong> με υπο-πιξελική κίνηση, πακέτα USB/SSE <code>100 ms</code>, Smooth Auto-Scale, φωτεινή ακίδα γραφίδας (σε κύρια οθόνη &amp; <code>/kiosk.html</code>) &amp; <code>write_timeout</code> USB.</li>
+            <li><strong>v2.5.0 (29/12/2026):</strong> <strong>Στουντιακός Ήχος Σεισμού 44,1 kHz Stereo + 💾 WAV</strong> (κυβική παρεμβολή Catmull-Rom, ενίσχυση P-κυμάτων, 3 προφίλ <em>Γήινη Βουή / Εκπαιδ. P-S / Επιστημονική</em>, ταχύτητες <code>×10–×40</code>).</li>
+            <li><strong>v2.4.4 (29/12/2026):</strong> <strong>Πλήρης υποστήριξη αφής iPad / Apple Pencil</strong> (σύρσιμο P/S <code>±28 px</code>, pinch-to-zoom με 2 δάχτυλα, κύλιση σε κυματομορφές &amp; Ελικογράφο).</li>
+            <li><strong>v2.4.3 (29/12/2026):</strong> <strong>Απρόσκοπτη ζωντανή ροή σε iPad / iOS</strong> (κεφαλίδες SSE WebKit, εφεδρικό <code>/api/stream/poll</code>) &amp; <code>allow_remote_firewall.bat</code>.</li>
+            <li><strong>v2.4.2 (29/12/2026):</strong> <strong>Ομαλή ζωντανή κύλιση στο Netlify Cloud &amp; Kiosk</strong> (<code>25 SPS</code> &amp; διόρθωση χρονικής κλίμακας).</li>
+            <li><strong>v2.4.1 (29/12/2026):</strong> <strong>Αυτόματη εσωτερική διόρθωση ρολογιού NTP (<code>station/clock_sync.py</code>)</strong> σε όλα τα δείγματα 50 SPS, αρχεία SAC/MiniSEED, ελικογράφο &amp; ρολόι UTC.</li>
+            <li><strong>v2.4.0 (29/12/2026):</strong> <strong>Πακέτο Σεισμολόγου (6 εργαλεία):</strong> 16 Ενεργά Τεκτονικά Ρήγματα Αιγαίου/Λέσβου, Σεισμική Ενέργεια (Joules/TNT/kWh) &amp; Μήκος Ρήγματος, Θεωρητικές Φάσεις IASP91 (<code>P/S/L<sub>R</sub></code>), Welch PSD (<code>0,1–25 Hz log</code>), Εκτιμητής Κυματισμού (Τσουνάμι Αιγαίου).</li>
+            <li><strong>v2.3.0 (29/12/2026):</strong> <strong>Οθόνη Τάξης &amp; Τηλεματικής (<code>/kiosk</code>, <code>?embed=1</code>)</strong>, Ακρόαση Σεισμού, καρτέλα <strong>📊 Στατιστικά &amp; Αρχείο</strong> (Gutenberg–Richter, 24ωρο Προφίλ Θορύβου, Συνεχές 24ωρο Αρχείο MiniSEED 50 SPS).</li>
+            <li><strong>v2.2.0 (29/12/2026):</strong> <strong>Θωράκιση Ασφάλειας &amp; 24/7:</strong> Admin PIN, <code>STATION_API_KEY</code>, Serial Watchdog &amp; hot-reload, Single-Instance Lock, κυκλικό log, διατήρηση όλων των EMSC σεισμών, HD 720-bin Cloud ελικογράφος.</li>
+            <li><strong>v1.0.0–v2.1.1 (28–29/12/2026):</strong> Αρχική έκδοση, HD 50 SPS Ελικογράφος, 2-σταδίων Email &amp; Facebook (αισθητοί Λέσβου), Maeda AIC P/S, Live Τριγωνισμός, Ισοσεισμικές Καμπύλες EMS-98 (II–X+), υποκεντρική απόσταση $R=\sqrt{\Delta^2+h^2}$ &amp; παλλόμενος κύκλος πιο πρόσφατου σεισμού.</li>
+          </ul>
+        </div>
+      </section>
+
+      <footer class="doc-footer">
+        <div class="doc-footer-col">
+          <strong>PROT Seismograph Suite</strong><br />
+          Σεισμογραφικός Σταθμός 1ου Πρότυπου Γυμνασίου Μυτιλήνης "Βύρων Σιβολαπένκο"
+        </div>
+        <div class="doc-footer-col">
+          <strong>Κατασκευή Ε. ΒΑΛΑΚΟΣ - Μυτιλήνη 2026</strong><br />
+          <a href="mailto:svalakos1@gmail.com">svalakos1@gmail.com</a>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Full-Screen Image Lightbox -->
+  <div id="lightbox" class="lightbox" onclick="this.classList.remove('open')">
+    <img id="lightboxImg" src="" alt="Μεγέθυνση εικόνας" />
+  </div>
+
+  <script>
+    function openLightbox(src) {
+      document.getElementById("lightboxImg").src = src;
+      document.getElementById("lightbox").classList.add("open");
+    }
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") document.getElementById("lightbox").classList.remove("open");
+    });
+
+    function filterGuide(q) {
+      const term = (q || "").trim().toLowerCase();
+      const chapters = document.querySelectorAll("section.chapter");
+      const status = document.getElementById("searchStatus");
+      if (!term) {
+        chapters.forEach(c => c.classList.remove("search-hidden"));
+        status.style.display = "none";
+        return;
+      }
+      let shown = 0;
+      chapters.forEach(c => {
+        const match = (c.textContent || "").toLowerCase().includes(term);
+        c.classList.toggle("search-hidden", !match);
+        if (match) shown++;
+      });
+      status.style.display = "block";
+      status.textContent = shown
+        ? `🔍 Βρέθηκαν ${shown} από ${chapters.length} κεφάλαια για «${q}».`
+        : `❌ Δεν βρέθηκαν κεφάλαια για «${q}». Δοκιμάστε άλλη λέξη (π.χ. Ρίχτερ, Κρήτη, iPad, WAV, Facebook).`;
+    }
+
+    // Dynamic registry sync (keeps header/sidebar version & date automatically in sync with manual_registry.json)
+    fetch("./manual_registry.json")
+      .then(r => r.ok ? r.json() : null)
+      .then(reg => {
+        if (!reg) return;
+        if (reg.version) {
+          const v = "v" + reg.version;
+          const tv = document.getElementById("topVer");
+          const sv = document.getElementById("tocVer");
+          if (tv) tv.textContent = v;
+          if (sv) sv.textContent = v;
+        }
+        if (reg.last_updated) {
+          const parts = reg.last_updated.split("-");
+          const grDate = parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : reg.last_updated;
+          const sd = document.getElementById("tocDate");
+          if (sd) sd.textContent = grDate;
+        }
+      })
+      .catch(() => {});
+  </script>
 </body>
 </html>
