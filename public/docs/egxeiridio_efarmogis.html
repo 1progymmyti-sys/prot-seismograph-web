@@ -57,7 +57,7 @@
 </head>
 <body>
   <div class="topbar">
-    <div><strong>📘 Εγχειρίδιο Χρήσης Εφαρμογής</strong> — PROT Seismograph Suite <span class="ver-pill">v2.4.1</span></div>
+    <div><strong>📘 Εγχειρίδιο Χρήσης Εφαρμογής</strong> — PROT Seismograph Suite <span class="ver-pill">v2.5.2</span></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <a href="/">← Επιστροφή στην Εφαρμογή</a>
       <a href="/docs/egxeiridio_ypologismon.html">📖 Εγχειρίδιο Υπολογισμών</a>
@@ -69,7 +69,7 @@
     <div class="cover">
       <h1>Εγχειρίδιο Χρήσης Εφαρμογής — PROT Seismograph Suite</h1>
       <div>
-        <span class="ver-pill">Έκδοση v2.4.1</span>
+        <span class="ver-pill">Έκδοση v2.5.2</span>
         <strong>1ο Πρότυπο Γυμνάσιο Μυτιλήνης «Βύρων Σιβολαπένκο»</strong> — Σεισμογραφικός Σταθμός <code>PROT</code><br />
         <small style="color:#475569">Ζωντανό έγγραφο • Ενημερώνεται σε κάθε νέα προσθήκη λειτουργιών της εφαρμογής.</small>
       </div>
@@ -166,6 +166,12 @@
     <h2>4. Ιστορικό Εκδόσεων (Changelog — Ανανεώνεται σε κάθε προσθήκη)</h2>
     <div class="changelog">
       <ul>
+        <li><strong>v2.5.2 (30/12/2026):</strong> <strong>Έξυπνο φυσικό φίλτρο EMSC &amp; Βαθμονόμηση Ρίχτερ με 1 κλικ</strong>: αποτρέπει ψευδείς αντιστοιχίσεις μικρών μακρινών σεισμών (π.χ. M3,2 στα 400 km) με τοπικό θόρυβο, ελέγχει άφιξη P/S &amp; συνέπεια S−P, και προσθέτει κουμπί <strong>🔧 Βαθμονόμηση Ρίχτερ</strong> (1 κλικ) στην καρτέλα Συμβάντων.</li>
+        <li><strong>v2.5.1 (30/12/2026):</strong> <strong>Ομαλή κύλιση ζωντανής κυματομορφής 60 FPS (παλμογράφος)</strong>: υπο-πιξελική κύλιση <code>requestAnimationFrame</code>, ταχύτερα πακέτα USB/SSE (<code>100 ms</code> / 10 Hz), απαλή προσαρμογή κλίμακας <code>Auto</code> &amp; φωτεινή ακίδα γραφίδας (live pen tip) στην κύρια οθόνη &amp; στο <code>/kiosk.html</code>.</li>
+        <li><strong>v2.5.0 (29/12/2026):</strong> <strong>Στουντιακός Ήχος Σεισμού (Seismic Sonification 44.1 kHz Stereo + 💾 WAV)</strong>: κυβική παρεμβολή Catmull-Rom, προσαρμοστική ενίσχυση ασθενών P-κυμάτων, 3 προφίλ ήχου (<strong>🌋 Γήινη Βουή</strong> με μπάσο &amp; υπόγεια αντήχηση, <strong>🎓 Εκπαιδ. P/S</strong> με ηχητικά σήματα άφιξης, <strong>🔬 Επιστημονική</strong>), ταχύτητες <code>×10 / ×15 / ×25 / ×40</code>, κουμπί <strong>⏹ Στοπ</strong> &amp; <strong>💾 Λήψη WAV</strong>.</li>
+        <li><strong>v2.4.4 (29/12/2026):</strong> <strong>Πλήρης υποστήριξη αφής για iPad / tablet &amp; Apple Pencil</strong>: σύρσιμο γραμμών P &amp; S με το δάχτυλο (διευρυμένη ζώνη αφής <code>±28 px</code>), <strong>pinch-to-zoom</strong> με δύο δάχτυλα &amp; κύλιση αριστερά-δεξιά σε όλες τις κυματομορφές (Συμβάντα, Τριγωνισμός, Εισαγωγή) και στον Ελικογράφο.</li>
+        <li><strong>v2.4.3 (29/12/2026):</strong> <strong>Απρόσκοπτη ζωντανή ροή σε iPad / iOS (Edge &amp; Safari) μέσω Tailscale/LAN</strong>: κεφαλίδες SSE συμβατές με iOS WebKit, άμεση εκκίνηση ροής, αυτόματη εναλλακτική <code>/api/stream/poll</code> αν διακοπεί το SSE σε κινητά, &amp; εργαλείο <code>allow_remote_firewall.bat</code>.</li>
+        <li><strong>v2.4.2 (29/12/2026):</strong> <strong>Ομαλή ζωντανή κύλιση κυματομορφής στο Netlify Cloud &amp; Οθόνη Τάξης (<code>/kiosk.html</code>)</strong>: συνεχής ροή <code>10 FPS</code> σε <code>25 SPS</code> χωρίς επιπλέον αιτήματα στο δωρεάν Netlify, ακριβής χρονική κλίμακα <code>60s/120s</code> στη δημόσια σελίδα &amp; αυτόματη συμπλήρωση <code>/.netlify/functions/ingest</code>.</li>
         <li><strong>v2.4.1 (29/12/2026):</strong> <strong>Αυτόματη εσωτερική διόρθωση ρολογιού NTP (<code>station/clock_sync.py</code>)</strong>: εφαρμόζει αυτόματα το offset από <code>time.google.com</code>/<code>pool.ntp.org</code> σε όλα τα δείγματα 50 SPS, αρχεία SAC/MiniSEED, ελικογράφο &amp; ρολόι UTC χωρίς δικαιώματα διαχειριστή Windows.</li>
         <li><strong>v2.4.0 (29/12/2026):</strong> <strong>Πλήρες Πακέτο Σεισμολόγου (6 εργαλεία):</strong> <strong>🧭 Ενεργά Τεκτονικά Ρήγματα Αιγαίου &amp; Λέσβου</strong> (16 ζώνες NOA/GreDaSS) στους χάρτες, <strong>⚡ Σεισμική Ενέργεια (Joules/TNT/kWh) &amp; Μήκος Ρήγματος (Wells–Coppersmith)</strong>, <strong>🌊 Θεωρητικές Φάσεις IASP91 (P, S &amp; Επιφανειακά L<sub>R</sub>)</strong> στην κυματομορφή, <strong>⏱️ Έλεγχος NTP Clock Offset (ms)</strong>, <strong>📊 Welch PSD (dB, 0,1–25 Hz log)</strong>, και <strong>🌊 Εκπαιδευτικός Εκτιμητής Κυματισμού (Τσουνάμι Αιγαίου)</strong>.</li>
         <li><strong>v2.3.0 (29/12/2026):</strong> <strong>Οθόνη Τάξης &amp; Τηλεματικής (<code>/kiosk</code>, <code>?embed=1</code>)</strong>, <strong>Ακρόαση Σεισμού (Seismic Sonification ×25/×40/×60 με playhead)</strong> &amp; ηχητική ειδοποίηση STA/LTA, νέα καρτέλα <strong>📊 Στατιστικά &amp; Αρχείο</strong> (Ημερήσιοι σεισμοί, <strong>Gutenberg–Richter b-value</strong>, Εστιακά βάθη, <strong>24ωρο Προφίλ Θορύβου Σχολείου</strong>), και <strong>Συνεχής 24ωρη Αρχειοθέτηση MiniSEED (50 SPS)</strong>.</li>
