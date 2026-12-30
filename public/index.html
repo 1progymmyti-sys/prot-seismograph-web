@@ -410,7 +410,7 @@
     <button data-tab="locate" id="navLocate" onclick="switchTab('locate', this)">🎯 Επίκεντρο &amp; Μέγεθος</button>
     <button data-tab="emsc" onclick="switchTab('emsc', this)">🌍 Επίσημοι Σεισμοί (EMSC)</button>
     <button data-tab="stats" onclick="switchTab('stats', this)">📊 Στατιστικά &amp; Αρχείο</button>
-    <button data-tab="upload" id="navUpload" onclick="switchTab('upload', this)">📂 Ανάλυση Αρχείου (.SAC/.CSV)</button>
+    <button data-tab="upload" id="navUpload" onclick="switchTab('upload', this)">✂️ Αρχείο &amp; Κοπή (jAmaSeis)</button>
     <button data-tab="settings" id="navSettings" onclick="switchTab('settings', this)">⚙️ Ρυθμίσεις &amp; Ανέβασμα</button>
   </nav>
 
@@ -672,15 +672,55 @@
       </div>
     </section>
 
-    <!-- TAB 4: FILE UPLOAD ANALYZER -->
+    <!-- TAB 4: ARCHIVE CUTTER (JAMASEIS-STYLE) & FILE UPLOAD ANALYZER -->
     <section id="tab-upload" class="tab">
       <div class="card">
         <div class="card-header">
-          <h2>Ανάλυση Αρχείου Σεισμογράμματος (.SAC από jAmaSeis, .MSEED, .CSV, .TXT)</h2>
+          <h2>✂️ Κοπή &amp; Μελέτη από το 24ωρο Αρχείο του PROT (όπως στο jAmaSeis)</h2>
           <div class="controls">
-            <label class="inline">Bandpass Low (Hz): <input type="number" id="upLowHz" value="1.0" step="0.1" style="width:72px" /></label>
-            <label class="inline">High (Hz): <input type="number" id="upHighHz" value="12.0" step="0.5" style="width:72px" /></label>
-            <label class="inline">Default SPS: <input type="number" id="upFs" value="50" style="width:65px" /></label>
+            <button class="btn" onclick="setArchivePreset(1.0, 12.0)" title="Τοπικοί σεισμοί Αιγαίου (<250 km)">Τοπικός (1–12 Hz)</button>
+            <button class="btn" onclick="setArchivePreset(0.5, 8.0)" title="Περιφερειακοί σεισμοί (Κρήτη / Ιόνιο / Τουρκία)">Κρήτη/Αιγαίο (0,5–8 Hz)</button>
+            <button class="btn" onclick="setArchivePreset(0.08, 1.5)" title="Μακρινοί μεγάλοι τηλεσεισμοί (>700 km)">Τηλεσεισμός (0,08–1,5 Hz)</button>
+          </div>
+        </div>
+        <p class="muted" style="margin:0 0 10px">
+          Ανατρέξτε σε <strong>οποιαδήποτε ημερομηνία &amp; ώρα (UTC)</strong> του συνεχούς αρχείου 50 SPS του σταθμού σας — ακόμα κι αν ένας μικρός ή μακρινός σεισμός δεν ενεργοποίησε αυτόματα το STA/LTA!
+        </p>
+        <div class="form-grid" style="grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));align-items:end">
+          <div class="field">
+            <label>Ώρα Έναρξης (UTC — YYYY-MM-DDTHH:MM:SS)</label>
+            <input type="text" id="arcStartUtc" placeholder="2026-12-30T14:15:00" />
+          </div>
+          <div class="field">
+            <label>Διάρκεια Παραθύρου (s)</label>
+            <select id="arcDurSec">
+              <option value="60">60 s (1 λεπτό)</option>
+              <option value="120" selected>120 s (2 λεπτά — τοπικοί)</option>
+              <option value="180">180 s (3 λεπτά)</option>
+              <option value="300">300 s (5 λεπτά — Κρήτη/περιφερ.)</option>
+              <option value="600">600 s (10 λεπτά — τηλεσεισμοί)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Bandpass Low (Hz)</label>
+            <input type="number" id="upLowHz" value="1.0" step="0.05" min="0.02" max="20" />
+          </div>
+          <div class="field">
+            <label>Bandpass High (Hz)</label>
+            <input type="number" id="upHighHz" value="12.0" step="0.5" min="0.5" max="24.5" />
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn green" onclick="extractProtArchive()">✂️ Εξαγωγή &amp; Μελέτη</button>
+            <button class="btn" onclick="fillArchiveLast2Min()" title="Συμπλήρωση των τελευταίων 2 λεπτών">🕒 Τελευταία 2'</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>📂 Φόρτωση Εξωτερικού Αρχείου (.SAC από jAmaSeis, .MSEED, .CSV, .TXT)</h2>
+          <div class="controls">
+            <label class="inline">Default SPS (για CSV): <input type="number" id="upFs" value="50" style="width:65px" /></label>
           </div>
         </div>
         <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
@@ -694,7 +734,11 @@
         <div class="card">
           <div class="card-header">
             <h2 id="upTitle">Αποτελέσματα Ανάλυσης</h2>
-            <span class="muted" id="upMeta"></span>
+            <div class="controls">
+              <button class="btn primary" id="btnSaveArchiveEv" style="display:none" onclick="saveExtractedAsEvent()" title="Μόνιμη αποθήκευση αυτού του αποσπάσματος στα Συμβάντα (SAC, MiniSEED, CSV, PNG)">💾 Αποθήκευση ως Συμβάν</button>
+              <button class="btn green" onclick="sendUploadToLocate()" title="Αποστολή στην καρτέλα Τριγωνισμού &amp; Μεγέθους">🎯 Τριγωνισμός</button>
+              <span class="muted" id="upMeta"></span>
+            </div>
           </div>
           <div class="pick-bar">
             <button class="btn green" onclick="setUploadPickMode('P')">📍 P</button>
@@ -769,7 +813,7 @@
           </div>
 
           <div class="card" style="margin-bottom:0;border-color:#22c55e">
-            <div class="kpi-label" style="color:#22c55e">Σταθμός 2 (ΕΑΑ / ΑΠΘ)</div>
+            <div class="kpi-label" style="color:#22c55e">Σταθμός 2 (EIDA / IRIS / jAmaSeis)</div>
             <div class="field" style="margin-top:6px">
               <select id="locSta2" onchange="clearEidaSlot(2)"></select>
             </div>
@@ -780,7 +824,7 @@
           </div>
 
           <div class="card" style="margin-bottom:0;border-color:#a855f7">
-            <div class="kpi-label" style="color:#a855f7">Σταθμός 3 (ΕΑΑ / ΑΠΘ)</div>
+            <div class="kpi-label" style="color:#a855f7">Σταθμός 3 (EIDA / IRIS / jAmaSeis)</div>
             <div class="field" style="margin-top:6px">
               <select id="locSta3" onchange="clearEidaSlot(3)"></select>
             </div>
@@ -1182,7 +1226,11 @@
       } else if (name === "locate") {
         setTimeout(() => { ensureLocateMap(); calculateMagnitudeIntensity(); }, 80);
       } else if (name === "emsc") {
-        setTimeout(() => { ensureEmscMap(); if (lastEmscData) renderEmsc(lastEmscData); }, 80);
+        setTimeout(() => {
+          ensureEmscMap();
+          if (lastEmscData) renderEmsc(lastEmscData);
+          autoRefreshEmscOnTabOpen();
+        }, 80);
       } else if (name === "stats") {
         setTimeout(() => { refreshStatsTab(); }, 60);
       } else if (name === "live") {
@@ -3734,16 +3782,23 @@
     // EMSC / USGS Official Catalog (Date Range + Aegean / Europe / Global)
     // -----------------------------------------------------------------
     let lastEmscData = null;
+    let emscLastAutoRefreshMs = 0;
+    let emscRefreshInFlight = false;
+    let emscCustomEndTouched = false;
 
-    function initEmscDates() {
+    function initEmscDates(forceToday = false) {
       const endD = new Date();
       const startD = new Date(Date.now() - 7 * 86400 * 1000);
       const sEl = document.getElementById("emscStartDate");
       const eEl = document.getElementById("emscEndDate");
-      if (sEl && !sEl.value) sEl.value = startD.toISOString().substring(0, 10);
-      if (eEl && !eEl.value) eEl.value = endD.toISOString().substring(0, 10);
+      if (sEl && (!sEl.value || (forceToday && !emscCustomEndTouched))) sEl.value = startD.toISOString().substring(0, 10);
+      if (eEl && (!eEl.value || (forceToday && !emscCustomEndTouched))) eEl.value = endD.toISOString().substring(0, 10);
     }
     initEmscDates();
+    const _emscEndEl = document.getElementById("emscEndDate");
+    if (_emscEndEl) _emscEndEl.addEventListener("change", () => { emscCustomEndTouched = true; });
+    const _emscStartEl = document.getElementById("emscStartDate");
+    if (_emscStartEl) _emscStartEl.addEventListener("change", () => { emscCustomEndTouched = true; });
 
     function onEmscScopeChange() {
       const sc = document.getElementById("emscScope").value;
@@ -3751,27 +3806,93 @@
       if (sc === "global") magEl.value = "4.5";
       else if (sc === "europe") magEl.value = "3.0";
       else magEl.value = "1.8";
-      searchEmscCustom();
+      searchEmscCustom(false);
     }
 
-    async function searchEmscCustom() {
+    async function searchEmscCustom(silent = false) {
       if (RUNTIME !== "local") return;
+      if (emscRefreshInFlight) return;
+      emscRefreshInFlight = true;
       const scope = document.getElementById("emscScope").value;
       const start = document.getElementById("emscStartDate").value;
       const end = document.getElementById("emscEndDate").value;
       const minMag = document.getElementById("emscMinMag").value;
-      showToast("Αναζήτηση σεισμών (EMSC / USGS)...");
-      const q = new URLSearchParams({ scope, start, end, min_mag: minMag, limit: "100" });
-      const r = await fetch(`/api/emsc/search?${q.toString()}`);
-      if (!r.ok) { showToast("❌ Σφάλμα αναζήτησης EMSC/USGS."); return; }
-      const d = await r.json();
-      emscSelectedIsoIdx = null;
-      lastEmscData = d;
-      renderEmsc(d);
-      showToast(`✅ Βρέθηκαν ${(d.events || []).length} σεισμοί (${scope === "global" ? "Παγκόσμια" : scope === "europe" ? "Ευρώπη" : "Αιγαίο"}).`, 3500);
+      const updEl = document.getElementById("emscUpdated");
+      if (updEl) updEl.textContent = "🔄 Ανανέωση σεισμών (EMSC / USGS)...";
+      if (!silent) showToast("Αναζήτηση σεισμών (EMSC / USGS)...");
+      try {
+        const q = new URLSearchParams({ scope, start, end, min_mag: minMag, limit: "100" });
+        const r = await fetch(`/api/emsc/search?${q.toString()}`);
+        if (!r.ok) {
+          if (!silent) showToast("❌ Σφάλμα αναζήτησης EMSC/USGS.");
+          if (lastEmscData) renderEmsc(lastEmscData);
+          return;
+        }
+        const d = await r.json();
+        emscLastAutoRefreshMs = Date.now();
+        emscSelectedIsoIdx = null;
+        lastEmscData = d;
+        renderEmsc(d);
+        if (!silent) {
+          showToast(`✅ Βρέθηκαν ${(d.events || []).length} σεισμοί (${scope === "global" ? "Παγκόσμια" : scope === "europe" ? "Ευρώπη" : "Αιγαίο"}).`, 3500);
+        }
+      } catch (_) {
+        if (!silent) showToast("❌ Σφάλμα σύνδεσης με EMSC/USGS.");
+        if (lastEmscData) renderEmsc(lastEmscData);
+      } finally {
+        emscRefreshInFlight = false;
+      }
     }
 
-    function sendEmscToLocate(originIso, distKm, depthKm, expSp) {
+    async function autoRefreshEmscOnTabOpen() {
+      if (RUNTIME === "netlify") {
+        if (typeof pollPublicFeed === "function") pollPublicFeed();
+        return;
+      }
+      if (RUNTIME !== "local") return;
+      if (emscRefreshInFlight) return;
+      // Avoid hammering EMSC/USGS if user switches tabs rapidly within 10s
+      if (Date.now() - emscLastAutoRefreshMs < 10000) return;
+
+      initEmscDates(true);
+      const scope = document.getElementById("emscScope").value;
+      const minMag = parseFloat(document.getElementById("emscMinMag").value || "1.8");
+      const isDefaultRegional = (scope === "regional" && !emscCustomEndTouched && Math.abs(minMag - 1.8) < 0.05);
+
+      if (isDefaultRegional) {
+        emscRefreshInFlight = true;
+        const updEl = document.getElementById("emscUpdated");
+        if (updEl) updEl.textContent = "🔄 Αυτόματη ανανέωση EMSC / USGS...";
+        try {
+          const r = await fetch("/api/emsc/refresh", { method: "POST" });
+          if (r.ok) {
+            const d = await r.json();
+            emscLastAutoRefreshMs = Date.now();
+            emscSelectedIsoIdx = null;
+            lastEmscData = d;
+            renderEmsc(d);
+            if (d.newly_matched_events > 0) refreshEvents();
+          } else if (lastEmscData) {
+            renderEmsc(lastEmscData);
+          }
+        } catch (_) {
+          if (lastEmscData) renderEmsc(lastEmscData);
+        } finally {
+          emscRefreshInFlight = false;
+        }
+      } else {
+        await searchEmscCustom(true);
+      }
+    }
+
+    function _haversineKm(lat1, lon1, lat2, lon2) {
+      const R = 6371.0, toRad = Math.PI / 180;
+      const dLat = (lat2 - lat1) * toRad, dLon = (lon2 - lon1) * toRad;
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * toRad) * Math.cos(lat2 * toRad) * Math.sin(dLon / 2) ** 2;
+      return 2 * R * Math.asin(Math.min(1, Math.sqrt(a)));
+    }
+
+    function sendEmscToLocate(originIso, distKm, depthKm, expSp, eqLat = null, eqLon = null) {
       const cleanUtc = (originIso || "").substring(0, 19);
       document.getElementById("locStartUtc").value = cleanUtc;
       document.getElementById("locSp1").value = expSp || "";
@@ -3779,19 +3900,31 @@
       document.getElementById("magDist").value = distKm || 30;
       document.getElementById("magDepth").value = depthKm || 10;
       document.getElementById("locDepthKm").value = depthKm || 10;
-      if (distKm > 500) {
-        document.getElementById("locDurSec").value = "480";
-        document.getElementById("locSta2").value = "GE.STU";
-        document.getElementById("locSta3").value = "IU.PAB";
-        document.getElementById("locUseDepth").checked = false;
-      } else {
-        document.getElementById("locDurSec").value = "90";
-        document.getElementById("locSta2").value = "HL.PRK";
-        document.getElementById("locSta3").value = "HT.CHOS";
-        document.getElementById("locUseDepth").checked = true;
+
+      // Smart auto-selection of the 2 closest IRIS/EIDA stations around the earthquake
+      let pick2 = distKm > 500 ? "GE.STU" : "HL.PRK";
+      let pick3 = distKm > 500 ? "IU.PAB" : "KO.DKL";
+      if (eqLat !== null && eqLon !== null && aegeanStations.length >= 2) {
+        const ranked = aegeanStations
+          .map(s => ({ id: s.id, d: _haversineKm(eqLat, eqLon, s.latitude, s.longitude) }))
+          .sort((a, b) => a.d - b.d);
+        // Pick closest station + second station at least 40 km apart (or 2nd closest) for clean triangle
+        pick2 = ranked[0].id;
+        const s2Obj = aegeanStations.find(s => s.id === pick2);
+        const minSep = distKm > 500 ? 400 : 40;
+        const cand3 = ranked.slice(1).find(x => {
+          const obj = aegeanStations.find(s => s.id === x.id);
+          return obj && s2Obj && _haversineKm(s2Obj.latitude, s2Obj.longitude, obj.latitude, obj.longitude) >= minSep;
+        }) || ranked[1];
+        pick3 = cand3.id;
       }
+
+      document.getElementById("locDurSec").value = distKm > 500 ? "480" : "90";
+      document.getElementById("locSta2").value = pick2;
+      document.getElementById("locSta3").value = pick3;
+      document.getElementById("locUseDepth").checked = distKm <= 500;
       switchTab("locate", document.getElementById("navLocate"));
-      showToast("Ο σεισμός στάλθηκε στον Τριγωνισμό — πάτησε «Λήψη Κυματομορφών (EIDA / IRIS)»!", 4500);
+      showToast(`Επιλέχθηκαν αυτόματα οι κοντινότεροι σταθμοί (${pick2} & ${pick3}) — πατήστε «Λήψη Κυματομορφών»!`, 5000);
     }
 
     async function refreshEmsc(force) {
@@ -3944,7 +4077,8 @@
           <td>${e.expected_sp_sec} s</td>
           <td style="white-space:nowrap">
             <button class="btn" style="padding:4px 7px;font-size:0.78rem" title="Εμφάνιση ισοσεισμικών καμπυλών EMS-98 στον χάρτη" onclick="focusEmscIsoseismals(${idx})">🗺️ EMS-98</button>
-            ${RUNTIME === "local" ? `<button class="btn green" style="padding:4px 9px;font-size:0.78rem" title="Αποστολή στην καρτέλα Τριγωνισμού &amp; λήψη κυματομορφών" onclick="sendEmscToLocate('${e.origin_utc}', ${e.distance_km}, ${e.depth_km}, ${e.expected_sp_sec})">🎯 Τριγωνισμός</button>` : ""}
+            ${RUNTIME === "local" ? `<button class="btn primary" style="padding:4px 8px;font-size:0.78rem" title="Κοπή &amp; προβολή της δικής σας καταγραφής 50 SPS του PROT για αυτόν τον σεισμό" onclick="inspectEmscInProt('${e.expected_p_utc || e.origin_utc}', ${e.distance_km}, ${e.magnitude})">🔍 Δες στο PROT</button>` : ""}
+            ${RUNTIME === "local" ? `<button class="btn green" style="padding:4px 9px;font-size:0.78rem" title="Αποστολή στην καρτέλα Τριγωνισμού &amp; λήψη κυματομορφών" onclick="sendEmscToLocate('${e.origin_utc}', ${e.distance_km}, ${e.depth_km}, ${e.expected_sp_sec}, ${e.latitude}, ${e.longitude})">🎯 Τριγωνισμός</button>` : ""}
             <a class="btn" style="padding:4px 8px;font-size:0.78rem" href="${e.url}" target="_blank">${e.source || "EMSC"} ↗</a>
           </td>
         </tr>`;
@@ -3999,7 +4133,7 @@
             : `<br>Ένταση στη Λέσβο (EMS-98): <strong>I — Μη αισθητός</strong>`;
           const isoBtn = `<button class="btn" style="margin-top:6px;margin-right:4px;padding:3px 7px;font-size:0.75rem" onclick="focusEmscIsoseismals(${idx})">🗺️ Ισοσεισμικές</button>`;
           const locBtn = RUNTIME === "local"
-            ? `<button class="btn green" style="margin-top:6px;padding:3px 8px;font-size:0.75rem" onclick="sendEmscToLocate('${e.origin_utc}', ${e.distance_km}, ${e.depth_km}, ${e.expected_sp_sec})">🎯 Τριγωνισμός</button>`
+            ? `<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px"><button class="btn primary" style="padding:3px 7px;font-size:0.74rem" onclick="inspectEmscInProt('${e.expected_p_utc || e.origin_utc}', ${e.distance_km}, ${e.magnitude})">🔍 Δες στο PROT</button><button class="btn green" style="padding:3px 8px;font-size:0.74rem" onclick="sendEmscToLocate('${e.origin_utc}', ${e.distance_km}, ${e.depth_km}, ${e.expected_sp_sec}, ${e.latitude}, ${e.longitude})">🎯 Τριγωνισμός</button></div>`
             : "";
 
           if (isLatest) {
@@ -4038,6 +4172,124 @@
       if (e.dataTransfer.files.length) handleFileUpload(e.dataTransfer.files[0]);
     });
 
+    function _applyAnalysisResult(d) {
+      uploadData = d;
+      upPickP = d.picks ? d.picks.p_sec : null;
+      upPickS = d.picks ? d.picks.s_sec : null;
+      document.getElementById("uploadResults").style.display = "block";
+      const saveBtn = document.getElementById("btnSaveArchiveEv");
+      if (saveBtn) saveBtn.style.display = d.from_archive ? "inline-flex" : "none";
+      document.getElementById("upTitle").textContent = `${d.filename} (${d.format} • ${d.station}/${d.channel})`;
+      document.getElementById("upMeta").textContent =
+        `${d.sample_rate} SPS • ${d.duration_sec}s • Peak: ${d.peak_counts} counts • Κυρίαρχη: ${d.dominant_hz} Hz • Ανιχνεύσεις STA/LTA: ${(d.triggers || []).length}`;
+      renderUploadPlots();
+    }
+
+    function setArchivePreset(lowHz, highHz) {
+      document.getElementById("upLowHz").value = lowHz;
+      document.getElementById("upHighHz").value = highHz;
+      showToast(`Φίλτρο Bandpass: ${lowHz} – ${highHz} Hz`, 2200);
+    }
+
+    function fillArchiveLast2Min() {
+      const dt = new Date(Date.now() + ntpAppliedOffsetMs - 125 * 1000);
+      document.getElementById("arcStartUtc").value = dt.toISOString().substring(0, 19);
+      document.getElementById("arcDurSec").value = "120";
+      extractProtArchive();
+    }
+
+    async function extractProtArchive() {
+      if (RUNTIME !== "local") return;
+      let startUtc = (document.getElementById("arcStartUtc").value || "").trim();
+      if (!startUtc) {
+        const dt = new Date(Date.now() + ntpAppliedOffsetMs - 125 * 1000);
+        startUtc = dt.toISOString().substring(0, 19);
+        document.getElementById("arcStartUtc").value = startUtc;
+      }
+      const duration_sec = parseFloat(document.getElementById("arcDurSec").value) || 120;
+      const low_hz = parseFloat(document.getElementById("upLowHz").value) || 1.0;
+      const high_hz = parseFloat(document.getElementById("upHighHz").value) || 12.0;
+
+      showToast(`✂️ Εξαγωγή 50 SPS από το αρχείο PROT (${startUtc} UTC, ${duration_sec}s)...`);
+      const r = await fetch("/api/archive/extract", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ start_utc: startUtc, duration_sec, low_hz, high_hz }),
+      });
+      const d = await r.json();
+      if (!r.ok) { showToast("❌ " + (d.detail || ("HTTP " + r.status)), 5500); return; }
+      _applyAnalysisResult(d);
+      showToast("✅ Το απόσπασμα φορτώθηκε! Μπορείτε να σύρετε P/S, να κάνετε ζουμ ή να το αποθηκεύσετε ως Συμβάν.", 4500);
+    }
+
+    function inspectEmscInProt(expectedPUtc, distKm, mag) {
+      const clean = (expectedPUtc || "").replace(" ", "T");
+      const pMs = Date.parse(clean.endsWith("Z") || clean.includes("+") ? clean : clean + "Z");
+      const startIso = isNaN(pMs)
+        ? new Date(Date.now() - 120000).toISOString().substring(0, 19)
+        : new Date(pMs - 20000).toISOString().substring(0, 19);
+      document.getElementById("arcStartUtc").value = startIso;
+      if (distKm > 700) {
+        document.getElementById("arcDurSec").value = "600";
+        document.getElementById("upLowHz").value = "0.08";
+        document.getElementById("upHighHz").value = "1.5";
+      } else if (distKm > 250) {
+        document.getElementById("arcDurSec").value = "300";
+        document.getElementById("upLowHz").value = "0.5";
+        document.getElementById("upHighHz").value = "8.0";
+      } else {
+        document.getElementById("arcDurSec").value = "120";
+        document.getElementById("upLowHz").value = "1.0";
+        document.getElementById("upHighHz").value = "12.0";
+      }
+      switchTab("upload", document.getElementById("navUpload"));
+      extractProtArchive();
+    }
+
+    function openArchiveHourInCutter(day, hourStr) {
+      const hh = (hourStr || "00").substring(0, 2);
+      document.getElementById("arcStartUtc").value = `${day}T${hh}:00:00`;
+      document.getElementById("arcDurSec").value = "300";
+      switchTab("upload", document.getElementById("navUpload"));
+      extractProtArchive();
+    }
+
+    async function saveExtractedAsEvent() {
+      if (!uploadData || !uploadData.archive_req) return;
+      const req = Object.assign({}, uploadData.archive_req, { p_sec: upPickP || 15.0 });
+      showToast("💾 Αποθήκευση αποσπάσματος ως μόνιμο Συμβάν (SAC, MiniSEED, CSV, PNG)...");
+      const r = await adminFetch("/api/archive/save-event", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(req),
+      });
+      if (!r.ok) return;
+      const d = await r.json();
+      if (d.ok && d.event) {
+        await refreshEvents();
+        selectEvent(d.event.id);
+        switchTab("events", document.querySelector('nav button[data-tab="events"]'));
+        showToast(`✅ Αποθηκεύτηκε μόνιμα ως Συμβάν ${d.event.id}!`, 5000);
+      }
+    }
+
+    function sendUploadToLocate() {
+      if (!uploadData) return;
+      const startIso = (uploadData.start_time || "").substring(0, 19);
+      if (startIso) document.getElementById("locStartUtc").value = startIso;
+      if (upPickP !== null && upPickS !== null && upPickS > upPickP) {
+        const sp = Number((upPickS - upPickP).toFixed(2));
+        document.getElementById("locSp1").value = sp;
+        const dist = spToDistanceKm(sp);
+        document.getElementById("locDist1").value = dist;
+        document.getElementById("magDist").value = dist;
+      }
+      document.getElementById("magPeak").value = Math.round(uploadData.peak_counts || 0);
+      document.getElementById("magDur").value = Math.round(uploadData.duration_sec || 60);
+      switchTab("locate", document.getElementById("navLocate"));
+      showToast("Μεταφέρθηκαν τα στοιχεία του αποσπάσματος στον Τριγωνισμό & Μέγεθος!");
+    }
+
     async function handleFileUpload(file) {
       if (!file) return;
       const fd = new FormData();
@@ -4051,14 +4303,7 @@
       const d = await r.json();
       if (!r.ok) { showToast("Σφάλμα: " + (d.detail || r.status)); return; }
 
-      uploadData = d;
-      upPickP = d.picks ? d.picks.p_sec : null;
-      upPickS = d.picks ? d.picks.s_sec : null;
-      document.getElementById("uploadResults").style.display = "block";
-      document.getElementById("upTitle").textContent = `${d.filename} (${d.format} • ${d.station}/${d.channel})`;
-      document.getElementById("upMeta").textContent =
-        `${d.sample_rate} SPS • ${d.duration_sec}s • Peak: ${d.peak_counts} counts • Κυρίαρχη: ${d.dominant_hz} Hz • Ανιχνεύσεις STA/LTA: ${(d.triggers || []).length}`;
-      renderUploadPlots();
+      _applyAnalysisResult(d);
       showToast("Η ανάλυση ολοκληρώθηκε!");
     }
 
@@ -5338,7 +5583,10 @@
           <td><strong>${f.hour_utc}</strong></td>
           <td style="font-family:Consolas,monospace">${f.filename}</td>
           <td>${f.size_kb} KB</td>
-          <td><a class="btn primary" style="padding:3px 9px;font-size:0.78rem" href="${f.download_url}">💾 Λήψη .mseed</a></td>
+          <td style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn green" style="padding:3px 9px;font-size:0.78rem" onclick="openArchiveHourInCutter('${f.day}','${(f.hour_utc || '').split(' ')[1] || '00'}')">✂️ Μελέτη</button>
+            <a class="btn primary" style="padding:3px 9px;font-size:0.78rem" href="${f.download_url}">💾 Λήψη .mseed</a>
+          </td>
         </tr>`).join("");
       } catch (_) {}
     }
