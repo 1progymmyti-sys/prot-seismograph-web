@@ -2,7 +2,7 @@
   "manual_title": "Πλήρης Εικονογραφημένος Οδηγός Χρήσης — PROT Seismograph Suite",
   "station_name": "1ο Πρότυπο Γυμνάσιο Μυτιλήνης «Βύρων Σιβολαπένκο»",
   "station_code": "PROT",
-  "version": "2.6.0",
+  "version": "2.6.1",
   "last_updated": "2026-12-30",
   "author": "Κατασκευή Ε. ΒΑΛΑΚΟΣ - Μυτιλήνη 2026",
   "email": "svalakos1@gmail.com",
@@ -14,7 +14,9 @@
       "docs/EGXEIRIDIO_EFARMOGIS.md",
       "docs/egxeiridio_efarmogis.html",
       "cloud/public/docs/egxeiridio_efarmogis.html",
-      "cloud/public/docs/images/"
+      "cloud/public/docs/images/",
+      "book/build_book.py",
+      "book/output/PROT_Seismograph_Book_v2.6.1.{pdf,docx,epub,html}"
     ]
   },
   "chapters": [
