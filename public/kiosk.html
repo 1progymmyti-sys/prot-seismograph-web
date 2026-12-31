@@ -739,7 +739,8 @@
     }
 
     async function refreshSnapshot(url) {
-      const r = await fetch(url);
+      const sep = url.includes("?") ? "&" : "?";
+      const r = await fetch(url + sep + "t=" + Date.now(), { cache: "no-store" });
       if (!r.ok) return;
       const d = await r.json();
       applyStatus(d);

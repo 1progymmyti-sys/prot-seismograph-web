@@ -716,7 +716,7 @@
           <div class="field">
             <label>Περιοχή Χάρτη</label>
             <select id="emscScope" onchange="onEmscScopeChange()">
-              <option value="regional" selected>📍 Αιγαίο / Ελλάδα (450 km από Μυτιλήνη)</option>
+              <option value="regional" selected>📍 Αιγαίο / Ελλάδα (700 km από Μυτιλήνη)</option>
               <option value="europe">🗺️ Ευρώπη &amp; Μεσόγειος (2.500 km)</option>
               <option value="global">🌍 Παγκόσμιοι Σεισμοί (Όλη η Γη)</option>
             </select>
@@ -1391,7 +1391,7 @@
 
       // 2) Try Netlify Blobs Feed Function
       try {
-        const r = await fetch("/.netlify/functions/feed");
+        const r = await fetch("/.netlify/functions/feed?t=" + Date.now(), { cache: "no-store" });
         if (r.ok) {
           RUNTIME = "netlify";
           setupPublicMode();
@@ -1422,9 +1422,11 @@
     }
 
     async function pollPublicFeed() {
-      const url = RUNTIME === "netlify" ? "/.netlify/functions/feed" : "./data/feed.json?t=" + Date.now();
+      const url = RUNTIME === "netlify"
+        ? "/.netlify/functions/feed?t=" + Date.now()
+        : "./data/feed.json?t=" + Date.now();
       try {
-        const r = await fetch(url);
+        const r = await fetch(url, { cache: "no-store" });
         if (!r.ok) throw new Error("HTTP " + r.status);
         const snap = await r.json();
         applyPublicSnapshot(snap);
@@ -1474,6 +1476,9 @@
       if (snap.emsc) {
         lastEmscData = snap.emsc;
         renderEmsc(snap.emsc);
+        if (document.getElementById("tab-stats").classList.contains("active")) {
+          renderEmscStatistics(lastEmscData);
+        }
       }
     }
 
@@ -4289,7 +4294,7 @@
       const evs = (data && data.events) || [];
       const scope = (data && data.scope) || "regional";
       const titles = {
-        regional: "Επίσημοι Σεισμοί — Αιγαίο / Ελλάδα (450 km από Μυτιλήνη)",
+        regional: "Επίσημοι Σεισμοί — Αιγαίο & Ολόκληρη Ελλάδα (700 km από Μυτιλήνη)",
         europe: "Επίσημοι Σεισμοί — Ευρώπη & Μεσόγειος (2.500 km)",
         global: "🌍 Παγκόσμιοι Σεισμοί (EMSC / USGS — Όλη η Γη)",
       };
