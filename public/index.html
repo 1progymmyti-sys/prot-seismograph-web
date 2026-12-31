@@ -212,20 +212,106 @@
 
     .map-box { height: 320px; border-radius: 10px; border: 1px solid var(--border); overflow: hidden; }
     .leaflet-popup-content-wrapper {
-      background: rgba(255, 255, 255, 0.68) !important;
-      backdrop-filter: blur(2px);
-      -webkit-backdrop-filter: blur(2px);
+      background: rgba(255, 255, 255, 0.86) !important;
+      backdrop-filter: blur(7px);
+      -webkit-backdrop-filter: blur(7px);
       color: #0f172a !important;
-      border: 1px solid rgba(15, 23, 42, 0.18);
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22) !important;
+      border: 1px solid rgba(2, 132, 199, 0.45);
+      border-radius: 12px !important;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.22) !important;
+      transition: transform 0.2s ease, opacity 0.2s ease;
     }
     .leaflet-popup-tip {
-      background: rgba(255, 255, 255, 0.68) !important;
+      background: rgba(255, 255, 255, 0.88) !important;
+      border: 1px solid rgba(2, 132, 199, 0.35);
+    }
+    .leaflet-popup-close-button {
+      color: #475569 !important;
+      font-weight: 700 !important;
+    }
+    .leaflet-popup-close-button:hover {
+      color: #0f172a !important;
     }
     .leaflet-popup-content {
-      margin: 8px 12px !important;
-      font-size: 0.84rem;
-      line-height: 1.35;
+      margin: 8px 11px !important;
+      font-size: 0.81rem;
+      line-height: 1.4;
+      color: #0f172a;
+    }
+    .leaflet-popup.popup-compact .leaflet-popup-content-wrapper {
+      transform: scale(0.84);
+      transform-origin: bottom center;
+      opacity: 0.94;
+    }
+    .leaflet-popup.popup-dragged .leaflet-popup-tip-container {
+      display: none;
+    }
+    .popup-drag-handle {
+      cursor: grab;
+      user-select: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-right: 18px;
+      padding-bottom: 4px;
+      margin-bottom: 4px;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.12);
+    }
+    .popup-drag-handle:active { cursor: grabbing; }
+    .popup-drag-grip {
+      font-size: 0.8rem;
+      color: #64748b;
+      line-height: 1;
+    }
+    .leaflet-container .popup-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px 7px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #f1f5f9;
+      color: #0f172a !important;
+      text-decoration: none !important;
+      cursor: pointer;
+    }
+    .leaflet-container .popup-btn:hover {
+      background: #e2e8f0;
+      border-color: #0284c7;
+    }
+    .leaflet-container .popup-btn.p-blue {
+      background: #0284c7;
+      border-color: #0284c7;
+      color: #ffffff !important;
+    }
+    .leaflet-container .popup-btn.p-blue:hover { background: #0369a1; }
+    .leaflet-container .popup-btn.p-green {
+      background: #15803d;
+      border-color: #15803d;
+      color: #ffffff !important;
+    }
+    .leaflet-container .popup-btn.p-green:hover { background: #166534; }
+    .leaflet-container .popup-btn.p-link {
+      background: #e0f2fe;
+      border-color: #7dd3fc;
+      color: #0369a1 !important;
+    }
+    .leaflet-container .popup-btn.p-link:hover { background: #bae6fd; }
+    .leaflet-tooltip {
+      background: rgba(255, 255, 255, 0.94);
+      color: #0f172a;
+      border: 1px solid rgba(2, 132, 199, 0.45);
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.16);
+      font-size: 0.77rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    tr.emsc-row-highlight td {
+      background: rgba(56, 189, 248, 0.16) !important;
+      transition: background 0.3s ease;
     }
     /* Pulsing radar ring around latest earthquake epicenter */
     .quake-pulse-wrap {
@@ -386,7 +472,7 @@
       </div>
     </div>
     <div class="header-meta">
-      <a class="btn" href="./kiosk.html" target="_blank" rel="noopener" title="Οθόνη Τάξης, Διαδρόμου &amp; Εφαρμογής Τηλεματικής (16:9, υποστηρίζει ?embed=1)">
+      <a class="btn" href="./kiosk.html" target="PROT_KIOSK" onclick="window.name='PROT_MAIN_APP'" title="Οθόνη Τάξης, Διαδρόμου &amp; Εφαρμογής Τηλεματικής (16:9, υποστηρίζει ?embed=1)">
         📺 Οθόνη Τάξης
       </a>
       <a class="btn" href="./docs/egxeiridio_ypologismon.html" target="_blank" rel="noopener" title="Αναλυτικό Εγχειρίδιο Υπολογισμών Σεισμού (P/S, Τριγωνισμός, Ρίχτερ, EMS-98, FFT)">
@@ -621,7 +707,7 @@
             <label class="inline" title="Εμφάνιση ενεργών τεκτονικών ρηγμάτων Αιγαίου &amp; Λέσβου (NOA Faults / GreDaSS)">
               <input type="checkbox" id="emscShowFaults" checked onchange="if(lastEmscData) renderEmsc(lastEmscData)" /> 🧭 Ενεργά Ρήγματα
             </label>
-            <span class="muted" id="emscUpdated">—</span>
+            <span class="muted" id="emscUpdated" style="padding:0 6px;border-left:1px solid var(--border)">—</span>
             <button class="btn primary" id="btnEmscRefresh" onclick="searchEmscCustom()">🔍 Αναζήτηση</button>
           </div>
         </div>
@@ -630,8 +716,8 @@
           <div class="field">
             <label>Περιοχή Χάρτη</label>
             <select id="emscScope" onchange="onEmscScopeChange()">
-              <option value="regional" selected>🇬🇷 Αιγαίο / Ελλάδα (450 km από Μυτιλήνη)</option>
-              <option value="europe">🇪🇺 Ευρώπη &amp; Μεσόγειος (2.500 km)</option>
+              <option value="regional" selected>📍 Αιγαίο / Ελλάδα (450 km από Μυτιλήνη)</option>
+              <option value="europe">🗺️ Ευρώπη &amp; Μεσόγειος (2.500 km)</option>
               <option value="global">🌍 Παγκόσμιοι Σεισμοί (Όλη η Γη)</option>
             </select>
           </div>
@@ -835,7 +921,21 @@
           </div>
         </div>
 
-        <div id="eidaWaveBox" class="grid-2" style="display:none;margin-top:14px">
+        <div id="eidaWaveBox" style="display:none;margin-top:14px">
+          <div class="card" style="margin-bottom:12px;border-color:#264b73">
+            <div class="card-header">
+              <h3 id="eidaTitle1" style="color:var(--accent)">Σταθμός 1 — PROT (Ο Σταθμός σας, 50 SPS)</h3>
+              <div class="controls">
+                <button class="btn green" onclick="setLocPickMode(1,'P')">📍 P</button>
+                <button class="btn orange" onclick="setLocPickMode(1,'S')">📍 S</button>
+                <button class="btn" onclick="zoomWaveCanvas('canvasLoc1', 0.55)" title="Zoom In">🔍+</button>
+                <button class="btn" onclick="zoomWaveCanvas('canvasLoc1', 1.8)" title="Zoom Out">🔍−</button>
+                <button class="btn" onclick="resetWaveZoom('canvasLoc1')" title="Επαναφορά Zoom">↺</button>
+              </div>
+            </div>
+            <canvas id="canvasLoc1" height="200" style="cursor:crosshair"></canvas>
+          </div>
+          <div class="grid-2">
           <div class="card" style="margin-bottom:0">
             <div class="card-header">
               <h3 id="eidaTitle2">Σταθμός 2 (EIDA)</h3>
@@ -861,6 +961,7 @@
               </div>
             </div>
             <canvas id="canvasLoc3" height="200" style="cursor:crosshair"></canvas>
+          </div>
           </div>
         </div>
 
@@ -960,10 +1061,33 @@
           <div class="kpi-value" id="stAvgDepth">— km</div>
           <div class="kpi-sub" id="stBValue">Gutenberg–Richter b ≈ —</div>
         </div>
-        <div class="card">
+        <div class="card" id="kpiFeltCard" onclick="scrollToFeltLesvos()" style="cursor:pointer" title="Κλικ για προβολή αναλυτικών στοιχείων αισθητών σεισμών στη Λέσβο">
           <div class="kpi-label">Αισθητοί στη Λέσβο (≥ II)</div>
           <div class="kpi-value" style="color:var(--green)" id="stFeltCount">0</div>
           <div class="kpi-sub" id="stQuietNoise">Νυχτερινός θόρυβος: —</div>
+        </div>
+      </div>
+
+      <!-- Detailed Report of Earthquakes Felt in Lesvos (EMS-98 >= II) -->
+      <div class="card" id="cardFeltLesvos" style="display:none;border-color:rgba(34,197,94,0.45);background:linear-gradient(180deg,rgba(21,128,61,0.09),var(--panel) 55%)">
+        <div class="card-header">
+          <h3 style="color:#86efac">🔔 Αναφορά Αισθητών Σεισμών στη Λέσβο (EMS-98 ≥ II)</h3>
+          <span class="badge local" id="feltLesvosCountBadge">0 σεισμοί</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Ώρα Γένεσης (UTC / Ελλάδα)</th>
+                <th>Μέγεθος</th>
+                <th>Περιοχή</th>
+                <th>Απόσταση / Βάθος</th>
+                <th>Ένταση στη Λέσβο (EMS-98)</th>
+                <th>Ενέργειες</th>
+              </tr>
+            </thead>
+            <tbody id="feltLesvosTableBody"></tbody>
+          </table>
         </div>
       </div>
 
@@ -3939,12 +4063,41 @@
     }
 
     let emscSelectedIsoIdx = null;
+    let emscMarkersByIdx = {};
 
     function focusEmscIsoseismals(idx) {
       emscSelectedIsoIdx = idx;
       const chk = document.getElementById("emscShowIso");
       if (chk) chk.checked = true;
       if (lastEmscData) renderEmsc(lastEmscData, true);
+      const mapEl = document.getElementById("emscMap");
+      if (mapEl) mapEl.scrollIntoView({ behavior: "smooth", block: "center" });
+      setTimeout(() => {
+        const mk = emscMarkersByIdx[idx];
+        if (mk) mk.openPopup();
+      }, 220);
+    }
+
+    function selectEmscRowOnMap(idx, ev) {
+      if (ev && ev.target && ev.target.closest("button, a")) return;
+      const evs = (lastEmscData && lastEmscData.events) || [];
+      const e = evs[idx];
+      if (!e) return;
+      document.querySelectorAll("#emscTableBody tr.emsc-row-highlight").forEach(tr => tr.classList.remove("emsc-row-highlight"));
+      const row = document.getElementById(`emsc-row-${idx}`);
+      if (row) row.classList.add("emsc-row-highlight");
+
+      const mapEl = document.getElementById("emscMap");
+      if (mapEl) mapEl.scrollIntoView({ behavior: "smooth", block: "center" });
+
+      ensureEmscMap();
+      const scope = (lastEmscData && lastEmscData.scope) || "regional";
+      const targetZoom = Math.max(emscMap.getZoom(), scope === "global" ? 5 : 7);
+      emscMap.setView([e.latitude, e.longitude], targetZoom, { animate: true });
+      setTimeout(() => {
+        const mk = emscMarkersByIdx[idx];
+        if (mk) mk.openPopup();
+      }, 250);
     }
 
     function getQuakeAgeStyle(originUtc) {
@@ -3989,9 +4142,9 @@
       } else {
         // Circle scaled clearly by magnitude (< 3.0 small, 3.0–4.0 medium-large)
         size = m < 3.0
-          ? Math.round(Math.max(9, 8 + (m - 1.5) * 3.2))
-          : Math.round(14 + (m - 3.0) * 6.5);
-        if (isLatest) size = Math.max(size, 15);
+          ? Math.round(Math.max(12, 10 + (m - 1.5) * 3.2))
+          : Math.round(15 + (m - 3.0) * 6.5);
+        if (isLatest) size = Math.max(size, 16);
         const r = 8;
         svg = `<svg width="${size}" height="${size}" viewBox="0 0 20 20" style="display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,0.42))">
           <circle cx="10" cy="10" r="${r}" fill="${fill}" fill-opacity="0.92" stroke="${stroke}" stroke-width="${sw}"/>
@@ -4032,6 +4185,94 @@
       ctrl.addTo(mapObj);
     }
 
+    function attachSmartPopupBehavior(mapObj) {
+      if (!mapObj || mapObj._smartPopupBound) return;
+      mapObj._smartPopupBound = true;
+
+      function adjustPopupForZoom(popup, keepInView = false) {
+        if (!popup) return;
+        const el = popup.getElement();
+        if (!el) return;
+        const z = mapObj.getZoom();
+        // Automatically compact popup when zoomed out so it covers less of the map
+        el.classList.toggle("popup-compact", z <= 5.5);
+        // Always keep tip pointing accurately at the earthquake marker
+        popup.options.offset = L.point(0, -10);
+        popup.update();
+        if (keepInView && !el.classList.contains("popup-dragged") && popup.getLatLng()) {
+          // Ensure the entire popup stays cleanly inside the map viewport even at deep zoom-in
+          mapObj.panInside(popup.getLatLng(), {
+            paddingTopLeft: L.point(155, 225),
+            paddingBottomRight: L.point(155, 45),
+            animate: true,
+          });
+        }
+      }
+
+      mapObj.on("popupopen", (ev) => {
+        const popup = ev.popup;
+        const el = popup.getElement();
+        if (!el) return;
+        el.classList.remove("popup-dragged");
+        el.dataset.dragDx = "0";
+        el.dataset.dragDy = "0";
+        adjustPopupForZoom(popup, true);
+
+        const handle = el.querySelector(".popup-drag-handle") || el.querySelector(".leaflet-popup-content-wrapper");
+        if (!handle || handle._dragWired) return;
+        handle._dragWired = true;
+        let dragging = false, startX = 0, startY = 0, baseDx = 0, baseDy = 0;
+
+        const onStart = (e) => {
+          if (e.target.closest("button, a, .leaflet-popup-close-button")) return;
+          dragging = true;
+          const pt = e.touches ? e.touches[0] : e;
+          startX = pt.clientX;
+          startY = pt.clientY;
+          baseDx = parseFloat(el.dataset.dragDx || "0");
+          baseDy = parseFloat(el.dataset.dragDy || "0");
+          mapObj.dragging.disable();
+          e.stopPropagation();
+        };
+        const onMove = (e) => {
+          if (!dragging) return;
+          const pt = e.touches ? e.touches[0] : e;
+          const nx = baseDx + (pt.clientX - startX);
+          const ny = baseDy + (pt.clientY - startY);
+          el.dataset.dragDx = String(nx);
+          el.dataset.dragDy = String(ny);
+          el.classList.add("popup-dragged");
+          const wrap = el.querySelector(".leaflet-popup-content-wrapper");
+          if (wrap) wrap.style.transform = `translate(${nx}px, ${ny}px)` + (el.classList.contains("popup-compact") ? " scale(0.84)" : "");
+        };
+        const onEnd = () => {
+          if (!dragging) return;
+          dragging = false;
+          mapObj.dragging.enable();
+        };
+        handle.addEventListener("mousedown", onStart);
+        handle.addEventListener("touchstart", onStart, { passive: true });
+        window.addEventListener("mousemove", onMove);
+        window.addEventListener("touchmove", onMove, { passive: true });
+        window.addEventListener("mouseup", onEnd);
+        window.addEventListener("touchend", onEnd);
+      });
+
+      mapObj.on("zoomend", () => {
+        if (mapObj._popup && mapObj._popup.isOpen()) {
+          const el = mapObj._popup.getElement();
+          if (el) {
+            el.classList.remove("popup-dragged");
+            el.dataset.dragDx = "0";
+            el.dataset.dragDy = "0";
+            const wrap = el.querySelector(".leaflet-popup-content-wrapper");
+            if (wrap) wrap.style.transform = "";
+          }
+          adjustPopupForZoom(mapObj._popup, true);
+        }
+      });
+    }
+
     function ensureEmscMap() {
       if (emscMap) { emscMap.invalidateSize(); return; }
       emscMap = L.map("emscMap").setView([stationMeta.latitude, stationMeta.longitude], 7);
@@ -4041,6 +4282,7 @@
       emscMapLayer = L.layerGroup().addTo(emscMap);
       addEms98LegendControl(emscMap);
       addQuakeAgeShapeLegendControl(emscMap);
+      attachSmartPopupBehavior(emscMap);
     }
 
     function renderEmsc(data, focusIso = false) {
@@ -4067,7 +4309,7 @@
           const feltBadge = emsLvl >= 2
             ? ` <span class="badge local" title="Αισθητός στη Λέσβο (εκτ. EMS-98 βαθμός ${EMS98_ISO_LEVELS[Math.min(8, emsLvl - 2)].roman})">Λέσβος ${EMS98_ISO_LEVELS[Math.min(8, emsLvl - 2)].roman}</span>`
             : "";
-          return `<tr>
+          return `<tr id="emsc-row-${idx}" style="cursor:pointer" title="Κλικ για εστίαση στον χάρτη" onclick="selectEmscRowOnMap(${idx}, event)">
           <td>${idx === 0 ? "🔴 " : ""}${(e.origin_utc || "").replace("T", " ").substring(0, 19)}</td>
           <td><span class="badge mag">M${e.magnitude} ${e.mag_type || ""}</span>${feltBadge}</td>
           <td>${e.region}</td>
@@ -4088,6 +4330,7 @@
       if (document.getElementById("tab-emsc").classList.contains("active")) {
         ensureEmscMap();
         emscMapLayer.clearLayers();
+        emscMarkersByIdx = {};
 
         // Active Tectonic Faults of Lesvos & Aegean
         const showFaults = !document.getElementById("emscShowFaults") || document.getElementById("emscShowFaults").checked;
@@ -4117,8 +4360,9 @@
         }
 
         // Station PROT blue marker
-        L.circleMarker([stationMeta.latitude, stationMeta.longitude], { radius: 8, color: "#38bdf8", fillColor: "#38bdf8", fillOpacity: 0.95 })
-          .bindPopup(`<strong>Σταθμός ${stationMeta.code}</strong><br>${stationMeta.name}`)
+        L.circleMarker([stationMeta.latitude, stationMeta.longitude], { radius: 8, color: "#fff", weight: 2, fillColor: "#0284c7", fillOpacity: 0.95 })
+          .bindTooltip(`📡 Σταθμός ${stationMeta.code}`, { direction: "top" })
+          .bindPopup(`<strong style="color:#0369a1">📡 Σταθμός ${stationMeta.code}</strong><br>${stationMeta.name}`)
           .addTo(emscMapLayer);
 
         // Earthquake markers: shape & diameter by magnitude (● <3, ⬤ 3-4, ■ 4-5, ★ ≥5) + color by age!
@@ -4129,23 +4373,54 @@
           const ageStyle = getQuakeAgeStyle(e.origin_utc);
           const emsLvl = estimateEms98AtDistance(e.magnitude, e.distance_km, e.depth_km);
           const emsInfo = emsLvl >= 2
-            ? `<br>Ένταση στη Λέσβο (EMS-98): <strong>${EMS98_ISO_LEVELS[Math.min(8, emsLvl - 2)].roman} — ${EMS98_ISO_LEVELS[Math.min(8, emsLvl - 2)].title}</strong>`
-            : `<br>Ένταση στη Λέσβο (EMS-98): <strong>I — Μη αισθητός</strong>`;
-          const isoBtn = `<button class="btn" style="margin-top:6px;margin-right:4px;padding:3px 7px;font-size:0.75rem" onclick="focusEmscIsoseismals(${idx})">🗺️ Ισοσεισμικές</button>`;
+            ? `<div style="margin-top:2px">Λέσβος (EMS-98): <strong style="color:#b45309">${EMS98_ISO_LEVELS[Math.min(8, emsLvl - 2)].roman} — ${EMS98_ISO_LEVELS[Math.min(8, emsLvl - 2)].title}</strong></div>`
+            : `<div style="margin-top:2px;color:#64748b">Λέσβος (EMS-98): <strong>I — Μη αισθητός</strong></div>`;
+          const originStr = (e.origin_utc || "").replace("T", " ").substring(0, 19);
+          const locTime = e.origin_utc
+            ? new Date(e.origin_utc.endsWith("Z") || e.origin_utc.includes("+") ? e.origin_utc : e.origin_utc + "Z").toLocaleString("el-GR", { hour12: false })
+            : "";
+          const extLink = e.url
+            ? `<a class="popup-btn p-link" href="${e.url}" target="_blank" rel="noopener">${e.source || "EMSC"} ↗</a>`
+            : "";
+          const isoBtn = `<button class="popup-btn" onclick="focusEmscIsoseismals(${idx})">🗺️ Ισοσεισμικές</button>`;
+          const protBtn = RUNTIME === "local"
+            ? `<button class="popup-btn p-blue" onclick="inspectEmscInProt('${e.expected_p_utc || e.origin_utc}', ${e.distance_km}, ${e.magnitude})">🔍 Δες στο PROT</button>`
+            : "";
           const locBtn = RUNTIME === "local"
-            ? `<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px"><button class="btn primary" style="padding:3px 7px;font-size:0.74rem" onclick="inspectEmscInProt('${e.expected_p_utc || e.origin_utc}', ${e.distance_km}, ${e.magnitude})">🔍 Δες στο PROT</button><button class="btn green" style="padding:3px 8px;font-size:0.74rem" onclick="sendEmscToLocate('${e.origin_utc}', ${e.distance_km}, ${e.depth_km}, ${e.expected_sp_sec}, ${e.latitude}, ${e.longitude})">🎯 Τριγωνισμός</button></div>`
+            ? `<button class="popup-btn p-green" onclick="sendEmscToLocate('${e.origin_utc}', ${e.distance_km}, ${e.depth_km}, ${e.expected_sp_sec}, ${e.latitude}, ${e.longitude})">🎯 Τριγωνισμός</button>`
             : "";
 
           if (isLatest) {
             addPulsingEpicenter(emscMapLayer, e.latitude, e.longitude);
           }
 
-          L.marker([e.latitude, e.longitude], {
+          const popupHtml =
+            `<div class="popup-drag-handle" title="Σύρετε για μετακίνηση του πλαισίου">` +
+              `<span class="popup-drag-grip">⠿</span>` +
+              `<span style="font-size:0.96rem;font-weight:800;color:#c2410c">${isLatest ? "🆕 " : ""}${e.source || "EMSC"} M ${e.magnitude} <span style="font-size:0.74rem;color:#475569;font-weight:600">(${ageStyle.ageLabel})</span></span>` +
+            `</div>` +
+            `<div style="font-weight:700;color:#0f172a;margin:1px 0 2px">${e.region}</div>` +
+            `<div style="color:#334155">Απόσταση: <strong>${e.distance_km} km</strong> • Βάθος: <strong>${e.depth_km} km</strong></div>` +
+            `<div style="color:#475569;font-size:0.75rem">UTC: ${originStr}${locTime ? ` • Ελλάδα: ${locTime.split(", ")[1] || locTime}` : ""}</div>` +
+            `${emsInfo}` +
+            `<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px">${isoBtn}${protBtn}${locBtn}${extLink}</div>`;
+
+          const mk = L.marker([e.latitude, e.longitude], {
             icon: buildQuakeMarkerIcon(e.magnitude, ageStyle, isLatest),
             zIndexOffset: isLatest ? 1000 : Math.round((e.magnitude || 2) * 40),
           })
-            .bindPopup(`${isLatest ? "🆕 <strong>Πιο πρόσφατος σεισμός</strong><br>" : ""}<strong>${e.source || "EMSC"} M${e.magnitude}</strong> — ${e.region}<br>${(e.origin_utc || "").replace("T", " ").substring(0, 19)} UTC <em>(${ageStyle.ageLabel})</em><br>Απόσταση: ${e.distance_km} km | Βάθος: ${e.depth_km} km${emsInfo}<br>${isoBtn}${locBtn}`)
+            .bindTooltip(`M ${e.magnitude} — ${e.region} (${ageStyle.ageLabel})`, { direction: "top", offset: [0, -6] })
+            .bindPopup(popupHtml, { maxWidth: 285, autoPan: true, autoPanPadding: [24, 24] })
+            .on("click", () => {
+              document.querySelectorAll("#emscTableBody tr.emsc-row-highlight").forEach(tr => tr.classList.remove("emsc-row-highlight"));
+              const row = document.getElementById(`emsc-row-${idx}`);
+              if (row) {
+                row.classList.add("emsc-row-highlight");
+                row.scrollIntoView({ behavior: "smooth", block: "nearest" });
+              }
+            })
             .addTo(emscMapLayer);
+          emscMarkersByIdx[idx] = mk;
         });
 
         if (focusIso && isoTarget) {
@@ -4724,8 +4999,11 @@
       eidaWaves[slot] = null;
       const c = document.getElementById("canvasLoc" + slot);
       if (c) { c._view = null; c._plotData = null; }
-      const staId = document.getElementById("locSta" + slot).value || `Σταθμός ${slot}`;
-      document.getElementById("eidaTitle" + slot).textContent = staId;
+      const staId = slot === 1
+        ? `${stationMeta.code || "PROT"} (Ο Σταθμός σας)`
+        : ((document.getElementById("locSta" + slot) || {}).value || `Σταθμός ${slot}`);
+      const titleEl = document.getElementById("eidaTitle" + slot);
+      if (titleEl) titleEl.textContent = staId;
       drawCanvasMessage(
         "canvasLoc" + slot,
         customMsg || `Επιλέχθηκε ${staId} — πατήστε «📡 Λήψη Κυματομορφών (EIDA / IRIS)»`,
@@ -4740,10 +5018,44 @@
       const id3 = document.getElementById("locSta3").value;
       if (!startUtc) { showToast("Συμπλήρωσε την ώρα έναρξης (UTC)."); return; }
 
-      showToast(`Λήψη κυματομορφών (${id2} & ${id3})...`, 5000);
-      document.getElementById("eidaWaveBox").style.display = "grid";
+      showToast(`Λήψη κυματομορφών (${stationMeta.code || "PROT"}, ${id2} & ${id3})...`, 5000);
+      document.getElementById("eidaWaveBox").style.display = "block";
+      clearEidaSlot(1, `⏳ Ανάγνωση τοπικής καταγραφής ${stationMeta.code || "PROT"} (50 SPS)...`, "#38bdf8");
       clearEidaSlot(2, `⏳ Λήψη κυματομορφής για ${id2}...`, "#38bdf8");
       clearEidaSlot(3, `⏳ Λήψη κυματομορφής για ${id3}...`, "#38bdf8");
+
+      const fetchProtLocal = async () => {
+        try {
+          const dist1 = parseFloat(document.getElementById("locDist1").value) || 50;
+          const lowHz = dist1 > 750 ? 0.08 : (dist1 > 220 ? 0.5 : 1.0);
+          const highHz = dist1 > 750 ? 1.5 : (dist1 > 220 ? 8.0 : 12.0);
+          const protDur = Math.min(600, Math.max(dur, dist1 > 220 ? 180 : 90));
+          const r = await fetch("/api/archive/extract", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ start_utc: startUtc, duration_sec: protDur, low_hz: lowHz, high_hz: highHz }),
+          });
+          const d = await r.json();
+          if (!r.ok) {
+            clearEidaSlot(
+              1,
+              `ℹ️ Δεν υπάρχει τοπική καταγραφή ${stationMeta.code || "PROT"} για ${startUtc.substring(0, 16)} UTC (χρησιμοποιείται το S–P του Σταθμού 1)`,
+              "#94a3b8"
+            );
+            return;
+          }
+          eidaWaves[1] = {
+            ...d,
+            pickP: d.picks ? d.picks.p_sec : null,
+            pickS: d.picks ? d.picks.s_sec : null,
+          };
+          document.getElementById("eidaTitle1").textContent =
+            `${stationMeta.code || "PROT"} (${d.channel || "EHZ"}, ${d.sample_rate} SPS • Φίλτρο ${lowHz}–${highHz} Hz — Ο Σταθμός σας)`;
+          renderEidaWave(1);
+        } catch (_) {
+          clearEidaSlot(1, `ℹ️ Χωρίς τοπική καταγραφή ${stationMeta.code || "PROT"} για αυτή την ώρα`, "#94a3b8");
+        }
+      };
 
       const fetchOne = async (slot, staId) => {
         try {
@@ -4774,7 +5086,7 @@
         }
       };
 
-      await Promise.all([fetchOne(2, id2), fetchOne(3, id3)]);
+      await Promise.all([fetchProtLocal(), fetchOne(2, id2), fetchOne(3, id3)]);
       solveTriangulation({ silent: true, keepZoom: false });
       showToast("✅ Ολοκληρώθηκε η λήψη! Μετακινήστε P/S και οι κύκλοι στον χάρτη ενημερώνονται ζωντανά.", 4500);
     }
@@ -5654,27 +5966,48 @@
       ctx.textAlign = "left";
     }
 
+    function scrollToFeltLesvos() {
+      const card = document.getElementById("cardFeltLesvos");
+      if (card && card.style.display !== "none") {
+        card.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+
+    function openFeltOnEmscMap(idx) {
+      const emscNavBtn = document.querySelector('nav button[data-tab="emsc"]');
+      switchTab("emsc", emscNavBtn);
+      setTimeout(() => focusEmscIsoseismals(idx), 140);
+    }
+
     function renderEmscStatistics(data) {
       const evs = (data && data.events) || [];
       document.getElementById("stTotalQuakes").textContent = String(evs.length);
+      const feltCard = document.getElementById("cardFeltLesvos");
+      const feltBody = document.getElementById("feltLesvosTableBody");
+      const feltBadge = document.getElementById("feltLesvosCountBadge");
       if (!evs.length) {
+        if (feltCard) feltCard.style.display = "none";
         drawBarChart("canvasStatDaily", [], [], "#38bdf8");
         drawBarChart("canvasStatMag", [], [], "#f97316");
         drawBarChart("canvasStatDepth", [], [], "#a855f7");
         return;
       }
 
-      let maxEv = evs[0], depthSum = 0, feltCount = 0;
+      let maxEv = evs[0], depthSum = 0;
+      const feltList = [];
       const byDay = {};
       const magBins = { "<2.0": 0, "2.0–2.5": 0, "2.5–3.0": 0, "3.0–3.5": 0, "3.5–4.0": 0, "4.0–5.0": 0, "≥5.0": 0 };
       const depthBins = { "0–5 km": 0, "5–10 km": 0, "10–15 km": 0, "15–30 km": 0, "30–60 km": 0, ">60 km": 0 };
 
-      evs.forEach(e => {
+      evs.forEach((e, idx) => {
         const m = Number(e.magnitude) || 0;
         const dep = Number(e.depth_km) || 0;
         if (m > (Number(maxEv.magnitude) || 0)) maxEv = e;
         depthSum += dep;
-        if (estimateEms98AtDistance(m, e.distance_km, dep) >= 2) feltCount++;
+        const emsLvl = estimateEms98AtDistance(m, e.distance_km, dep);
+        if (emsLvl >= 2) {
+          feltList.push({ e, idx, emsLvl });
+        }
         const day = (e.origin_utc || "").substring(5, 10); // MM-DD
         if (day) byDay[day] = (byDay[day] || 0) + 1;
 
@@ -5697,7 +6030,48 @@
       document.getElementById("stMaxMag").textContent = `M ${maxEv.magnitude}`;
       document.getElementById("stMaxReg").textContent = maxEv.region || "—";
       document.getElementById("stAvgDepth").textContent = `${(depthSum / evs.length).toFixed(1)} km`;
-      document.getElementById("stFeltCount").textContent = String(feltCount);
+      document.getElementById("stFeltCount").textContent = String(feltList.length);
+
+      // Populate detailed Felt-in-Lesvos report card
+      if (feltCard && feltBody) {
+        if (feltList.length > 0) {
+          feltCard.style.display = "block";
+          if (feltBadge) {
+            feltBadge.textContent = feltList.length === 1 ? "1 αισθητός σεισμός" : `${feltList.length} αισθητοί σεισμοί`;
+          }
+          feltBody.innerHTML = feltList.map(({ e, idx, emsLvl }) => {
+            const iso = EMS98_ISO_LEVELS[Math.min(EMS98_ISO_LEVELS.length - 1, emsLvl - 2)];
+            const age = getQuakeAgeStyle(e.origin_utc);
+            const utcStr = (e.origin_utc || "").replace("T", " ").substring(0, 19);
+            const locStr = e.origin_utc
+              ? new Date(e.origin_utc.endsWith("Z") || e.origin_utc.includes("+") ? e.origin_utc : e.origin_utc + "Z").toLocaleString("el-GR", { hour12: false })
+              : "";
+            return `<tr>
+              <td>
+                <strong>${utcStr} UTC</strong><br>
+                <span class="muted" style="font-size:0.78rem">${locStr ? `Ελλάδα: ${locStr} • ` : ""}${age.ageLabel}</span>
+              </td>
+              <td><span class="badge mag">M ${e.magnitude} ${e.mag_type || ""}</span></td>
+              <td><strong>${e.region || "—"}</strong></td>
+              <td><strong>${e.distance_km} km</strong><br><span class="muted" style="font-size:0.78rem">Βάθος: ${e.depth_km} km</span></td>
+              <td>
+                <span style="display:inline-block;padding:3px 9px;border-radius:999px;font-weight:700;font-size:0.8rem;background:${iso.fill};color:#0f172a;border:1px solid ${iso.stroke}">
+                  ${iso.roman} — ${iso.title}
+                </span>
+              </td>
+              <td style="white-space:nowrap">
+                <button class="btn" style="padding:4px 7px;font-size:0.76rem" onclick="openFeltOnEmscMap(${idx})">🗺️ Χάρτης EMS-98</button>
+                ${RUNTIME === "local" ? `<button class="btn primary" style="padding:4px 8px;font-size:0.76rem" onclick="inspectEmscInProt('${e.expected_p_utc || e.origin_utc}', ${e.distance_km}, ${e.magnitude})">🔍 Δες στο PROT</button>` : ""}
+                ${RUNTIME === "local" ? `<button class="btn green" style="padding:4px 8px;font-size:0.76rem" onclick="sendEmscToLocate('${e.origin_utc}', ${e.distance_km}, ${e.depth_km}, ${e.expected_sp_sec}, ${e.latitude}, ${e.longitude})">🎯 Τριγωνισμός</button>` : ""}
+                ${e.url ? `<a class="btn" style="padding:4px 8px;font-size:0.76rem" href="${e.url}" target="_blank" rel="noopener">${e.source || "EMSC"} ↗</a>` : ""}
+              </td>
+            </tr>`;
+          }).join("");
+        } else {
+          feltCard.style.display = "none";
+          feltBody.innerHTML = "";
+        }
+      }
 
       // Gutenberg-Richter b-value estimate (Aki-Utsu MLE: b = log10(e) / (M_mean - M_min))
       const mags = evs.map(e => Number(e.magnitude)).filter(x => x > 0);

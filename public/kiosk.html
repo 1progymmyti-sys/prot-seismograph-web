@@ -168,6 +168,31 @@
       0%   { transform: translate(-50%, -50%) scale(0.45); opacity: 0.85; }
       100% { transform: translate(-50%, -50%) scale(2.45); opacity: 0.0; }
     }
+    /* Crisp light-frosted glassmorphism popups & tooltips for Classroom Mode map */
+    .leaflet-popup-content-wrapper, .leaflet-popup-tip {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(7px);
+      -webkit-backdrop-filter: blur(7px);
+      color: #0f172a;
+      border: 1px solid rgba(2, 132, 199, 0.45);
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.22);
+    }
+    .leaflet-popup-content-wrapper { border-radius: 11px; transition: transform 0.2s ease; }
+    .leaflet-popup-content { margin: 8px 11px; font-size: 0.81rem; line-height: 1.4; color: #0f172a; }
+    .leaflet-popup-close-button { color: #475569 !important; font-weight: 700 !important; }
+    .leaflet-popup.popup-compact .leaflet-popup-content-wrapper {
+      transform: scale(0.84);
+      transform-origin: bottom center;
+    }
+    .leaflet-tooltip {
+      background: rgba(255, 255, 255, 0.94);
+      color: #0f172a;
+      border: 1px solid rgba(2, 132, 199, 0.45);
+      font-size: 0.77rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
   </style>
 </head>
 <body>
@@ -185,7 +210,7 @@
         <span class="k-pill">STA/LTA: <span id="kStaLta">1.00</span></span>
         <span class="k-pill" id="kClock">--:--:--</span>
         <button class="k-btn hide-embed" onclick="toggleFullscreen()" title="Πλήρης Οθόνη">⛶</button>
-        <a class="k-btn hide-embed" href="/">← Πλήρης Εφαρμογή</a>
+        <a class="k-btn hide-embed" href="/" onclick="return returnToMainApp(event)">← Πλήρης Εφαρμογή</a>
       </div>
     </header>
 
@@ -256,6 +281,19 @@
     function toggleFullscreen() {
       if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
       else document.exitFullscreen?.();
+    }
+
+    function returnToMainApp(ev) {
+      try {
+        if (window.opener && !window.opener.closed) {
+          ev.preventDefault();
+          window.opener.focus();
+          window.close();
+          return false;
+        }
+      } catch (_) {}
+      // If opened directly (no parent tab), navigate normally to "/"
+      return true;
     }
 
     function updateClock() {
@@ -485,9 +523,36 @@
         kMap = L.map("kMap", { zoomControl: false, attributionControl: false, zoomSnap: 0.25 }).setView([37.5, 26.5], initZoom);
         L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(kMap);
         kLayer = L.layerGroup().addTo(kMap);
+        const _adjustKPopup = (p) => {
+          const el = p && p.getElement && p.getElement();
+          if (el) el.classList.toggle("popup-compact", kMap.getZoom() <= 5.5);
+        };
+        kMap.on("popupopen", (ev) => _adjustKPopup(ev.popup));
+        kMap.on("zoomend", () => { if (kMap._popup && kMap._popup.isOpen()) _adjustKPopup(kMap._popup); });
       }
       kLayer.clearLayers();
-      L.circleMarker([staMeta.latitude, staMeta.longitude], { radius: 7, color: "#fff", weight: 2, fillColor: "#38bdf8", fillOpacity: 1 }).addTo(kLayer);
+      L.circleMarker([staMeta.latitude, staMeta.longitude], {
+        radius: 7, color: "#fff", weight: 2, fillColor: "#38bdf8", fillOpacity: 1
+      })
+        .bindTooltip(`📡 Σταθμός ${staMeta.code || "PROT"}`, { direction: "top" })
+        .bindPopup(
+          `<strong style="color:#38bdf8">📡 Σταθμός ${staMeta.code || "PROT"}</strong><br>` +
+          `${staMeta.name || "Σεισμογραφικός Σταθμός"}<br>` +
+          `<span style="color:#94a3b8">${Number(staMeta.latitude).toFixed(4)}°N, ${Number(staMeta.longitude).toFixed(4)}°E</span>`
+        )
+        .addTo(kLayer);
+
+      function updateOverlayCard(e, isLatest) {
+        const box = document.getElementById("kLatestBox");
+        if (!e) { box.style.display = "none"; return; }
+        const age = getAgeInfo(e.origin_utc);
+        box.style.display = "block";
+        document.getElementById("kLatestMag").textContent = `M ${e.magnitude}`;
+        document.getElementById("kLatestAge").textContent = isLatest ? `🆕 ${age.label}` : `📍 Επιλεγμένος • ${age.label}`;
+        document.getElementById("kLatestReg").textContent = e.region || "Αιγαίο";
+        document.getElementById("kLatestMeta").textContent =
+          `Απόσταση: ${e.distance_km} km • Βάθος: ${e.depth_km} km • ${(e.origin_utc || "").replace("T", " ").substring(11, 19)} UTC`;
+      }
 
       evs.slice().reverse().forEach((e, revIdx) => {
         const isLatest = revIdx === evs.length - 1;
@@ -497,28 +562,40 @@
           const pulse = L.divIcon({ className: "", html: `<div class="quake-pulse-wrap"><div class="quake-pulse-wave"></div><div class="quake-pulse-ring"></div></div>`, iconSize: [0, 0] });
           L.marker([e.latitude, e.longitude], { icon: pulse, interactive: false, zIndexOffset: 900 }).addTo(kLayer);
         }
-        const sz = m >= 5 ? 24 : m >= 4 ? 17 : m >= 3 ? 14 : 10;
+        const sz = m >= 5 ? 24 : m >= 4 ? 17 : m >= 3 ? 14 : 11;
         const svg = m >= 5
           ? `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24"><polygon points="12,1.6 15.1,8.1 22.2,9.0 17.0,14.0 18.3,21.1 12,17.6 5.7,21.1 7.0,14.0 1.8,9.0 8.9,8.1" fill="${age.fill}" stroke="#fff" stroke-width="1.8"/></svg>`
           : m >= 4
             ? `<svg width="${sz}" height="${sz}" viewBox="0 0 20 20"><rect x="2.5" y="2.5" width="15" height="15" rx="3" fill="${age.fill}" stroke="#fff" stroke-width="1.6"/></svg>`
             : `<svg width="${sz}" height="${sz}" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="${age.fill}" stroke="${isLatest ? '#fff' : '#0f172a'}" stroke-width="${isLatest ? 2.2 : 1.3}"/></svg>`;
-        L.marker([e.latitude, e.longitude], { icon: L.divIcon({ className: "", html: svg, iconSize: [sz, sz], iconAnchor: [sz / 2, sz / 2] }), zIndexOffset: isLatest ? 1000 : Math.round(m * 30) }).addTo(kLayer);
+
+        const originStr = (e.origin_utc || "").replace("T", " ").substring(0, 19);
+        const locTime = e.origin_utc
+          ? new Date(e.origin_utc.endsWith("Z") || e.origin_utc.includes("+") ? e.origin_utc : e.origin_utc + "Z").toLocaleString("el-GR", { hour12: false })
+          : "";
+        const linkHtml = e.url
+          ? `<div style="margin-top:5px"><a href="${e.url}" target="_blank" rel="noopener" style="display:inline-block;padding:2px 8px;border-radius:6px;background:#e0f2fe;border:1px solid #7dd3fc;color:#0369a1;text-decoration:none;font-weight:700;font-size:0.75rem">${e.source || "EMSC"} ↗</a></div>`
+          : "";
+        const popupHtml =
+          `${isLatest ? '<div style="color:#dc2626;font-weight:700;font-size:0.73rem">🆕 Πιο πρόσφατος σεισμός</div>' : ""}` +
+          `<div style="font-size:1rem;font-weight:800;color:#c2410c">M ${e.magnitude} <span style="font-size:0.75rem;color:#475569;font-weight:600">(${age.label})</span></div>` +
+          `<div style="font-weight:700;color:#0f172a;margin:2px 0">${e.region || "Αιγαίο"}</div>` +
+          `<div style="color:#334155">Απόσταση: <strong>${e.distance_km} km</strong> • Βάθος: <strong>${e.depth_km} km</strong></div>` +
+          `<div style="color:#475569;font-size:0.75rem">UTC: ${originStr}${locTime ? ` • Ελλάδα: ${locTime.split(", ")[1] || locTime}` : ""}</div>` +
+          linkHtml;
+
+        const mk = L.marker([e.latitude, e.longitude], {
+          icon: L.divIcon({ className: "", html: svg, iconSize: [sz, sz], iconAnchor: [sz / 2, sz / 2] }),
+          zIndexOffset: isLatest ? 1000 : Math.round(m * 30),
+        })
+          .bindTooltip(`M ${e.magnitude} — ${e.region || "Αιγαίο"} (${age.label})`, { direction: "top", offset: [0, -6] })
+          .bindPopup(popupHtml)
+          .on("click", () => updateOverlayCard(e, isLatest))
+          .addTo(kLayer);
+        void mk;
       });
 
-      const latest = evs[0];
-      const box = document.getElementById("kLatestBox");
-      if (latest) {
-        const age = getAgeInfo(latest.origin_utc);
-        box.style.display = "block";
-        document.getElementById("kLatestMag").textContent = `M ${latest.magnitude}`;
-        document.getElementById("kLatestAge").textContent = `🆕 ${age.label}`;
-        document.getElementById("kLatestReg").textContent = latest.region || "Αιγαίο";
-        document.getElementById("kLatestMeta").textContent =
-          `Απόσταση: ${latest.distance_km} km • Βάθος: ${latest.depth_km} km • ${(latest.origin_utc || "").replace("T", " ").substring(11, 19)} UTC`;
-      } else {
-        box.style.display = "none";
-      }
+      updateOverlayCard(evs[0], true);
     }
 
     function applyStatus(st) {
