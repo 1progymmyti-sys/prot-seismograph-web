@@ -809,16 +809,26 @@
         }
       } catch (_) {}
 
-      // Fallback to Netlify Blobs or static FTP snapshot
-      try {
-        const rn = await fetch("/.netlify/functions/feed");
-        if (rn.ok) {
-          RUNTIME = "netlify";
-          await refreshSnapshot("/.netlify/functions/feed");
-          setInterval(() => refreshSnapshot("/.netlify/functions/feed"), 30000);
-          return;
-        }
-      } catch (_) {}
+      // Fallback to Cloudflare Pages D1, Netlify Blobs, or static FTP snapshot
+      for (const cloudUrl of ["/api/feed", "/.netlify/functions/feed"]) {
+        try {
+          const rn = await fetch(cloudUrl + "?t=" + Date.now(), { cache: "no-store" });
+          if (rn.ok || rn.headers.get("X-Feed-Backend") === "cloudflare-d1") {
+            RUNTIME = cloudUrl.startsWith("/api/") ? "cloudflare" : "netlify";
+            if (rn.ok) {
+              const d = await rn.json();
+              applyStatus(d);
+              if (d.live) ingestKioskCloud(d);
+              heliRows = d.helicorder || [];
+              eventsList = d.events || [];
+              drawHeli();
+              renderMap(d.emsc || {});
+            }
+            setInterval(() => refreshSnapshot(cloudUrl), 30000);
+            return;
+          }
+        } catch (_) {}
+      }
 
       RUNTIME = "static";
       await refreshSnapshot("./data/feed.json");
