@@ -681,7 +681,7 @@
           if (avail <= 0) return;
           const fs = kCloudStream.fs || 25;
           const qSec = avail / fs;
-          const speed = qSec > 42 ? 1.28 : qSec > 32 ? 1.08 : qSec < 4 ? 0.72 : 1.0;
+          const speed = qSec > 85 ? 1.24 : qSec > 70 ? 1.08 : qSec < 12 ? 0.82 : 1.0;
           kCloudStream.frac += fs * dtSec * speed;
           let take = Math.floor(kCloudStream.frac);
           if (take > 0) {
@@ -716,9 +716,9 @@
         if (span > 25 && Math.abs(vals.length / span - effFs) > 4) effFs = vals.length / span;
       }
       const deltaSec = endEpoch - kCloudStream.lastSnapEndEpoch;
-      if (!kCloudStream.initialized || deltaSec >= 105 || Math.abs(effFs - kCloudStream.fs) >= 0.8) {
-        const holdSec = Math.min(30, Math.max(10, Math.floor((vals.length / effFs) * 0.25)));
-        const holdN = Math.min(Math.max(1, Math.round(holdSec * effFs)), Math.max(0, vals.length - Math.round(10 * effFs)));
+      if (!kCloudStream.initialized || deltaSec >= 135 || Math.abs(effFs - kCloudStream.fs) >= 0.8) {
+        const holdSec = Math.min(65, Math.max(15, Math.floor((vals.length / effFs) * 0.54)));
+        const holdN = Math.min(Math.max(1, Math.round(holdSec * effFs)), Math.max(0, vals.length - Math.round(15 * effFs)));
         kCloudStream.history = vals.slice(0, vals.length - holdN);
         kCloudStream.queue = vals.slice(vals.length - holdN);
         kCloudStream.qHead = 0;
@@ -815,7 +815,7 @@
         if (rn.ok) {
           RUNTIME = "netlify";
           await refreshSnapshot("/.netlify/functions/feed");
-          setInterval(() => refreshSnapshot("/.netlify/functions/feed"), 20000);
+          setInterval(() => refreshSnapshot("/.netlify/functions/feed"), 30000);
           return;
         }
       } catch (_) {}

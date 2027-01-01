@@ -1692,7 +1692,7 @@
           setupPublicMode();
           const snap = await r.json();
           applyPublicSnapshot(snap);
-          setInterval(pollPublicFeed, 15000);
+          setInterval(pollPublicFeed, 30000);
           return;
         }
       } catch (_) {}
@@ -1965,9 +1965,9 @@
       const fs = cloudStream.fs || 25;
       const qSec = avail / fs;
       let speed = 1.0;
-      if (qSec > 42) speed = 1.28;
-      else if (qSec > 32) speed = 1.08;
-      else if (qSec < 4) speed = 0.72;
+      if (qSec > 85) speed = 1.24;
+      else if (qSec > 70) speed = 1.08;
+      else if (qSec < 12) speed = 0.82;
 
       cloudStream.frac += fs * dtSec * speed;
       let take = Math.floor(cloudStream.frac);
@@ -2015,12 +2015,12 @@
       cloudStream.sensorFs = Number(lv.sensor_sample_rate) || 50;
 
       const deltaSec = endEpoch - cloudStream.lastSnapEndEpoch;
-      const canAppend = cloudStream.initialized && deltaSec > 0.25 && deltaSec < 105 && Math.abs(effFs - cloudStream.fs) < 0.8;
+      const canAppend = cloudStream.initialized && deltaSec > 0.25 && deltaSec < 135 && Math.abs(effFs - cloudStream.fs) < 0.8;
 
-      if (!cloudStream.initialized || deltaSec >= 105 || Math.abs(effFs - cloudStream.fs) >= 0.8) {
+      if (!cloudStream.initialized || deltaSec >= 135 || Math.abs(effFs - cloudStream.fs) >= 0.8) {
         const totalSec = vals.length / effFs;
-        const holdSec = Math.min(30, Math.max(10, Math.floor(totalSec * 0.25)));
-        const holdN = Math.min(Math.max(1, Math.round(holdSec * effFs)), Math.max(0, vals.length - Math.round(10 * effFs)));
+        const holdSec = Math.min(65, Math.max(15, Math.floor(totalSec * 0.54)));
+        const holdN = Math.min(Math.max(1, Math.round(holdSec * effFs)), Math.max(0, vals.length - Math.round(15 * effFs)));
         cloudStream.history = vals.slice(0, vals.length - holdN);
         cloudStream.queue = vals.slice(vals.length - holdN);
         cloudStream.qHead = 0;
