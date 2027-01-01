@@ -153,6 +153,13 @@
       background: #070d19;
       border: 1px solid #1e293b;
     }
+    .leaflet-container canvas {
+      width: auto !important;
+      height: auto !important;
+      background: transparent !important;
+      border: none !important;
+      border-radius: 0 !important;
+    }
     .btn {
       background: var(--panel-2);
       color: var(--text);
@@ -460,6 +467,99 @@
     .app-footer strong { color: var(--text); font-weight: 600; }
     .app-footer a { color: var(--accent); text-decoration: none; }
     .app-footer a:hover { text-decoration: underline; }
+
+    /* Geophysics & Crustal Lab Tab (v2.7.0) */
+    .geo-hdr-bar {
+      background: linear-gradient(135deg, #0d1d38 0%, #112647 100%);
+      border: 1px solid #2a436e;
+      border-radius: 12px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .geo-hdr-bar h2 { margin: 0 0 2px; font-size: 1.05rem; color: #f8fafc; }
+    .geo-hdr-bar p { margin: 0; font-size: 0.81rem; color: #cbd5e1; }
+    .geo-sub-tabs { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 14px; }
+    .geo-tab-btn {
+      background: var(--panel); color: var(--text); border: 1px solid var(--border);
+      padding: 8px 13px; border-radius: 9px; font-size: 0.83rem; font-weight: 700; cursor: pointer;
+    }
+    .geo-tab-btn:hover { border-color: var(--accent); }
+    .geo-tab-btn.active { background: #0284c7; border-color: #38bdf8; color: #ffffff; }
+    .geo-sub-panel { display: none; }
+    .geo-sub-panel.active { display: block; }
+    .geo-sub-bar { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 10px; }
+    .geo-sub-btn {
+      background: #0c1628; color: #cbd5e1; border: 1px solid #2c4166;
+      padding: 6px 10px; border-radius: 8px; font-size: 0.79rem; font-weight: 700; cursor: pointer;
+    }
+    .geo-sub-btn:hover { border-color: var(--accent); }
+    .geo-sub-btn.active { background: #0369a1; border-color: #38bdf8; color: #fff; }
+    .geo-grid-3-1 { display: grid; grid-template-columns: minmax(0, 2.35fr) minmax(270px, 1fr); gap: 14px; }
+    @media (max-width: 980px) { .geo-grid-3-1 { grid-template-columns: 1fr; } }
+    .geo-map-box {
+      width: 100%; height: 430px; border-radius: 10px; border: 1px solid #2b4269;
+      overflow: hidden; background: #0b162a;
+    }
+    canvas.geo-plot { width: 100%; display: block; border-radius: 10px; background: #070d19; border: 1px solid #1e2e4a; }
+    canvas.geo-plot-light { width: 100%; display: block; border-radius: 10px; background: #ffffff; border: 1px solid #cbd5e1; }
+    .geo-info-box {
+      background: #0a1324; border: 1px solid #243758; border-radius: 10px;
+      padding: 12px 14px; font-size: 0.83rem; color: #cbd5e1; line-height: 1.5;
+    }
+    .geo-formula {
+      background: #111d34; border-left: 3px solid var(--accent); padding: 8px 10px;
+      border-radius: 6px; font-family: Consolas, monospace; font-size: 0.82rem; color: #7dd3fc;
+      margin: 8px 0;
+    }
+    .geo-hist-list { max-height: 450px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; padding-right: 4px; }
+    .geo-hist-item {
+      background: #0b1426; border: 1px solid #243656; border-radius: 9px; padding: 8px 10px;
+      cursor: pointer; transition: border-color 0.15s;
+    }
+    .geo-hist-item:hover, .geo-hist-item.active { border-color: #38bdf8; background: #10203a; }
+    .geo-mag-tag {
+      display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 0.73rem; font-weight: 800;
+      background: #f97316; color: #0f172a; font-family: Consolas, monospace;
+    }
+    .geo-readout {
+      font-family: Consolas, monospace; font-size: 0.78rem; padding: 4px 9px;
+      border-radius: 8px; background: #07101f; border: 1px solid #2b446c; color: #7dd3fc;
+    }
+    .geo-cbar-legend {
+      background: rgba(11,18,32,0.88); color: #f8fafc; padding: 7px 10px;
+      border-radius: 8px; border: 1px solid #334c75; font-size: 0.74rem;
+    }
+    .geo-focus-banner {
+      display: none;
+      background: linear-gradient(135deg, rgba(120,53,15,0.34) 0%, rgba(15,23,42,0.92) 100%);
+      border: 1.5px solid #f59e0b;
+      border-radius: 12px;
+      padding: 12px 15px;
+      margin-bottom: 14px;
+      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.14);
+    }
+    .geo-focus-banner.active { display: block; }
+    .geo-focus-top {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 8px;
+    }
+    .geo-focus-chips {
+      display: flex; flex-wrap: wrap; gap: 7px; align-items: center;
+    }
+    .geo-focus-chip {
+      background: rgba(15,23,42,0.82); border: 1px solid #334155; border-radius: 8px;
+      padding: 4px 9px; font-size: 0.78rem; color: #e2e8f0; font-family: Consolas, monospace;
+    }
+    .geo-focus-chip strong { color: #fde68a; }
+    .leaflet-container .popup-btn.p-amber {
+      background: #b45309; color: #fff; border-color: #d97706;
+    }
+    .leaflet-container .popup-btn.p-amber:hover { background: #92400e; }
   </style>
 </head>
 <body>
@@ -478,7 +578,7 @@
       <a class="btn" href="./docs/egxeiridio_ypologismon.html" target="_blank" rel="noopener" title="Αναλυτικό Εγχειρίδιο Υπολογισμών Σεισμού (P/S, Τριγωνισμός, Ρίχτερ, EMS-98, FFT)">
         📖 Υπολογισμοί
       </a>
-      <a class="btn" href="./docs/egxeiridio_efarmogis.html" target="_blank" rel="noopener" title="Εγχειρίδιο Χρήσης Εφαρμογής (Ζωντανό έγγραφο v2.4.1)">
+      <a class="btn" href="./docs/egxeiridio_efarmogis.html" target="_blank" rel="noopener" title="Εγχειρίδιο Χρήσης Εφαρμογής (Ζωντανό έγγραφο v2.7.1)">
         📘 Εγχειρίδιο
       </a>
       <span class="pill"><span class="dot" id="connDot"></span><span id="connText">Σύνδεση...</span></span>
@@ -495,6 +595,7 @@
     <button data-tab="events" onclick="switchTab('events', this)">🌋 Συμβάντα &amp; P/S</button>
     <button data-tab="locate" id="navLocate" onclick="switchTab('locate', this)">🎯 Επίκεντρο &amp; Μέγεθος</button>
     <button data-tab="emsc" onclick="switchTab('emsc', this)">🌍 Επίσημοι Σεισμοί (EMSC)</button>
+    <button data-tab="geophysics" onclick="switchTab('geophysics', this)">🧭 Εργαστήριο Γεωφυσικής</button>
     <button data-tab="stats" onclick="switchTab('stats', this)">📊 Στατιστικά &amp; Αρχείο</button>
     <button data-tab="upload" id="navUpload" onclick="switchTab('upload', this)">✂️ Αρχείο &amp; Κοπή (jAmaSeis)</button>
     <button data-tab="settings" id="navSettings" onclick="switchTab('settings', this)">⚙️ Ρυθμίσεις &amp; Ανέβασμα</button>
@@ -1258,6 +1359,198 @@
         </div>
       </div>
     </section>
+
+    <!-- TAB 8: GEOPHYSICS & CRUSTAL LAB (v2.7.0) -->
+    <section id="tab-geophysics" class="tab">
+      <div class="geo-hdr-bar">
+        <div>
+          <h2 id="geoLabMainTitle">🧭 Εργαστήριο Γεωφυσικής, Ενέργειας &amp; Φλοιού Ελλάδας &amp; Αιγαίου</h2>
+          <p id="geoLabMainSub">Ζωντανοί σεισμοί EMSC + ελεύθεροι δορυφορικοί/τοπογραφικοί χάρτες Esri + μοντέλα φλοιού Ελλάδας &amp; ΒΑ Αιγαίου (Panagiotopoulos–Papazachos / Karagianni).</p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+          <span class="pill" id="geoDataStatusPill" style="color:#86efac;border-color:#15803d;background:rgba(21,128,61,0.18)">⏳ Έτοιμο για φόρτωση...</span>
+          <select id="geoDaysSelect" class="geo-sub-btn" onchange="GeoLab.loadCatalog()">
+            <option value="30">Τελευταίες 30 ημέρες</option>
+            <option value="60" selected>Τελευταίες 60 ημέρες</option>
+            <option value="180">Τελευταίοι 6 μήνες</option>
+          </select>
+          <select id="geoBasemapSelect" class="geo-sub-btn" onchange="GeoLab.switchBasemaps()" title="Επιλογή υποβάθρου χάρτη (4 δωρεάν χάρτες Esri)">
+            <option value="topo" selected>⛰️ Τοπογραφικός / Ανάγλυφος (Esri)</option>
+            <option value="sat">🛰️ Δορυφορικός + Τοπωνύμια (Esri)</option>
+            <option value="street">🗺️ Κλασικός Χάρτης (Esri)</option>
+            <option value="dark">🌑 Σκούρος Παρατηρητηρίου (Esri)</option>
+          </select>
+          <button class="btn primary" style="padding:6px 11px;font-size:0.8rem" onclick="GeoLab.loadCatalog(true)">🔄 Ανανέωση</button>
+        </div>
+      </div>
+
+      <div class="geo-focus-banner" id="geoFocusBanner">
+        <div class="geo-focus-top">
+          <div>
+            <div style="font-size:0.74rem;color:#fbbf24;font-weight:700;text-transform:uppercase;letter-spacing:0.6px">🎯 Εστιασμένη Γεωφυσική Ανάλυση Σεισμού</div>
+            <div id="geoFocusTitle" style="font-size:1.05rem;font-weight:800;color:#fff;margin-top:2px">—</div>
+            <div id="geoFocusSub" style="font-size:0.8rem;color:#cbd5e1;margin-top:2px">—</div>
+          </div>
+          <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center">
+            <button class="btn primary" style="padding:6px 12px;font-size:0.8rem" onclick="GeoLab.returnToSourceTab()">← Πίσω στους Σεισμούς</button>
+          </div>
+        </div>
+        <div class="geo-focus-chips" id="geoFocusChips"></div>
+      </div>
+
+      <div class="geo-sub-tabs" id="geoSubTabs">
+        <button class="geo-tab-btn active" data-sub="energy" onclick="GeoLab.switchSubTab('energy', this)">💥 Απελευθέρωση Ενέργειας</button>
+        <button class="geo-tab-btn" data-sub="tomo" onclick="GeoLab.switchSubTab('tomo', this)">🗺️ Χάρτες Vp / K / Vp-Vs / Poisson</button>
+        <button class="geo-tab-btn" data-sub="sec3d" onclick="GeoLab.switchSubTab('sec3d', this)">🧊 3D Υπόκεντρα (Περιστροφή 360°)</button>
+        <button class="geo-tab-btn" data-sub="crust" onclick="GeoLab.switchSubTab('crust', this)">🧭 Γεωλογική Τομή &amp; 1D Προφίλ</button>
+        <button class="geo-tab-btn" data-sub="historic" onclick="GeoLab.switchSubTab('historic', this)">🏛️ Ιστορική Σεισμικότητα Ελλάδας &amp; Λέσβου</button>
+        <button class="geo-tab-btn" data-sub="stats" onclick="GeoLab.switchSubTab('stats', this)">📊 Προχωρημένα Στατιστικά</button>
+      </div>
+
+      <!-- SUB 1: ENERGY RELEASE -->
+      <div id="geo-panel-energy" class="geo-sub-panel active">
+        <div class="grid-4">
+          <div class="card"><div class="kpi-label">Σεισμοί Περιόδου (EMSC)</div><div class="kpi-value" id="geoEnCount">—</div><div class="kpi-sub">Ακτίνα 700 km από σταθμό</div></div>
+          <div class="card"><div class="kpi-label">Συνολική Σεισμική Ροπή (M₀)</div><div class="kpi-value" id="geoEnM0">—</div><div class="kpi-sub">Hanks–Kanamori: log₁₀M₀ = 1.5M + 9.1</div></div>
+          <div class="card"><div class="kpi-label">Ισοδύναμο Μέγεθος (Mₑq)</div><div class="kpi-value" style="color:#fb923c" id="geoEnMeq">—</div><div class="kpi-sub">Αν όλη η ενέργεια έβγαινε σε 1 σεισμό</div></div>
+          <div class="card"><div class="kpi-label">Ολική Ενέργεια (Τόνοι TNT)</div><div class="kpi-value" style="color:#22c55e" id="geoEnTnt">—</div><div class="kpi-sub" id="geoEnJoules">—</div></div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h2 id="geoEnMapTitle">💥 Χάρτης Θερμότητας Ενέργειας (Ελλάδα &amp; Αιγαίο)</h2>
+              <span class="geo-readout">Ζουμ &amp; κλικ σε κάθε επίκεντρο</span>
+            </div>
+            <div id="geoMapEnergy" class="geo-map-box"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h2>📈 Καμπύλη Benioff — Σωρευτική Παραμόρφωση (Σ√E)</h2>
+              <span class="geo-readout">Ρυθμός απελευθέρωσης τάσης</span>
+            </div>
+            <canvas id="geoCvBenioff" class="geo-plot" data-h="430" height="430"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB 2: CRUSTAL TOMOGRAPHY MAPS -->
+      <div id="geo-panel-tomo" class="geo-sub-panel">
+        <div class="card">
+          <div class="geo-sub-bar">
+            <button class="geo-sub-btn active" data-layer="vp" onclick="GeoLab.setTomoLayer('vp', this)">🌍 Χάρτης Ταχύτητας Vp (km/s)</button>
+            <button class="geo-sub-btn" data-layer="vpvs" onclick="GeoLab.setTomoLayer('vpvs', this)">⚖️ Λόγος Vp/Vs</button>
+            <button class="geo-sub-btn" data-layer="poisson" onclick="GeoLab.setTomoLayer('poisson', this)">📐 Δείκτης Poisson (ν)</button>
+            <button class="geo-sub-btn" data-layer="k" onclick="GeoLab.setTomoLayer('k', this)">🪨 Μέτρο Όγκου K (GPa)</button>
+            <span style="margin-left:auto;display:flex;align-items:center;gap:8px;font-size:0.84rem">
+              Βάθος τομής: <strong id="geoTomoDepthLbl" style="color:var(--accent);font-family:Consolas">12 km</strong>
+              <input id="geoTomoDepthSlider" type="range" min="2" max="36" value="12" oninput="GeoLab.redrawTomo()" />
+            </span>
+          </div>
+          <div class="geo-grid-3-1">
+            <div>
+              <div id="geoMapTomo" class="geo-map-box" style="height:460px"></div>
+              <div style="margin-top:8px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center">
+                <span class="geo-readout" id="geoTomoHoverReadout">Μετακινήστε το ποντίκι στον χάρτη για ακριβείς τιμές Vp, Vp/Vs, ν, K</span>
+                <span style="font-size:0.78rem;color:var(--muted)">Λευκές κουκκίδες = πραγματικοί σεισμοί EMSC (±8 km από το βάθος)</span>
+              </div>
+            </div>
+            <div class="geo-info-box">
+              <h3 id="geoTomoTitle" style="margin:0 0 6px;color:#fff;font-size:1rem">Χάρτης Vp — Ταχύτητα Κυμάτων P (km/s)</h3>
+              <p id="geoTomoDesc" style="margin:0 0 8px"></p>
+              <div class="geo-formula" id="geoTomoFormula"></div>
+              <div style="margin-top:10px;padding-top:10px;border-top:1px solid #233554;font-size:0.8rem;color:#94a3b8">
+                <strong style="color:#fbbf24">Επιστημονική Σημείωση:</strong> Γεωαναφερμένο στρώμα πάνω σε χάρτη Esri που συνδυάζει το περιφερειακό μοντέλο φλοιού Ελλάδας &amp; Αιγαίου (<em>Panagiotopoulos–Papazachos / Karagianni</em>) με τις κύριες τεκτονικές ζώνες (Ιόνιο, Ελληνικό Τόξο, Κορινθιακός, ΒΑ Αιγαίο) και τα πραγματικά υποκέντρα EMSC. Σύρετε το βάθος <strong>2 → 36 km</strong> για να δείτε το άλμα στο <strong>Moho (~30–34 km)</strong>!
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB 3: INTERACTIVE 3D HYPOCENTERS -->
+      <div id="geo-panel-sec3d" class="geo-sub-panel">
+        <div class="card">
+          <div class="card-header">
+            <h2>🧊 Διαδραστική 3D Κατανομή Υποκέντρων (Σύρετε 360° • Ροδέλα για Ζουμ)</h2>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="geo-sub-btn" id="geoBtn3DFocus" style="display:none;border-color:#f59e0b;color:#fde68a" onclick="GeoLab.set3DScope('focused')">🎯 Στον Σεισμό</button>
+              <button class="geo-sub-btn active" id="geoBtn3DLocal" onclick="GeoLab.set3DScope('lesvos')">🏝️ Λέσβος &amp; ΒΑ Αιγαίο</button>
+              <button class="geo-sub-btn" id="geoBtn3DWide" onclick="GeoLab.set3DScope('aegean')">🌊 Ευρύτερο Αιγαίο</button>
+              <button class="geo-sub-btn active" id="geoBtn3DSat" onclick="GeoLab.toggle3DSat(this)">🛰️ Δορυφορική Επιφάνεια</button>
+              <button class="geo-sub-btn" onclick="GeoLab.reset3D(0.48, 0.52, 1.0)">↺ Προεπιλογή</button>
+              <button class="geo-sub-btn" onclick="GeoLab.reset3D(0, 0.06, 1.0)">👁️ Πλάγια Όψη</button>
+              <button class="geo-sub-btn" onclick="GeoLab.reset3D(0, 1.45, 1.05)">⬇️ Κάτοψη</button>
+              <button class="geo-sub-btn" id="geoBtnSpin3D" onclick="GeoLab.toggleSpin3D(this)">🔄 Περιστροφή</button>
+            </div>
+          </div>
+          <canvas id="geoCv3D" class="geo-plot" data-h="520" height="520" style="cursor:grab;touch-action:none"></canvas>
+          <div style="margin-top:8px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:0.8rem;color:var(--muted)">
+            <span>🔴 Επιφανειακοί (≤ 10 km) • 🟠 Ενδιάμεσοι (10–20 km) • 🔵 Βαθιοί (&gt; 20 km) • Κόκκινο επίπεδο = Moho (~30 km)</span>
+            <span>Κάθετες γραμμές = βάθος κάτω από το επίκεντρο • ▲ PROT = Μυτιλήνη</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB 4: GEOLOGICAL CROSS-SECTION & 1D VELOCITY PROFILE -->
+      <div id="geo-panel-crust" class="geo-sub-panel">
+        <div class="card" style="margin-bottom:14px">
+          <div class="card-header">
+            <h2 id="geoCrustTitle">🧭 Στρωματογραφική Γεωλογική Τομή Φλοιού — Λέσβος &amp; ΒΑ Αιγαίο (0–50 km)</h2>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="geo-sub-btn active" id="geoBtnSecEW" onclick="GeoLab.setSecDir('EW')">Δυτικά → Ανατολικά (Αιγαίο → Λέσβος/PROT → Μ. Ασία)</button>
+              <button class="geo-sub-btn" id="geoBtnSecNS" onclick="GeoLab.setSecDir('NS')">Νότια → Βόρεια (Χίος → Πλωμάρι → Λέσβος → Αδραμύττιο)</button>
+            </div>
+          </div>
+          <canvas id="geoCvGeoSec" class="geo-plot-light" data-h="490" height="490"></canvas>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h2 id="geoProf1DTitle">📉 1D Στρωματογραφικό Προφίλ Ταχυτήτων ΒΑ Αιγαίου (Vp, Vs &amp; Vp/Vs)</h2>
+            <span class="geo-readout" id="geoProf1DChip">Μοντέλο Panagiotopoulos–Papazachos / Karagianni (Moho ≈ 30 km)</span>
+          </div>
+          <canvas id="geoCvProf1D" class="geo-plot-light" data-h="320" height="320"></canvas>
+        </div>
+      </div>
+
+      <!-- SUB 5: HISTORICAL SEISMICITY OF GREECE & LESVOS -->
+      <div id="geo-panel-historic" class="geo-sub-panel">
+        <div class="card">
+          <div class="card-header">
+            <h2 id="geoHistTitle">🏛️ Ιστορική Σεισμικότητα Ελλάδας &amp; Λέσβου (1856–2023)</h2>
+            <div style="font-size:0.83rem;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <select id="geoHistScope" class="geo-sub-btn" onchange="GeoLab.renderHistoric()">
+                <option value="all" selected>🇬🇷 Όλη η Ελλάδα &amp; Αιγαίο (35)</option>
+                <option value="lesvos">🏝️ Μόνο Λέσβος &amp; ΒΑ Αιγαίο (11)</option>
+              </select>
+              <span style="display:flex;align-items:center;gap:6px">
+                Ελάχιστο Μέγεθος: <strong id="geoHistMagLbl" style="color:#fb923c;font-family:Consolas">M ≥ 5.0</strong>
+                <input id="geoHistMagFilter" type="range" min="5.0" max="7.5" step="0.5" value="5.0" oninput="GeoLab.renderHistoric()" />
+              </span>
+            </div>
+          </div>
+          <div class="geo-grid-3-1">
+            <div id="geoMapHistoric" class="geo-map-box" style="height:450px"></div>
+            <div class="geo-hist-list" id="geoHistList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB 6: ADVANCED STATISTICS -->
+      <div id="geo-panel-stats" class="geo-sub-panel">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><h2>📅 Εβδομαδιαία Σεισμικότητα (EMSC)</h2></div>
+            <canvas id="geoCvWeekly" class="geo-plot" data-h="320" height="320"></canvas>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h2>📉 Νόμος Gutenberg–Richter: log₁₀(N ≥ M) = a − b·M</h2>
+              <span class="geo-readout" id="geoGrReadout">b ≈ —</span>
+            </div>
+            <canvas id="geoCvGR" class="geo-plot" data-h="320" height="320"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="app-footer">
@@ -1355,6 +1648,8 @@
           if (lastEmscData) renderEmsc(lastEmscData);
           autoRefreshEmscOnTabOpen();
         }, 80);
+      } else if (name === "geophysics") {
+        setTimeout(() => { GeoLab.onTabOpen(); }, 70);
       } else if (name === "stats") {
         setTimeout(() => { refreshStatsTab(); }, 60);
       } else if (name === "live") {
@@ -2155,7 +2450,7 @@
         return;
       }
 
-      const padL = 36, padR = 12, padT = 16, padB = 24;
+      const padL = 36, padR = 20, padT = 16, padB = 24;
       const pw = w - padL - padR, ph = h - padT - padB;
       const maxF = Math.min(25, freqs[freqs.length - 1] || 25);
       let maxA = 1e-3;
@@ -2168,8 +2463,10 @@
       for (let f = 0; f <= maxF; f += 5) {
         const x = padL + (f / maxF) * pw;
         ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + ph); ctx.stroke();
-        ctx.fillText(f + " Hz", x - 10, h - 7);
+        ctx.textAlign = f >= maxF ? "right" : (f === 0 ? "left" : "center");
+        ctx.fillText(f + " Hz", f >= maxF ? x + 12 : x, h - 7);
       }
+      ctx.textAlign = "left";
 
       ctx.beginPath();
       let started = false;
@@ -3716,8 +4013,12 @@
         const calBtn = (m && m.magnitude && m.distance_km && ev.peak_counts > 0)
           ? `<button class="btn" style="background:rgba(245,158,11,0.18);border-color:#f59e0b;color:#fde68a" onclick="calibrateFromCurrentEvent()" title="Αυτόματη βαθμονόμηση σταθεράς Ρίχτερ (C) του σταθμού PROT από αυτόν τον σεισμό EMSC (με 1 κλικ!)">🔧 Βαθμονόμηση Ρίχτερ</button>`
           : "";
+        const geoEvBtn = (m && m.latitude != null && m.longitude != null)
+          ? `<button class="btn" style="background:rgba(217,119,6,0.22);border-color:#f59e0b;color:#fde68a" onclick="openCurrentEventInGeoLab()" title="Άνοιγμα του Εργαστηρίου Γεωφυσικής εστιασμένου σε αυτόν τον σεισμό">🧭 Γεωφυσική</button>`
+          : "";
         dlBox.innerHTML =
           `<button class="btn green" onclick="sendEventToLocate()">🎯 Τριγωνισμός &amp; Μέγεθος</button>` +
+          geoEvBtn +
           calBtn +
           `<button class="btn primary" onclick="publishEventToFacebook('${ev.id}')">📘 Facebook</button>` +
           `<a class="btn" href="${ev.files.png}" target="_blank">🖼️ PNG</a>` +
@@ -3725,6 +4026,8 @@
           `<a class="btn" href="${ev.files.mseed}">💾 MiniSEED</a>` +
           `<a class="btn" href="${ev.files.csv}">📄 CSV</a>` +
           `<button class="btn orange" onclick="deleteEventById('${ev.id}')" title="Οριστική διαγραφή αυτού του συμβάντος">🗑️</button>`;
+      } else if (m && m.latitude != null && m.longitude != null) {
+        dlBox.innerHTML = `<button class="btn" style="background:rgba(217,119,6,0.22);border-color:#f59e0b;color:#fde68a" onclick="openCurrentEventInGeoLab()" title="Άνοιγμα του Εργαστηρίου Γεωφυσικής εστιασμένου σε αυτόν τον σεισμό">🧭 Γεωφυσική</button>`;
       } else {
         dlBox.innerHTML = "";
       }
@@ -4323,10 +4626,11 @@
           <td>${(e.expected_p_utc || "").substring(11, 19)}</td>
           <td>${e.expected_sp_sec} s</td>
           <td style="white-space:nowrap">
-            <button class="btn" style="padding:4px 7px;font-size:0.78rem" title="Εμφάνιση ισοσεισμικών καμπυλών EMS-98 στον χάρτη" onclick="focusEmscIsoseismals(${idx})">🗺️ EMS-98</button>
-            ${RUNTIME === "local" ? `<button class="btn primary" style="padding:4px 8px;font-size:0.78rem" title="Κοπή &amp; προβολή της δικής σας καταγραφής 50 SPS του PROT για αυτόν τον σεισμό" onclick="inspectEmscInProt('${e.expected_p_utc || e.origin_utc}', ${e.distance_km}, ${e.magnitude})">🔍 Δες στο PROT</button>` : ""}
-            ${RUNTIME === "local" ? `<button class="btn green" style="padding:4px 9px;font-size:0.78rem" title="Αποστολή στην καρτέλα Τριγωνισμού &amp; λήψη κυματομορφών" onclick="sendEmscToLocate('${e.origin_utc}', ${e.distance_km}, ${e.depth_km}, ${e.expected_sp_sec}, ${e.latitude}, ${e.longitude})">🎯 Τριγωνισμός</button>` : ""}
-            <a class="btn" style="padding:4px 8px;font-size:0.78rem" href="${e.url}" target="_blank">${e.source || "EMSC"} ↗</a>
+            <button class="btn" style="padding:4px 7px;font-size:0.78rem" title="Εμφάνιση ισοσεισμικών καμπυλών EMS-98 στον χάρτη" onclick="event.stopPropagation(); focusEmscIsoseismals(${idx})">🗺️ EMS-98</button>
+            <button class="btn" style="padding:4px 8px;font-size:0.78rem;background:rgba(217,119,6,0.22);border-color:#f59e0b;color:#fde68a" title="Εστίαση του Εργαστηρίου Γεωφυσικής σε αυτόν τον σεισμό" onclick="event.stopPropagation(); openEmscInGeoLab(${idx})">🧭 Γεωφυσική</button>
+            ${RUNTIME === "local" ? `<button class="btn primary" style="padding:4px 8px;font-size:0.78rem" title="Κοπή &amp; προβολή της δικής σας καταγραφής 50 SPS του PROT για αυτόν τον σεισμό" onclick="event.stopPropagation(); inspectEmscInProt('${e.expected_p_utc || e.origin_utc}', ${e.distance_km}, ${e.magnitude})">🔍 Δες στο PROT</button>` : ""}
+            ${RUNTIME === "local" ? `<button class="btn green" style="padding:4px 9px;font-size:0.78rem" title="Αποστολή στην καρτέλα Τριγωνισμού &amp; λήψη κυματομορφών" onclick="event.stopPropagation(); sendEmscToLocate('${e.origin_utc}', ${e.distance_km}, ${e.depth_km}, ${e.expected_sp_sec}, ${e.latitude}, ${e.longitude})">🎯 Τριγωνισμός</button>` : ""}
+            <a class="btn" style="padding:4px 8px;font-size:0.78rem" href="${e.url}" target="_blank" onclick="event.stopPropagation()">${e.source || "EMSC"} ↗</a>
           </td>
         </tr>`;
         }).join("");
@@ -4388,6 +4692,7 @@
             ? `<a class="popup-btn p-link" href="${e.url}" target="_blank" rel="noopener">${e.source || "EMSC"} ↗</a>`
             : "";
           const isoBtn = `<button class="popup-btn" onclick="focusEmscIsoseismals(${idx})">🗺️ Ισοσεισμικές</button>`;
+          const geoBtn = `<button class="popup-btn p-amber" onclick="openEmscInGeoLab(${idx})">🧭 Γεωφυσική</button>`;
           const protBtn = RUNTIME === "local"
             ? `<button class="popup-btn p-blue" onclick="inspectEmscInProt('${e.expected_p_utc || e.origin_utc}', ${e.distance_km}, ${e.magnitude})">🔍 Δες στο PROT</button>`
             : "";
@@ -4408,7 +4713,7 @@
             `<div style="color:#334155">Απόσταση: <strong>${e.distance_km} km</strong> • Βάθος: <strong>${e.depth_km} km</strong></div>` +
             `<div style="color:#475569;font-size:0.75rem">UTC: ${originStr}${locTime ? ` • Ελλάδα: ${locTime.split(", ")[1] || locTime}` : ""}</div>` +
             `${emsInfo}` +
-            `<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px">${isoBtn}${protBtn}${locBtn}${extLink}</div>`;
+            `<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px">${isoBtn}${geoBtn}${protBtn}${locBtn}${extLink}</div>`;
 
           const mk = L.marker([e.latitude, e.longitude], {
             icon: buildQuakeMarkerIcon(e.magnitude, ageStyle, isLatest),
@@ -5915,7 +6220,7 @@
       ctx.fillStyle = "#070d19";
       ctx.fillRect(0, 0, w, h);
 
-      const padL = 42, padR = 14, padT = 18, padB = 34;
+      const padL = 42, padR = 14, padT = 22, padB = 34;
       const pw = Math.max(40, w - padL - padR), ph = Math.max(40, h - padT - padB);
       ctx.strokeStyle = "#1c2d4a";
       ctx.strokeRect(padL, padT, pw, ph);
@@ -5949,7 +6254,7 @@
 
       for (let i = 0; i < n; i++) {
         const v = values[i] || 0;
-        const bh = (v / maxV) * (ph - 6);
+        const bh = (v / maxV) * (ph - 16);
         const x = padL + i * slotW + (slotW - barW) / 2;
         const y = padT + ph - bh;
         ctx.fillStyle = Array.isArray(colors) ? colors[i] : colors;
@@ -6066,6 +6371,7 @@
               </td>
               <td style="white-space:nowrap">
                 <button class="btn" style="padding:4px 7px;font-size:0.76rem" onclick="openFeltOnEmscMap(${idx})">🗺️ Χάρτης EMS-98</button>
+                <button class="btn" style="padding:4px 8px;font-size:0.76rem;background:rgba(217,119,6,0.22);border-color:#f59e0b;color:#fde68a" onclick="openEmscInGeoLab(${idx})">🧭 Γεωφυσική</button>
                 ${RUNTIME === "local" ? `<button class="btn primary" style="padding:4px 8px;font-size:0.76rem" onclick="inspectEmscInProt('${e.expected_p_utc || e.origin_utc}', ${e.distance_km}, ${e.magnitude})">🔍 Δες στο PROT</button>` : ""}
                 ${RUNTIME === "local" ? `<button class="btn green" style="padding:4px 8px;font-size:0.76rem" onclick="sendEmscToLocate('${e.origin_utc}', ${e.distance_km}, ${e.depth_km}, ${e.expected_sp_sec}, ${e.latitude}, ${e.longitude})">🎯 Τριγωνισμός</button>` : ""}
                 ${e.url ? `<a class="btn" style="padding:4px 8px;font-size:0.76rem" href="${e.url}" target="_blank" rel="noopener">${e.source || "EMSC"} ↗</a>` : ""}
@@ -6129,7 +6435,1805 @@
         if (lastNoiseRows.length) drawNoiseProfile(lastNoiseRows);
         if (lastPsdData) drawPsdChart(lastPsdData);
       }
+      if (document.getElementById("tab-geophysics").classList.contains("active")) {
+        GeoLab.onResize();
+      }
     });
+
+    // =================================================================
+    // GEOPHYSICS & CRUSTAL LAB MODULE (v2.7.0)
+    // =================================================================
+    const GeoLab = (() => {
+      const BASEMAP_SPECS = {
+        topo: {
+          base: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",
+          ref: null,
+          attr: "&copy; Esri World Topo",
+        },
+        sat: {
+          base: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+          ref: "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",
+          attr: "&copy; Esri World Imagery",
+        },
+        street: {
+          base: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+          ref: null,
+          attr: "&copy; Esri World Street",
+        },
+        dark: {
+          base: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+          ref: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}",
+          attr: "&copy; Esri Dark Gray",
+        },
+      };
+
+      const CRUST_LAYERS = [
+        { zTop: 0,  zBot: 3,  vp: 4.5, vs: 2.55, rho: 2.40, name: "Νεογενή Ιζήματα & Ηφαιστειακά" },
+        { zTop: 3,  zBot: 16, vp: 6.0, vs: 3.45, rho: 2.72, name: "Άνω Κρυσταλλικός Φλοιός" },
+        { zTop: 16, zBot: 30, vp: 6.6, vs: 3.77, rho: 2.92, name: "Κάτω Φλοιός" },
+        { zTop: 30, zBot: 50, vp: 7.9, vs: 4.46, rho: 3.30, name: "Άνω Μανδύας" },
+      ];
+
+      // 35 Iconic Historical Earthquakes of Greece, Ionian, Hellenic Arc & NE Aegean (1856–2023)
+      const HISTORIC_QUAKES = [
+        { id: "h1856", year: 1856, date: "12 Οκτ 1856", mag: 7.7, lat: 35.60, lon: 26.00, zone: "arc",    name: "Ηράκλειο Κρήτης", desc: "Μεγάλος σεισμός ενδιάμεσου βάθους, αισθητός από τη Σικελία έως τη Συρία." },
+        { id: "h1867", year: 1867, date: "7 Μαρ 1867",  mag: 6.8, lat: 39.25, lon: 26.22, zone: "lesvos", name: "Λέσβος (Αγ. Παρασκευή)", desc: "Ο καταστρεπτικότερος νεότερος σεισμός της Λέσβου στον κόλπο Καλλονής & Μυτιλήνη." },
+        { id: "h1881", year: 1881, date: "3 Απρ 1881",  mag: 6.5, lat: 38.25, lon: 26.15, zone: "lesvos", name: "Χίος (Μεγάλος Σεισμός)", desc: "Καταστροφικός σεισμός στη Χίο και τη χερσόνησο της Ερυθραίας." },
+        { id: "h1889", year: 1889, date: "25 Οκτ 1889", mag: 6.7, lat: 39.20, lon: 25.95, zone: "lesvos", name: "Δυτική Λέσβος (Ερεσός)", desc: "Ισχυρότατος σεισμός με μεγάλες βλάβες σε Άντισσα, Ερεσό και Πέτρα." },
+        { id: "h1894", year: 1894, date: "27 Απρ 1894", mag: 7.0, lat: 38.66, lon: 23.04, zone: "main",   name: "Αταλάντη Λοκρίδας", desc: "Επιφανειακή διάρρηξη μήκους ~30 km κατά μήκος του μεγάλου ρήγματος Αταλάντης." },
+        { id: "h1926", year: 1926, date: "26 Ιουν 1926",mag: 7.6, lat: 36.50, lon: 27.50, zone: "arc",    name: "Ρόδος (Ελληνικό Τόξο)", desc: "Ισχυρότατος σεισμός ενδιάμεσου βάθους με εκτεταμένες ζημιές σε Ρόδο & Κρήτη." },
+        { id: "h1932", year: 1932, date: "26 Σεπ 1932", mag: 7.0, lat: 40.45, lon: 23.86, zone: "north",  name: "Ιερισσός Χαλκιδικής", desc: "Ισχυρότατος σεισμός με εκτεταμένες επιφανειακές διαρρήξεις στον Στρατωνικό." },
+        { id: "h1944", year: 1944, date: "6 Οκτ 1944",  mag: 6.8, lat: 39.48, lon: 26.56, zone: "lesvos", name: "Κόλπος Αδραμυττίου (ΒΑ Λέσβος)", desc: "Υποθαλάσσιο ρήγμα ΒΑ της Λέσβου με τοπικό τσουνάμι." },
+        { id: "h1949", year: 1949, date: "23 Ιουλ 1949",mag: 6.7, lat: 38.58, lon: 26.23, zone: "lesvos", name: "Βόρεια Χίος – Οινούσσες", desc: "Μεγάλος σεισμός νότια της Λέσβου, ιδιαίτερα αισθητός στη Μυτιλήνη." },
+        { id: "h1953", year: 1953, date: "12 Αυγ 1953", mag: 7.2, lat: 38.18, lon: 20.69, zone: "ionian", name: "Κεφαλονιά – Ζάκυνθος – Ιθάκη", desc: "Ο μεγάλος σεισμός του Ιονίου που ανύψωσε την Κεφαλονιά κατά ~60 cm." },
+        { id: "h1954", year: 1954, date: "30 Απρ 1954", mag: 7.0, lat: 39.28, lon: 22.29, zone: "main",   name: "Σοφάδες Θεσσαλίας", desc: "Ισχυρός σεισμός κανονικού ρήγματος στον Θεσσαλικό κάμπο." },
+        { id: "h1956", year: 1956, date: "9 Ιουλ 1956", mag: 7.7, lat: 36.67, lon: 25.96, zone: "arc",    name: "Αμοργός – Σαντορίνη", desc: "Ο ισχυρότερος σεισμός του 20ού αιώνα στην Ευρώπη με τσουνάμι έως 25 m." },
+        { id: "h1968", year: 1968, date: "19 Φεβ 1968", mag: 7.1, lat: 39.40, lon: 24.94, zone: "lesvos", name: "Άγιος Ευστράτιος", desc: "Δεξιόστροφο ρήγμα στην τάφρο Βορείου Αιγαίου με μικρό τσουνάμι." },
+        { id: "h1978", year: 1978, date: "20 Ιουν 1978",mag: 6.5, lat: 40.74, lon: 23.23, zone: "north",  name: "Θεσσαλονίκη (Βόλβη)", desc: "Ισχυρός σεισμός της Μυγδονίας λεκάνης με σοβαρές βλάβες στη Θεσσαλονίκη." },
+        { id: "h1981a",year: 1981, date: "24 Φεβ 1981", mag: 6.7, lat: 38.10, lon: 22.84, zone: "main",   name: "Αλκυονίδες (Κορινθιακός)", desc: "Τριπλή ακολουθία στον Ανατολικό Κορινθιακό με ζημιές σε Κόρινθο & Αττική." },
+        { id: "h1981b",year: 1981, date: "19 Δεκ 1981", mag: 7.2, lat: 39.22, lon: 25.25, zone: "lesvos", name: "Βόρειο Αιγαίο (Δ. Λέσβου)", desc: "Από τους ισχυρότερους σεισμούς του 20ού αιώνα στον ελλαδικό χώρο." },
+        { id: "h1986", year: 1986, date: "13 Σεπ 1986", mag: 6.0, lat: 37.10, lon: 22.19, zone: "ionian", name: "Καλαμάτα", desc: "Επιφανειακός σεισμός σε πολύ μικρή απόσταση από την πόλη της Καλαμάτας." },
+        { id: "h1995a",year: 1995, date: "13 Μαΐ 1995", mag: 6.6, lat: 40.18, lon: 21.66, zone: "north",  name: "Κοζάνη – Γρεβενά", desc: "Ισχυρός σεισμός σε περιοχή που θεωρούνταν χαμηλής σεισμικότητας." },
+        { id: "h1995b",year: 1995, date: "15 Ιουν 1995",mag: 6.4, lat: 38.36, lon: 22.20, zone: "main",   name: "Αίγιο (Κορινθιακός)", desc: "Κανονικό υποθαλάσσιο ρήγμα στον Δυτικό Κορινθιακό κόλπο." },
+        { id: "h1999", year: 1999, date: "7 Σεπ 1999",  mag: 5.9, lat: 38.12, lon: 23.60, zone: "main",   name: "Πάρνηθα (Αθήνα)", desc: "Καταστροφικός επιφανειακός σεισμός στα βόρεια προάστια της Αττικής." },
+        { id: "h2001", year: 2001, date: "26 Ιουλ 2001",mag: 6.5, lat: 39.06, lon: 24.35, zone: "aegean", name: "Σκύρος (Β. Αιγαίο)", desc: "Δεξιόστροφο ρήγμα οριζόντιας μετατόπισης ΒΔ της Σκύρου." },
+        { id: "h2003", year: 2003, date: "14 Αυγ 2003", mag: 6.2, lat: 38.79, lon: 20.56, zone: "ionian", name: "Λευκάδα", desc: "Ρήγμα μετασχηματισμού Κεφαλονιάς–Λευκάδας με εκτεταμένες κατολισθήσεις." },
+        { id: "h2006", year: 2006, date: "8 Ιαν 2006",  mag: 6.7, lat: 36.31, lon: 23.21, zone: "arc",    name: "Κύθηρα (Βαθύς)", desc: "Σεισμός ενδιάμεσου βάθους (~65 km) αισθητός σε ολόκληρη την Ελλάδα." },
+        { id: "h2008a",year: 2008, date: "14 Φεβ 2008", mag: 6.9, lat: 36.50, lon: 21.78, zone: "ionian", name: "Μεθώνη (ΝΔ Πελοπόννησος)", desc: "Ισχυρότατος σεισμός στο δυτικό τμήμα του Ελληνικού Τόξου." },
+        { id: "h2008b",year: 2008, date: "8 Ιουν 2008", mag: 6.4, lat: 37.96, lon: 21.53, zone: "ionian", name: "Ανδραβίδα (Ηλεία / Αχαΐα)", desc: "Ρήγμα οριζόντιας μετατόπισης στη ΒΔ Πελοπόννησο." },
+        { id: "h2014a",year: 2014, date: "26 Ιαν 2014", mag: 6.1, lat: 38.22, lon: 20.43, zone: "ionian", name: "Κεφαλονιά (Ληξούρι)", desc: "Διπλός σεισμός (M 6.1 & M 6.0) στην Παλλική με πολύ υψηλές επιταχύνσεις PGA." },
+        { id: "h2014b",year: 2014, date: "24 Μαΐ 2014", mag: 6.9, lat: 40.29, lon: 25.39, zone: "lesvos", name: "Σαμοθράκη – Λήμνος", desc: "Μεγάλος σεισμός οριζόντιας μετατόπισης στη βόρεια κλαδική Β. Αιγαίου." },
+        { id: "h2015", year: 2015, date: "17 Νοε 2015", mag: 6.5, lat: 38.67, lon: 20.60, zone: "ionian", name: "Νότια Λευκάδα", desc: "Ισχυρός σεισμός στη δυτική ακτή της Λευκάδας με μεγάλες κατολισθήσεις." },
+        { id: "h2017a",year: 2017, date: "12 Ιουν 2017",mag: 6.3, lat: 38.85, lon: 26.37, zone: "lesvos", name: "Πλωμάρι / Βρίσα Λέσβου", desc: "Κανονικό υποθαλάσσιο ρήγμα νότια της Λέσβου — σοβαρές ζημιές στη Βρίσα." },
+        { id: "h2017b",year: 2017, date: "20 Ιουλ 2017",mag: 6.6, lat: 36.93, lon: 27.41, zone: "arc",    name: "Κως – Αλικαρνασσός", desc: "Κανονικό ρήγμα στον κόλπο Κεραμεικού με τοπικό τσουνάμι στο λιμάνι της Κω." },
+        { id: "h2018", year: 2018, date: "25 Οκτ 2018", mag: 6.8, lat: 37.51, lon: 20.56, zone: "ionian", name: "Ζάκυνθος (Ιόνιο Πέλαγος)", desc: "Ισχυρότατος σεισμός ΝΔ της Ζακύνθου με τοπικό τσουνάμι & μετατόπιση του νησιού." },
+        { id: "h2020", year: 2020, date: "30 Οκτ 2020", mag: 7.0, lat: 37.90, lon: 26.79, zone: "lesvos", name: "Σάμος – Σμύρνη", desc: "Ισχυρός σεισμός κανονικού ρήγματος με τσουνάμι στο Βαθύ Σάμου." },
+        { id: "h2021a",year: 2021, date: "3 Μαρ 2021",  mag: 6.3, lat: 39.75, lon: 22.19, zone: "main",   name: "Τύρναβος / Ελασσόνα", desc: "Επιφανειακός σεισμός κανονικού ρήγματος με έντονη μετασεισμική ακολουθία." },
+        { id: "h2021b",year: 2021, date: "27 Σεπ 2021", mag: 6.0, lat: 35.14, lon: 25.27, zone: "arc",    name: "Αρκαλοχώρι Κρήτης", desc: "Επιφανειακός σεισμός στην κεντρική Κρήτη με σημαντικές ζημιές στο Αρκαλοχώρι." },
+        { id: "h2023", year: 2023, date: "7 Ιαν 2023",  mag: 5.1, lat: 39.32, lon: 26.27, zone: "lesvos", name: "Βόρεια Λέσβος (Μήθυμνα)", desc: "Επιφανειακό σμήνος με δονήσεις M 4.9 και M 5.1, αισθητές σε όλο το νησί." },
+      ];
+
+      // Exact OSM geographic coastlines (108-pt Lesvos, 39-pt Chios, 45-pt Lemnos)
+      const LESVOS_3D = [
+        [25.8316,39.1888],[25.8673,39.1672],[25.8752,39.1500],[25.9445,39.1263],[25.9562,39.1044],[25.9933,39.1087],
+        [26.0761,39.0862],[26.0963,39.1118],[26.1054,39.1162],[26.1124,39.1049],[26.1229,39.1383],[26.1544,39.1578],
+        [26.1554,39.1827],[26.1678,39.1970],[26.2445,39.2069],[26.2828,39.1954],[26.2958,39.1820],[26.2814,39.1548],
+        [26.1884,39.1261],[26.1552,39.0943],[26.1323,39.0865],[26.1158,39.0975],[26.0846,39.0795],[26.0850,39.0725],
+        [26.1201,39.0616],[26.1686,39.0048],[26.1871,39.0180],[26.2375,39.0152],[26.2870,39.0011],[26.3280,38.9766],
+        [26.3623,38.9768],[26.3984,38.9623],[26.4910,38.9771],[26.5040,38.9699],[26.5137,38.9807],[26.5179,38.9708],
+        [26.5435,38.9879],[26.5369,38.9934],[26.5442,38.9980],[26.5457,39.0040],[26.5367,39.0000],[26.5314,39.0214],
+        [26.4908,39.0607],[26.4655,39.0684],[26.4414,39.1021],[26.4830,39.1195],[26.5286,39.0823],[26.5334,39.0621],
+        [26.5183,39.0617],[26.5117,39.0493],[26.5315,39.0453],[26.5210,39.0380],[26.5384,39.0125],[26.5642,39.0188],
+        [26.6071,39.0092],[26.6157,39.0245],[26.5975,39.0660],[26.5573,39.0961],[26.5557,39.1053],[26.5633,39.0992],
+        [26.5674,39.1117],[26.5543,39.1129],[26.5482,39.1381],[26.5300,39.1409],[26.5309,39.1606],[26.5403,39.1675],
+        [26.4999,39.1801],[26.4753,39.2244],[26.3809,39.2697],[26.3795,39.2829],[26.4175,39.3157],[26.4094,39.3203],
+        [26.4246,39.3336],[26.3563,39.3470],[26.3500,39.3556],[26.3669,39.3777],[26.3415,39.3902],[26.3168,39.3732],
+        [26.2353,39.3833],[26.1839,39.3791],[26.1658,39.3706],[26.1745,39.3660],[26.1693,39.3460],[26.1814,39.3363],
+        [26.1712,39.3253],[26.1173,39.3056],[26.1014,39.3155],[26.0735,39.2958],[26.0454,39.2915],[26.0381,39.2979],
+        [26.0377,39.2883],[26.0189,39.2925],[25.9960,39.2782],[25.9699,39.2854],[25.9517,39.2741],[25.9200,39.2816],
+        [25.9218,39.2951],[25.9083,39.2885],[25.9043,39.2946],[25.9051,39.2832],[25.8819,39.2785],[25.8560,39.2552],
+        [25.8622,39.2413],[25.8456,39.2284],[25.8576,39.2253],[25.8488,39.2119],[25.8529,39.1820],[25.8316,39.1888],
+      ];
+      const CHIOS_3D = [
+        [25.8308,38.5458],[25.8625,38.4917],[25.9433,38.4591],[25.9573,38.4413],[25.9593,38.4042],[25.9846,38.3854],
+        [25.9949,38.3724],[25.9960,38.3421],[25.9729,38.3291],[25.9656,38.2955],[25.9385,38.2932],[25.9185,38.2999],
+        [25.8889,38.2749],[25.8639,38.2437],[25.8868,38.2150],[25.9140,38.2221],[25.9266,38.1924],[25.9685,38.1676],
+        [26.0119,38.1470],[26.0382,38.1987],[26.1000,38.2103],[26.1163,38.2332],[26.1035,38.2725],[26.1605,38.3123],
+        [26.1618,38.3293],[26.1374,38.3721],[26.1340,38.4039],[26.1544,38.4593],[26.1431,38.4772],[26.1272,38.4903],
+        [26.1529,38.4964],[26.1632,38.5361],[26.1343,38.5670],[26.1061,38.5560],[26.0848,38.5564],[26.0628,38.5935],
+        [26.0073,38.6047],[25.8568,38.5801],[25.8308,38.5458],
+      ];
+      const LEMNOS_3D = [
+        [25.0332,39.9853],[25.0500,39.9769],[25.0475,39.9324],[25.0731,39.9180],[25.0540,39.8893],[25.0477,39.8579],
+        [25.0472,39.8330],[25.0880,39.8333],[25.1195,39.8516],[25.1366,39.8339],[25.1696,39.8551],[25.1371,39.8035],
+        [25.1654,39.7963],[25.2268,39.7968],[25.2105,39.8398],[25.1798,39.8490],[25.2029,39.8769],[25.2333,39.9107],
+        [25.2789,39.8936],[25.2615,39.8745],[25.2356,39.8499],[25.2653,39.8309],[25.2939,39.8229],[25.3021,39.7932],
+        [25.3498,39.7817],[25.3723,39.8099],[25.3416,39.8509],[25.3405,39.8780],[25.3586,39.9097],[25.3869,39.9103],
+        [25.3853,39.9415],[25.4141,39.9684],[25.4431,39.9802],[25.4472,40.0343],[25.4008,40.0052],[25.3709,40.0196],
+        [25.3365,39.9766],[25.2918,39.9397],[25.2643,39.9637],[25.2727,39.9901],[25.2335,40.0055],[25.1544,39.9886],
+        [25.1402,40.0073],[25.1019,39.9907],[25.0332,39.9853],
+      ];
+
+      const TOMO_META = {
+        vp:      { title: "Χάρτης Vp — Ταχύτητα Κυμάτων P (km/s)", desc: "Ταχύτητα επιμήκων κυμάτων P στο επιλεγμένο βάθος. Υψηλότερες τιμές (κόκκινο/κίτρινο) = πυκνότερο πέτρωμα, χαμηλότερες (μπλε/κυανό) = ρηγματωμένες ή ιζηματογενείς ζώνες.", formula: "Vp(z, φ, λ) = Vp_Ελλάδας(z) + δVp(τεκτονικές ζώνες)", min: 4.5, max: 7.9, unit: "km/s" },
+        vpvs:    { title: "Λόγος Vp/Vs — Λόγος Ταχυτήτων", desc: "Υψηλές τιμές (> 1.80, κίτρινο–κόκκινο) συνδέονται με γεωθερμικά ρευστά (Λέσβος, Ηφαιστειακό Τόξο) ή έντονη ρηγμάτωση (Ιόνιο, Κορινθιακός), επειδή τα ρευστά επιβραδύνουν ισχυρότερα τα κύματα S.", formula: "r = Vp / Vs  (τυπικός φλοιός ≈ 1.73)", min: 1.65, max: 1.87, unit: "" },
+        poisson: { title: "Δείκτης Poisson (ν) — Ελαστικότητα Φλοιού", desc: "Ελαστική σταθερά εγκάρσιας παραμόρφωσης. Στερεός γρανίτης ≈ 0.25 · ρωγματωμένες ή υγροκορεσμένες σεισμογενείς ζώνες > 0.28.", formula: "ν = [(Vp/Vs)² − 2] / [2·((Vp/Vs)² − 1)]", min: 0.21, max: 0.30, unit: "" },
+        k:       { title: "Χάρτης K — Μέτρο Όγκου / Ασυμπιεστότητας (GPa)", desc: "Αντίσταση του φλοιού στη συμπίεση (Μέτρο Όγκου K), υπολογιζόμενη από πυκνότητα ρ, Vp και Vs.", formula: "K = ρ · (Vp² − 4/3·Vs²)  [GPa]", min: 30, max: 120, unit: "GPa" },
+      };
+
+      const BOUNDS_3D = {
+        lesvos: { lonMin: 24.95, lonMax: 27.30, latMin: 38.10, latMax: 40.08, tileZoom: 8 },
+        aegean: { lonMin: 23.00, lonMax: 29.00, latMin: 36.60, latMax: 41.20, tileZoom: 6 },
+      };
+
+      const allMaps = [];
+      let catalogEvents = [];
+      let focusedEq = null;
+      let focusSourceTab = "emsc";
+      let hasLoadedOnce = false;
+      let activeSub = "energy";
+      let activeTomoLayer = "vp";
+      let secDir = "EW";
+
+      let mapEnergy = null, energyLayer = null, energyHeatCanvas = null;
+      let mapTomo = null, tomoOverlay = null, tomoEqLayer = null, tomoLegend = null;
+      let mapHistoric = null, historicLayer = null, historicMarkers = {};
+
+      let yaw = 0.48, pitch = 0.52, zoom3D = 1.0, autoSpin = false, drag3D = false, lx3 = 0, ly3 = 0;
+      let scope3D = "lesvos", show3DSat = true, bound3DEvents = false;
+      const satTexCache = {};
+
+      function getStation() {
+        return {
+          lat: Number(stationMeta && stationMeta.latitude) || 39.104,
+          lon: Number(stationMeta && stationMeta.longitude) || 26.5546,
+          code: (stationMeta && stationMeta.code) || "PROT",
+        };
+      }
+
+      function applyBasemapTo(m, key) {
+        const sp = BASEMAP_SPECS[key] || BASEMAP_SPECS.topo;
+        if (m._baseLayer) m.removeLayer(m._baseLayer);
+        if (m._refLayer) { m.removeLayer(m._refLayer); m._refLayer = null; }
+        m._baseLayer = L.tileLayer(sp.base, { attribution: sp.attr, maxZoom: 16 }).addTo(m);
+        m._baseLayer.bringToBack();
+        if (sp.ref) {
+          m._refLayer = L.tileLayer(sp.ref, { maxZoom: 16, opacity: 0.9 }).addTo(m);
+        }
+      }
+
+      function createRealMap(containerId, center, zoom) {
+        const m = L.map(containerId).setView(center, zoom);
+        const sel = document.getElementById("geoBasemapSelect");
+        applyBasemapTo(m, (sel && sel.value) || "topo");
+        allMaps.push(m);
+        return m;
+      }
+
+      function switchBasemaps() {
+        const sel = document.getElementById("geoBasemapSelect");
+        const key = (sel && sel.value) || "topo";
+        allMaps.forEach(m => applyBasemapTo(m, key));
+      }
+
+      function setupPlot(id) {
+        const c = document.getElementById(id);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const logicalH = parseInt(c.dataset.h || "360", 10);
+        const logicalW = Math.max(280, Math.round(c.parentElement ? c.parentElement.clientWidth - 2 : (c.clientWidth || 600)));
+        c.style.width = "100%";
+        c.style.height = logicalH + "px";
+        c.width = Math.round(logicalW * dpr);
+        c.height = Math.round(logicalH * dpr);
+        const ctx = c.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, w: logicalW, h: logicalH };
+      }
+
+      const GeoCanvasLayer = L.Layer.extend({
+        initialize: function(drawFn) { this._drawFn = drawFn; },
+        onAdd: function(map) {
+          this._map = map;
+          this._canvas = L.DomUtil.create("canvas", "leaflet-layer");
+          this._canvas.style.pointerEvents = "none";
+          this._canvas.style.position = "absolute";
+          map.getPanes().overlayPane.appendChild(this._canvas);
+          map.on("moveend zoomend resize", this._reset, this);
+          this._reset();
+        },
+        onRemove: function(map) {
+          L.DomUtil.remove(this._canvas);
+          map.off("moveend zoomend resize", this._reset, this);
+        },
+        redraw: function() { this._reset(); },
+        _reset: function() {
+          if (!this._map) return;
+          const size = this._map.getSize();
+          if (size.x <= 0 || size.y <= 0) return;
+          const topLeft = this._map.containerPointToLayerPoint([0, 0]);
+          L.DomUtil.setPosition(this._canvas, topLeft);
+          this._canvas.width = size.x; this._canvas.height = size.y;
+          this._canvas.style.width = size.x + "px";
+          this._canvas.style.height = size.y + "px";
+          const ctx = this._canvas.getContext("2d");
+          ctx.clearRect(0, 0, size.x, size.y);
+          this._drawFn(ctx, this._map, size);
+        },
+      });
+
+      async function loadCatalog(force = false) {
+        const days = parseInt((document.getElementById("geoDaysSelect") || {}).value, 10) || 60;
+        const pill = document.getElementById("geoDataStatusPill");
+        if (pill) pill.textContent = `⏳ Λήψη πραγματικών σεισμών EMSC (${days} ημ.)...`;
+        const endD = new Date();
+        const startD = new Date(Date.now() - days * 86400 * 1000);
+        const st = getStation();
+        let loaded = false;
+
+        if (RUNTIME === "local") {
+          try {
+            const q = new URLSearchParams({
+              scope: "regional",
+              start: startD.toISOString().substring(0, 10),
+              end: endD.toISOString().substring(0, 10),
+              min_mag: days >= 180 ? "2.5" : "2.0",
+              limit: "200",
+            });
+            const r = await fetch(`/api/emsc/search?${q.toString()}`);
+            if (r.ok) {
+              const d = await r.json();
+              catalogEvents = (d.events || []).map(e => ({
+                lat: Number(e.latitude), lon: Number(e.longitude),
+                depth: Math.max(1, Number(e.depth_km) || 10), mag: Number(e.magnitude) || 2.0,
+                region: e.region || "Αιγαίο", origin_utc: e.origin_utc || "",
+                ts: Date.parse(e.origin_utc || "") || Date.now(), dist: Number(e.distance_km) || 0,
+                url: e.url || "",
+              })).sort((a, b) => a.ts - b.ts);
+              loaded = true;
+            }
+          } catch (_) {}
+        }
+
+        if (!loaded) {
+          try {
+            const emscQ = new URLSearchParams({
+              format: "json", limit: "200", orderby: "time",
+              start: startD.toISOString().substring(0, 10) + "T00:00:00",
+              end: endD.toISOString().substring(0, 10) + "T23:59:59",
+              minmag: days >= 180 ? "2.5" : "2.0",
+              lat: String(st.lat), lon: String(st.lon), maxradius: "6.3",
+            });
+            const r2 = await fetch(`https://www.seismicportal.eu/fdsnws/event/1/query?${emscQ.toString()}`);
+            if (r2.ok) {
+              const d2 = await r2.json();
+              const hav = (la1, lo1, la2, lo2) => {
+                const R = 6371, rad = Math.PI / 180;
+                const a = Math.sin(((la2 - la1) * rad) / 2) ** 2 + Math.cos(la1 * rad) * Math.cos(la2 * rad) * Math.sin(((lo2 - lo1) * rad) / 2) ** 2;
+                return Math.round(2 * R * Math.asin(Math.min(1, Math.sqrt(a))) * 10) / 10;
+              };
+              catalogEvents = (d2.features || []).map(f => {
+                const pr = f.properties || {}, co = (f.geometry && f.geometry.coordinates) || [26.5, 39.1, 10];
+                const sid = String(pr.source_id || "");
+                return {
+                  lat: Number(co[1]), lon: Number(co[0]),
+                  depth: Math.max(1, Math.abs(Number(co[2] != null ? co[2] : (pr.depth || 10)))),
+                  mag: Math.round(Number(pr.mag || 2.0) * 10) / 10,
+                  region: pr.flynn_region || "Αιγαίο", origin_utc: pr.time || "",
+                  ts: Date.parse(pr.time || "") || Date.now(),
+                  dist: hav(st.lat, st.lon, Number(co[1]), Number(co[0])),
+                  url: /^\d+$/.test(sid) ? `https://www.emsc-csem.org/Earthquake_information/earthquake.php?id=${sid}` : "",
+                };
+              }).sort((a, b) => a.ts - b.ts);
+              loaded = true;
+            }
+          } catch (_) {}
+        }
+
+        if (!loaded && lastEmscData && lastEmscData.events) {
+          catalogEvents = lastEmscData.events.map(e => ({
+            lat: Number(e.latitude), lon: Number(e.longitude),
+            depth: Math.max(1, Number(e.depth_km) || 10), mag: Number(e.magnitude) || 2.0,
+            region: e.region || "Αιγαίο", origin_utc: e.origin_utc || "",
+            ts: Date.parse(e.origin_utc || "") || Date.now(), dist: Number(e.distance_km) || 0,
+            url: e.url || "",
+          })).sort((a, b) => a.ts - b.ts);
+          loaded = catalogEvents.length > 0;
+        }
+
+        hasLoadedOnce = loaded || hasLoadedOnce;
+        if (pill) {
+          pill.textContent = loaded
+            ? `✅ Ζωντανά EMSC: ${catalogEvents.length} σεισμοί (${days} ημ.)`
+            : "⚠️ Αδυναμία φόρτωσης EMSC";
+        }
+        redrawActiveSub();
+      }
+
+      function havKm(la1, lo1, la2, lo2) {
+        const R = 6371, rad = Math.PI / 180;
+        const a = Math.sin(((la2 - la1) * rad) / 2) ** 2 + Math.cos(la1 * rad) * Math.cos(la2 * rad) * Math.sin(((lo2 - lo1) * rad) / 2) ** 2;
+        return Math.round(2 * R * Math.asin(Math.min(1, Math.sqrt(a))) * 10) / 10;
+      }
+
+      function makeGoldStarIcon(size = 26) {
+        const svg = `<svg width="${size}" height="${size}" viewBox="0 0 24 24" style="display:block;filter:drop-shadow(0 0 6px rgba(245,158,11,0.95))">
+          <polygon points="12,1.2 15.2,8.0 22.6,8.9 17.1,14.0 18.5,21.4 12,17.7 5.5,21.4 6.9,14.0 1.4,8.9 8.8,8.0"
+            fill="#facc15" stroke="#78350f" stroke-width="1.8" stroke-linejoin="round"/>
+        </svg>`;
+        return L.divIcon({ className: "", html: svg, iconSize: [size, size], iconAnchor: [size / 2, size / 2] });
+      }
+
+      function drawCanvasStar(ctx, cx, cy, outerR, fill = "#facc15", stroke = "#78350f") {
+        const innerR = outerR * 0.45;
+        ctx.save();
+        ctx.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const r = i % 2 === 0 ? outerR : innerR;
+          const a = -Math.PI / 2 + (i * Math.PI) / 5;
+          const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.fillStyle = fill; ctx.fill();
+        ctx.strokeStyle = stroke; ctx.lineWidth = 1.4; ctx.stroke();
+        ctx.restore();
+      }
+
+      function getEffectiveEvents() {
+        if (!focusedEq) return catalogEvents;
+        const exists = catalogEvents.some(e =>
+          Math.abs(e.lat - focusedEq.lat) < 0.03 &&
+          Math.abs(e.lon - focusedEq.lon) < 0.03 &&
+          Math.abs(e.ts - focusedEq.ts) < 120000
+        );
+        return exists ? catalogEvents : [...catalogEvents, focusedEq].sort((a, b) => a.ts - b.ts);
+      }
+
+      function formatM0(m0) {
+        if (!m0 || m0 <= 0) return "—";
+        const exp = Math.floor(Math.log10(m0));
+        const mant = m0 / Math.pow(10, exp);
+        return `${mant.toFixed(2)}×10^${exp} Nm`;
+      }
+
+      function renderFocusBanner() {
+        const banner = document.getElementById("geoFocusBanner");
+        const btn3DF = document.getElementById("geoBtn3DFocus");
+        const mainT = document.getElementById("geoLabMainTitle");
+        const mainS = document.getElementById("geoLabMainSub");
+        const enMapT = document.getElementById("geoEnMapTitle");
+        if (!banner) return;
+        if (!focusedEq) {
+          banner.classList.remove("active");
+          if (btn3DF) btn3DF.style.display = "none";
+          if (mainT) mainT.textContent = "🧭 Εργαστήριο Γεωφυσικής, Ενέργειας & Φλοιού Ελλάδας & Αιγαίου";
+          if (mainS) mainS.textContent = "Ζωντανοί σεισμοί EMSC + ελεύθεροι δορυφορικοί/τοπογραφικοί χάρτες Esri + μοντέλα φλοιού Ελλάδας & ΒΑ Αιγαίου (Panagiotopoulos–Papazachos / Karagianni).";
+          if (enMapT) enMapT.textContent = "💥 Χάρτης Θερμότητας Ενέργειας (Ελλάδα & Αιγαίο)";
+          return;
+        }
+        banner.classList.add("active");
+        if (btn3DF) btn3DF.style.display = "inline-block";
+
+        const inLesvos = focusedEq.lon >= 25.4 && focusedEq.lon <= 27.6 && focusedEq.lat >= 38.2 && focusedEq.lat <= 39.9;
+        const provInfo = inLesvos ? null : getTectonicProvince(focusedEq.lat, focusedEq.lon);
+        if (mainT) mainT.textContent = `🧭 Εργαστήριο Γεωφυσικής — ${focusedEq.region} (M ${focusedEq.mag.toFixed(1)})`;
+        if (mainS) {
+          mainS.textContent = inLesvos
+            ? "Ζωντανοί σεισμοί EMSC + ελεύθεροι χάρτες Esri + μοντέλο φλοιού ΒΑ Αιγαίου (Panagiotopoulos–Papazachos / Karagianni, Moho ≈ 30 km)."
+            : `Ζωντανοί σεισμοί EMSC + ελεύθεροι χάρτες Esri + ${provInfo.modelChip}.`;
+        }
+        if (enMapT) enMapT.textContent = `💥 Χάρτης Θερμότητας Ενέργειας — Εστίαση: ${focusedEq.region}`;
+
+        const st = getStation();
+        const dist = focusedEq.dist || havKm(st.lat, st.lon, focusedEq.lat, focusedEq.lon);
+        const m0 = Math.pow(10, 1.5 * focusedEq.mag + 9.1);
+        const enJ = Math.pow(10, 1.5 * focusedEq.mag + 4.8);
+        const tnt = enJ / 4.184e9;
+        const faultKm = Math.pow(10, 0.59 * focusedEq.mag - 2.44);
+        const c = evalCrust(focusedEq.lat, focusedEq.lon, focusedEq.depth);
+        const layerObj = CRUST_LAYERS.find(l => focusedEq.depth >= l.zTop && focusedEq.depth < l.zBot) || CRUST_LAYERS[CRUST_LAYERS.length - 1];
+        const utcStr = (focusedEq.origin_utc || "").replace("T", " ").substring(0, 19);
+        const locStr = focusedEq.origin_utc
+          ? new Date(focusedEq.origin_utc.endsWith("Z") || focusedEq.origin_utc.includes("+") ? focusedEq.origin_utc : focusedEq.origin_utc + "Z").toLocaleString("el-GR", { hour12: false })
+          : "";
+
+        document.getElementById("geoFocusTitle").textContent =
+          `★ M ${focusedEq.mag.toFixed(1)} — ${focusedEq.region} (Βάθος ${focusedEq.depth} km)`;
+        document.getElementById("geoFocusSub").textContent =
+          `${utcStr ? utcStr + " UTC" : ""}${locStr ? " • Ελλάδα: " + locStr : ""} • ${focusedEq.lat.toFixed(3)}°N, ${focusedEq.lon.toFixed(3)}°E • Απόσταση από ${st.code}: ${dist} km • Στρώμα: ${layerObj.name}`;
+        document.getElementById("geoFocusChips").innerHTML =
+          `<span class="geo-focus-chip">M₀: <strong>${formatM0(m0)}</strong></span>` +
+          `<span class="geo-focus-chip">Ενέργεια: <strong>${tnt >= 10 ? Math.round(tnt).toLocaleString("el-GR") : tnt.toFixed(2)} t TNT</strong> (${(enJ / 1e9).toFixed(1)} GJ)</span>` +
+          `<span class="geo-focus-chip">Ρήγμα L: <strong>~${faultKm >= 1 ? faultKm.toFixed(1) : (faultKm * 1000).toFixed(0) + " m"}${faultKm >= 1 ? " km" : ""}</strong></span>` +
+          `<span class="geo-focus-chip">Υπόκεντρο (${focusedEq.depth} km): <strong>Vp=${c.vp.toFixed(2)} • Vs=${c.vs.toFixed(2)} km/s • Vp/Vs=${c.vpvs.toFixed(2)} • ν=${c.poisson.toFixed(3)} • K=${c.k.toFixed(1)} GPa</strong></span>`;
+      }
+
+      // SUB 1: ENERGY HEATMAP + BENIOFF
+      function renderEnergy() {
+        const st = getStation();
+        const evList = getEffectiveEvents();
+        if (!mapEnergy) {
+          mapEnergy = createRealMap("geoMapEnergy", [st.lat - 0.1, st.lon - 0.35], 7);
+          energyHeatCanvas = new GeoCanvasLayer((ctx, map, size) => {
+            getEffectiveEvents().forEach(e => {
+              const pt = map.latLngToContainerPoint([e.lat, e.lon]);
+              if (pt.x < -80 || pt.y < -80 || pt.x > size.x + 80 || pt.y > size.y + 80) return;
+              const rad = Math.max(18, Math.pow(e.mag, 2.15) * 2.2);
+              const g = ctx.createRadialGradient(pt.x, pt.y, 1, pt.x, pt.y, rad);
+              g.addColorStop(0, e.mag >= 4.0 ? "rgba(239,68,68,0.65)" : "rgba(249,115,22,0.40)");
+              g.addColorStop(0.55, "rgba(250,204,21,0.18)");
+              g.addColorStop(1, "rgba(250,204,21,0)");
+              ctx.fillStyle = g; ctx.beginPath(); ctx.arc(pt.x, pt.y, rad, 0, Math.PI * 2); ctx.fill();
+            });
+          }).addTo(mapEnergy);
+          energyLayer = L.layerGroup().addTo(mapEnergy);
+        }
+        mapEnergy.invalidateSize();
+        energyHeatCanvas.redraw();
+        energyLayer.clearLayers();
+
+        L.circleMarker([st.lat, st.lon], { radius: 6, color: "#fff", weight: 2, fillColor: "#0284c7", fillOpacity: 1 })
+          .bindPopup(`<strong>📡 Σταθμός ${st.code}</strong><br>Μυτιλήνη`, { maxWidth: 180 }).addTo(energyLayer);
+
+        let sumM0 = 0, sumE = 0, bAcc = 0;
+        const bPts = [];
+        let focusedBPt = null;
+        evList.forEach(e => {
+          const m0 = Math.pow(10, 1.5 * e.mag + 9.1);
+          const en = Math.pow(10, 1.5 * e.mag + 4.8);
+          sumM0 += m0; sumE += en; bAcc += Math.sqrt(en);
+          const isFoc = focusedEq && Math.abs(e.lat - focusedEq.lat) < 0.03 && Math.abs(e.lon - focusedEq.lon) < 0.03 && Math.abs(e.ts - focusedEq.ts) < 120000;
+          const ptObj = { ts: e.ts, val: bAcc, isFoc };
+          bPts.push(ptObj);
+          if (isFoc) focusedBPt = ptObj;
+          const col = e.mag >= 4.0 ? "#ef4444" : e.mag >= 3.0 ? "#f97316" : "#38bdf8";
+          L.circleMarker([e.lat, e.lon], { radius: Math.max(3, (e.mag - 1.2) * 2.2), color: "#0f172a", weight: 1, fillColor: col, fillOpacity: isFoc ? 1 : 0.84 })
+            .bindTooltip(`M ${e.mag} — ${e.region}`, { direction: "top" })
+            .bindPopup(`<strong style="color:#c2410c">M ${e.mag}</strong> • ${e.region}<br>${e.origin_utc.replace("T", " ").substring(0, 16)} UTC<br>Βάθος: ${e.depth} km • ${(en / 4.184e9).toFixed(1)} t TNT`, { maxWidth: 205 })
+            .addTo(energyLayer);
+        });
+
+        if (focusedEq) {
+          const enF = Math.pow(10, 1.5 * focusedEq.mag + 4.8);
+          addPulsingEpicenter(energyLayer, focusedEq.lat, focusedEq.lon);
+          const fMk = L.marker([focusedEq.lat, focusedEq.lon], { icon: makeGoldStarIcon(28), zIndexOffset: 900 })
+            .bindPopup(
+              `<strong style="color:#b45309">★ Εστιασμένος M ${focusedEq.mag}</strong><br>` +
+              `<strong>${focusedEq.region}</strong><br>` +
+              `Βάθος: ${focusedEq.depth} km • ${(enF / 4.184e9).toFixed(1)} t TNT`,
+              { maxWidth: 215 }
+            )
+            .addTo(energyLayer);
+          mapEnergy.setView([focusedEq.lat, focusedEq.lon], 8, { animate: true });
+          setTimeout(() => { try { fMk.openPopup(); } catch (_) {} }, 180);
+        }
+
+        const mEq = sumM0 > 0 ? (Math.log10(sumM0) - 9.1) / 1.5 : 0;
+        document.getElementById("geoEnCount").textContent = evList.length;
+        document.getElementById("geoEnM0").textContent = sumM0 > 0 ? `${(sumM0 / 1e16).toFixed(2)}×10¹⁶ Nm` : "—";
+        document.getElementById("geoEnMeq").textContent = sumM0 > 0 ? `M ${mEq.toFixed(2)}` : "—";
+        document.getElementById("geoEnTnt").textContent = `${Math.round(sumE / 4.184e9).toLocaleString("el-GR")} t`;
+        document.getElementById("geoEnJoules").textContent = `E = ${(sumE / 1e12).toFixed(2)} × 10¹² Joules`;
+
+        const { ctx, w, h } = setupPlot("geoCvBenioff");
+        ctx.fillStyle = "#070d19"; ctx.fillRect(0, 0, w, h);
+        if (!bPts.length) return;
+        const pad = { l: 52, r: 18, t: 24, b: 32 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+        const t0 = bPts[0].ts, t1 = Math.max(t0 + 1, bPts[bPts.length - 1].ts), maxV = bPts[bPts.length - 1].val || 1;
+        ctx.strokeStyle = "#16243d";
+        for (let i = 0; i <= 4; i++) {
+          const y = pad.t + (i / 4) * ph;
+          ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+          ctx.fillStyle = "#94a3b8"; ctx.font = "11px Consolas"; ctx.fillText(`${Math.round(((4 - i) / 4) * 100)}%`, 10, y + 4);
+        }
+        ctx.strokeStyle = "#fb923c"; ctx.lineWidth = 2.4; ctx.beginPath();
+        bPts.forEach((p, idx) => {
+          const x = pad.l + ((p.ts - t0) / (t1 - t0)) * pw, y = pad.t + ph - (p.val / maxV) * ph;
+          if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+        ctx.lineTo(pad.l + pw, pad.t + ph); ctx.lineTo(pad.l, pad.t + ph); ctx.closePath();
+        ctx.fillStyle = "rgba(251,146,60,0.16)"; ctx.fill();
+
+        if (focusedBPt) {
+          const fx = pad.l + ((focusedBPt.ts - t0) / (t1 - t0)) * pw;
+          const fy = pad.t + ph - (focusedBPt.val / maxV) * ph;
+          ctx.strokeStyle = "#facc15"; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]);
+          ctx.beginPath(); ctx.moveTo(fx, pad.t); ctx.lineTo(fx, pad.t + ph); ctx.stroke();
+          ctx.setLineDash([]);
+          drawCanvasStar(ctx, fx, fy, 8, "#facc15", "#78350f");
+          ctx.fillStyle = "#fde68a"; ctx.font = "bold 11px Segoe UI";
+          const lbl = `★ M ${focusedEq.mag.toFixed(1)}`;
+          const lx = fx > pad.l + pw - 90 ? fx - 72 : fx + 10;
+          ctx.fillText(lbl, lx, Math.max(pad.t + 14, fy - 8));
+        }
+        ctx.fillStyle = "#94a3b8"; ctx.font = "11px Consolas";
+        ctx.fillText(new Date(t0).toISOString().substring(0, 10), pad.l, h - 10);
+        ctx.fillText(new Date(t1).toISOString().substring(0, 10), pad.l + pw - 74, h - 10);
+      }
+
+      // SUB 2: SCIENTIFIC HELLENIC & AEGEAN CRUSTAL TOMOGRAPHY MODEL
+      // Zero artificial periodic waves! Uses real Hellenic Moho depth variation (Karagianni et al., 2005)
+      // + smooth elongated tectonic structures + smooth domain mask (transparent outside Greece/Aegean).
+      const GREECE_TECTONIC_BELTS = [
+        // Elongated anisotropic Gaussian belts: [lon, lat, strikeDeg, sigmaAlong, sigmaAcross, dvp]
+        // 1. Ionian / Kefalonia–Zakynthos–Lefkada Transform & Thrust Belt (low Vp, high Vp/Vs)
+        { lon: 20.35, lat: 38.10, deg: 15,  sa: 1.10, sb: 0.42, dv: -0.36 },
+        // 2. Western Greece / Pindos thick Hellenides core (higher Vp)
+        { lon: 21.45, lat: 38.90, deg: -20, sa: 1.50, sb: 0.55, dv: +0.34 },
+        // 3. Gulf of Corinth active extensional rift (low Vp, high Vp/Vs)
+        { lon: 22.40, lat: 38.25, deg: 80,  sa: 0.70, sb: 0.25, dv: -0.38 },
+        // 4. South Aegean Volcanic Arc (Milos – Santorini – Nisyros: magmatic/geothermal low Vp, high Vp/Vs)
+        { lon: 25.55, lat: 36.55, deg: 78,  sa: 1.45, sb: 0.34, dv: -0.44 },
+        // 5. Outer Hellenic Subduction Arc (S. Peloponnese – Crete – Karpathos: dense cold subducting slab)
+        { lon: 24.80, lat: 35.15, deg: 82,  sa: 2.20, sb: 0.45, dv: +0.42 },
+        // 6. North Aegean Trough (North Anatolian Fault extension: dense thinned crust)
+        { lon: 25.10, lat: 39.85, deg: 62,  sa: 1.55, sb: 0.38, dv: +0.32 },
+        // 7. Lesvos & East Aegean Geothermal / Fault Zone (Kalloni – Plomari – Samos)
+        { lon: 26.40, lat: 38.95, deg: -12, sa: 0.95, sb: 0.36, dv: -0.36 },
+        // 8. Thessaly – Mygdonia extensional basins
+        { lon: 22.75, lat: 40.10, deg: 40,  sa: 0.95, sb: 0.40, dv: -0.26 },
+      ];
+
+      function regionalMohoDepth(lat, lon) {
+        // Real Hellenic Moho topography (Karagianni et al., 2005):
+        // ~24–26 km under thinned Cretan Sea / Central Aegean, ~30 km under Lesvos/NE Aegean, ~35–38 km under W. Greece/Pindos
+        const aegeanThin = -6.5 * Math.exp(-(((lon - 25.2) ** 2) / 5.5 + ((lat - 36.8) ** 2) / 3.2));
+        const pindosThick = +6.5 * Math.exp(-(((lon - 21.1) ** 2) / 3.0 + ((lat - 39.2) ** 2) / 4.5));
+        return Math.max(23, Math.min(40, 31.0 + aegeanThin + pindosThick));
+      }
+
+      function domainAlphaWeight(lat, lon) {
+        // Smoothly fade tomography to transparent outside the Hellenic/Aegean modeled domain (18.5..29.2°E, 33.8..41.8°N)
+        const smooth = (v, lo, hi, margin) => {
+          if (v <= lo || v >= hi) return 0;
+          const a = Math.min(1, (v - lo) / margin);
+          const b = Math.min(1, (hi - v) / margin);
+          const w = Math.min(a, b);
+          return w * w * (3 - 2 * w);
+        };
+        return smooth(lon, 18.4, 29.3, 1.3) * smooth(lat, 33.8, 41.8, 1.1);
+      }
+
+      function evalCrust(lat, lon, depth, localQuakes = null) {
+        const moho = regionalMohoDepth(lat, lon);
+        // Smooth realistic velocity increase with depth + smooth Moho transition (±1.8 km)
+        const baseVp =
+          depth < 3 ? 4.5 + (depth / 3) * 1.1
+          : depth < 16 ? 5.6 + ((depth - 3) / 13) * 0.65
+          : depth < moho - 1.5 ? 6.25 + ((depth - 16) / Math.max(4, moho - 16)) * 0.45
+          : depth < moho + 1.5 ? 6.70 + ((depth - (moho - 1.5)) / 3.0) * 1.20
+          : 7.90;
+        const baseRho = depth < 3 ? 2.40 : depth < 16 ? 2.72 : depth < moho ? 2.92 : 3.30;
+        const baseRatio = depth < 3 ? 1.765 : depth < 16 ? 1.738 : depth < moho ? 1.750 : 1.770;
+
+        let anom = 0;
+        for (let i = 0; i < GREECE_TECTONIC_BELTS.length; i++) {
+          const b = GREECE_TECTONIC_BELTS[i];
+          const rad = (b.deg * Math.PI) / 180;
+          const dx = lon - b.lon, dy = lat - b.lat;
+          const u = dx * Math.sin(rad) + dy * Math.cos(rad);
+          const v = dx * Math.cos(rad) - dy * Math.sin(rad);
+          const q = (u * u) / (b.sa * b.sa) + (v * v) / (b.sb * b.sb);
+          if (q < 8.0) anom += b.dv * Math.exp(-0.5 * q);
+        }
+        // Subtle real seismicity fracture contribution (smooth broad radius, never polka-dots)
+        if (localQuakes && localQuakes.length) {
+          let qSum = 0;
+          for (let i = 0; i < localQuakes.length; i++) {
+            const q = localQuakes[i];
+            const d2 = (lon - q.lon) * (lon - q.lon) + (lat - q.lat) * (lat - q.lat);
+            if (d2 < 0.35) qSum += Math.min(1.5, q.mag / 3.5) * Math.exp(-d2 / 0.08);
+          }
+          anom -= Math.min(0.22, qSum * 0.055);
+        }
+        anom = Math.max(-0.68, Math.min(0.68, anom));
+
+        const vp = Math.max(4.2, baseVp + anom);
+        const vpvs = Math.max(1.64, Math.min(1.89, baseRatio - anom * 0.22));
+        const vs = vp / vpvs;
+        const poisson = (vpvs * vpvs - 2) / (2 * (vpvs * vpvs - 1));
+        const k = baseRho * (vp * vp - (4 / 3) * vs * vs);
+        return { vp, vs, vpvs, poisson, k, baseVp, baseRho, baseVs: baseVp / baseRatio, moho };
+      }
+
+      function getTomoRange(layer, depth, refLat, refLon) {
+        if (layer === "vp") {
+          const base = depth < 3 ? 5.0 : depth < 16 ? 6.0 : depth < 26 ? 6.5 : depth < 34 ? 7.2 : 7.9;
+          return { min: Math.round((base - 0.65) * 10) / 10, max: Math.round((base + 0.65) * 10) / 10 };
+        }
+        if (layer === "k") {
+          const ref = evalCrust(38.5, 24.0, depth);
+          const baseK = ref.baseRho * (ref.baseVp * ref.baseVp - (4 / 3) * ref.baseVs * ref.baseVs);
+          return { min: Math.round(baseK - 18), max: Math.round(baseK + 18) };
+        }
+        const m = TOMO_META[layer];
+        return { min: m.min, max: m.max };
+      }
+
+      function jetRGB(t) {
+        t = Math.max(0, Math.min(1, t));
+        return [
+          Math.round(255 * Math.min(1, Math.max(0, 1.5 - Math.abs(4 * t - 3)))),
+          Math.round(255 * Math.min(1, Math.max(0, 1.5 - Math.abs(4 * t - 2)))),
+          Math.round(255 * Math.min(1, Math.max(0, 1.5 - Math.abs(4 * t - 1)))),
+        ];
+      }
+
+      function setTomoLayer(layer, btn) {
+        activeTomoLayer = layer;
+        document.querySelectorAll("#geo-panel-tomo .geo-sub-btn[data-layer]").forEach(b => b.classList.toggle("active", b === btn));
+        redrawTomo();
+      }
+
+      function redrawTomo() {
+        const st = getStation();
+        const depth = parseFloat(document.getElementById("geoTomoDepthSlider").value);
+        document.getElementById("geoTomoDepthLbl").textContent = `${depth} km`;
+        const meta = TOMO_META[activeTomoLayer];
+        document.getElementById("geoTomoTitle").textContent = meta.title;
+        document.getElementById("geoTomoDesc").textContent = meta.desc;
+        document.getElementById("geoTomoFormula").textContent = meta.formula;
+
+        if (!mapTomo) {
+          const initCenter = focusedEq ? [focusedEq.lat, focusedEq.lon] : [st.lat - 0.05, st.lon - 0.3];
+          mapTomo = createRealMap("geoMapTomo", initCenter, focusedEq ? 8 : 7);
+          tomoOverlay = new GeoCanvasLayer((ctx, map, size) => {
+            const d = parseFloat(document.getElementById("geoTomoDepthSlider").value);
+            const ctr = map.getCenter();
+            const rng = getTomoRange(activeTomoLayer, d, ctr.lat, ctr.lng);
+            const span = Math.max(0.001, rng.max - rng.min);
+            const b = map.getBounds();
+            const nearQs = getEffectiveEvents().filter(e =>
+              Math.abs(e.depth - d) <= 14 &&
+              e.lat >= b.getSouth() - 0.6 && e.lat <= b.getNorth() + 0.6 &&
+              e.lon >= b.getWest() - 0.6 && e.lon <= b.getEast() + 0.6
+            );
+
+            // Silky-smooth offscreen tomography field masked cleanly to the Hellenic/Aegean domain (no blocky artifacts!)
+            const gw = Math.max(60, Math.round(size.x / 5));
+            const gh = Math.max(45, Math.round(size.y / 5));
+            const off = document.createElement("canvas");
+            off.width = gw; off.height = gh;
+            const octx = off.getContext("2d");
+            const imgData = octx.createImageData(gw, gh);
+            const buf = imgData.data;
+
+            for (let gy = 0; gy < gh; gy++) {
+              const py = ((gy + 0.5) / gh) * size.y;
+              for (let gx = 0; gx < gw; gx++) {
+                const px = ((gx + 0.5) / gw) * size.x;
+                const ll = map.containerPointToLatLng([px, py]);
+                const wMask = domainAlphaWeight(ll.lat, ll.lng);
+                const idx = (gy * gw + gx) * 4;
+                if (wMask <= 0.01) {
+                  buf[idx + 3] = 0;
+                  continue;
+                }
+                const vals = evalCrust(ll.lat, ll.lng, d, nearQs);
+                const norm = Math.max(0, Math.min(1, (vals[activeTomoLayer] - rng.min) / span));
+                const [r, g, bl] = jetRGB(norm);
+                buf[idx] = r; buf[idx + 1] = g; buf[idx + 2] = bl;
+                buf[idx + 3] = Math.round(138 * wMask);
+              }
+            }
+            octx.putImageData(imgData, 0, 0);
+            ctx.save();
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = "high";
+            ctx.drawImage(off, 0, 0, size.x, size.y);
+            ctx.restore();
+          }).addTo(mapTomo);
+          tomoEqLayer = L.layerGroup().addTo(mapTomo);
+          mapTomo.on("mousemove", (ev) => {
+            const d = parseFloat(document.getElementById("geoTomoDepthSlider").value);
+            const v = evalCrust(ev.latlng.lat, ev.latlng.lng, d, getEffectiveEvents());
+            document.getElementById("geoTomoHoverReadout").textContent =
+              `${ev.latlng.lat.toFixed(2)}°N, ${ev.latlng.lng.toFixed(2)}°E (${d} km) | Vp=${v.vp.toFixed(2)} km/s • Vp/Vs=${v.vpvs.toFixed(2)} • ν=${v.poisson.toFixed(3)} • K=${v.k.toFixed(1)} GPa`;
+          });
+          tomoLegend = L.control({ position: "bottomright" });
+          tomoLegend.onAdd = () => { const d = L.DomUtil.create("div", "geo-cbar-legend"); d.id = "geoTomoColorbarBox"; return d; };
+          tomoLegend.addTo(mapTomo);
+        }
+
+        mapTomo.invalidateSize();
+        tomoOverlay.redraw();
+        tomoEqLayer.clearLayers();
+        L.circleMarker([st.lat, st.lon], { radius: 6, color: "#fff", weight: 2, fillColor: "#0284c7", fillOpacity: 1 })
+          .bindTooltip(`📡 Σταθμός ${st.code}`).addTo(tomoEqLayer);
+        getEffectiveEvents().filter(e => Math.abs(e.depth - depth) <= 8).forEach(e => {
+          L.circleMarker([e.lat, e.lon], { radius: Math.max(3.2, e.mag * 1.3), color: "#0f172a", weight: 1.2, fillColor: "#ffffff", fillOpacity: 0.92 })
+            .bindPopup(`<strong style="color:#c2410c">M ${e.mag}</strong> • ${e.region}<br>Βάθος: <strong>${e.depth} km</strong>`, { maxWidth: 190 })
+            .addTo(tomoEqLayer);
+        });
+
+        if (focusedEq) {
+          const fv = evalCrust(focusedEq.lat, focusedEq.lon, depth, getEffectiveEvents());
+          addPulsingEpicenter(tomoEqLayer, focusedEq.lat, focusedEq.lon);
+          L.marker([focusedEq.lat, focusedEq.lon], { icon: makeGoldStarIcon(26), zIndexOffset: 900 })
+            .bindPopup(
+              `<strong style="color:#b45309">★ M ${focusedEq.mag} — ${focusedEq.region}</strong><br>` +
+              `Βάθος εστίας: <strong>${focusedEq.depth} km</strong><br>` +
+              `Vp=${fv.vp.toFixed(2)} • Vp/Vs=${fv.vpvs.toFixed(2)} • ν=${fv.poisson.toFixed(3)} • K=${fv.k.toFixed(1)} GPa`,
+              { maxWidth: 225 }
+            )
+            .addTo(tomoEqLayer);
+          document.getElementById("geoTomoHoverReadout").textContent =
+            `★ Υπόκεντρο M ${focusedEq.mag} (${depth} km): Vp=${fv.vp.toFixed(2)} km/s • Vp/Vs=${fv.vpvs.toFixed(2)} • ν=${fv.poisson.toFixed(3)} • K=${fv.k.toFixed(1)} GPa`;
+          if (mapTomo._lastFocusedKey !== `${focusedEq.lat}_${focusedEq.lon}`) {
+            mapTomo._lastFocusedKey = `${focusedEq.lat}_${focusedEq.lon}`;
+            mapTomo.setView([focusedEq.lat, focusedEq.lon], 8, { animate: true });
+          }
+        }
+
+        const cb = document.getElementById("geoTomoColorbarBox");
+        if (cb) {
+          const ctr = mapTomo.getCenter();
+          const rng = getTomoRange(activeTomoLayer, depth, ctr.lat, ctr.lng);
+          cb.innerHTML = `<div style="font-weight:700;margin-bottom:4px">${meta.title.split("—")[0]} (${depth} km)</div>` +
+            `<div style="width:170px;height:10px;border-radius:4px;background:linear-gradient(90deg,#0000ff,#00ffff,#00ff00,#ffff00,#ff0000)"></div>` +
+            `<div style="display:flex;justify-content:space-between;font-family:Consolas;margin-top:3px"><span>${rng.min} ${meta.unit}</span><span>${rng.max} ${meta.unit}</span></div>`;
+        }
+      }
+
+      // SUB 3: 3D HYPOCENTERS (ESRI SATELLITE TOP + 108-PT LESVOS + DYNAMIC FOCUSED BOX!)
+      function get3DBounds() {
+        if (scope3D === "focused" && focusedEq) {
+          return {
+            lonMin: focusedEq.lon - 1.15, lonMax: focusedEq.lon + 1.15,
+            latMin: focusedEq.lat - 0.98, latMax: focusedEq.lat + 0.98,
+            tileZoom: 8,
+            cacheKey: `foc_${focusedEq.lat.toFixed(2)}_${focusedEq.lon.toFixed(2)}`,
+          };
+        }
+        const base = BOUNDS_3D[scope3D] || BOUNDS_3D.lesvos;
+        return { ...base, cacheKey: scope3D };
+      }
+
+      function get3DSatTexture(b) {
+        const key = b.cacheKey;
+        if (satTexCache[key]) return satTexCache[key];
+        const tex = document.createElement("canvas");
+        tex.width = 512; tex.height = 512;
+        const tctx = tex.getContext("2d");
+        tctx.fillStyle = "#0a1c36"; tctx.fillRect(0, 0, 512, 512);
+        const entry = { canvas: tex, ready: false };
+        satTexCache[key] = entry;
+
+        const z = b.tileZoom, n = Math.pow(2, z);
+        const lon2tx = lo => ((lo + 180) / 360) * n;
+        const lat2ty = la => {
+          const r = la * Math.PI / 180;
+          return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n;
+        };
+        const tx2lon = tx => (tx / n) * 360 - 180;
+        const ty2lat = ty => Math.atan(Math.sinh(Math.PI * (1 - 2 * ty / n))) * 180 / Math.PI;
+
+        const x0 = Math.floor(lon2tx(b.lonMin)), x1 = Math.floor(lon2tx(b.lonMax));
+        const y0 = Math.floor(lat2ty(b.latMax)), y1 = Math.floor(lat2ty(b.latMin));
+        for (let tx = x0; tx <= x1; tx++) {
+          for (let ty = y0; ty <= y1; ty++) {
+            const img = new Image();
+            img.crossOrigin = "anonymous";
+            const loW = tx2lon(tx), loE = tx2lon(tx + 1), laN = ty2lat(ty), laS = ty2lat(ty + 1);
+            const dx = ((loW - b.lonMin) / (b.lonMax - b.lonMin)) * 512;
+            const dw = ((loE - loW) / (b.lonMax - b.lonMin)) * 512;
+            const dy = ((b.latMax - laN) / (b.latMax - b.latMin)) * 512;
+            const dh = ((laN - laS) / (b.latMax - b.latMin)) * 512;
+            img.onload = () => {
+              try {
+                tctx.drawImage(img, dx, dy, dw + 0.6, dh + 0.6);
+                entry.ready = true;
+                if (activeSub === "sec3d" && document.getElementById("tab-geophysics").classList.contains("active")) draw3D();
+              } catch (_) {}
+            };
+            img.src = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${ty}/${tx}`;
+          }
+        }
+        return entry;
+      }
+
+      function proj3D(nx, ny, nz, w, h) {
+        const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+        const x1 = nx * cy - ny * sy, y1 = nx * sy + ny * cy, z1 = (nz - 0.45) * 0.96;
+        const y2 = y1 * cp - z1 * sp, z2 = y1 * sp + z1 * cp;
+        const persp = 3.5 / (3.5 - y2 * 0.56);
+        const sc = Math.min(w * 0.42, h * 0.43) * zoom3D;
+        return { sx: w / 2 + x1 * sc * persp, sy: h / 2 + z2 * sc * persp, depthOrder: y2, persp };
+      }
+
+      function drawTexturedTri(ctx, img, p0, p1, p2, u0, v0, u1, v1, u2, v2) {
+        const du1 = u1 - u0, dv1 = v1 - v0, du2 = u2 - u0, dv2 = v2 - v0;
+        const det = du1 * dv2 - du2 * dv1;
+        if (Math.abs(det) < 1e-6) return;
+        const dx1 = p1.sx - p0.sx, dy1 = p1.sy - p0.sy, dx2 = p2.sx - p0.sx, dy2 = p2.sy - p0.sy;
+        const a = (dx1 * dv2 - dx2 * dv1) / det, c = (du1 * dx2 - du2 * dx1) / det;
+        const e = p0.sx - a * u0 - c * v0;
+        const b = (dy1 * dv2 - dy2 * dv1) / det, d = (du1 * dy2 - du2 * dy1) / det;
+        const f = p0.sy - b * u0 - d * v0;
+        const cx = (p0.sx + p1.sx + p2.sx) / 3, cy = (p0.sy + p1.sy + p2.sy) / 3;
+        const ex = (p) => {
+          const vx = p.sx - cx, vy = p.sy - cy, l = Math.hypot(vx, vy) || 1;
+          return [p.sx + (vx / l) * 0.55, p.sy + (vy / l) * 0.55];
+        };
+        const [q0x, q0y] = ex(p0), [q1x, q1y] = ex(p1), [q2x, q2y] = ex(p2);
+        ctx.save();
+        ctx.beginPath(); ctx.moveTo(q0x, q0y); ctx.lineTo(q1x, q1y); ctx.lineTo(q2x, q2y); ctx.closePath();
+        ctx.clip();
+        ctx.transform(a, b, c, d, e, f);
+        ctx.drawImage(img, 0, 0);
+        ctx.restore();
+      }
+
+      function bind3DControls() {
+        if (bound3DEvents) return;
+        bound3DEvents = true;
+        const cv3 = document.getElementById("geoCv3D");
+        const startDrag = (x, y) => { drag3D = true; lx3 = x; ly3 = y; cv3.style.cursor = "grabbing"; };
+        const moveDrag = (x, y) => {
+          if (!drag3D) return;
+          yaw += (x - lx3) * 0.011;
+          pitch = Math.max(-1.1, Math.min(1.45, pitch + (y - ly3) * 0.009));
+          lx3 = x; ly3 = y;
+          draw3D();
+        };
+        const endDrag = () => { drag3D = false; cv3.style.cursor = "grab"; };
+        cv3.addEventListener("mousedown", e => { e.preventDefault(); startDrag(e.clientX, e.clientY); });
+        cv3.addEventListener("wheel", e => {
+          e.preventDefault();
+          zoom3D = Math.max(0.65, Math.min(1.85, zoom3D * (e.deltaY < 0 ? 1.09 : 0.92)));
+          draw3D();
+        }, { passive: false });
+        window.addEventListener("mousemove", e => moveDrag(e.clientX, e.clientY));
+        window.addEventListener("mouseup", endDrag);
+        cv3.addEventListener("touchstart", e => { startDrag(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+        window.addEventListener("touchmove", e => { if (drag3D) moveDrag(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+        window.addEventListener("touchend", endDrag);
+        setInterval(() => {
+          if (autoSpin && activeSub === "sec3d" && !drag3D && document.getElementById("tab-geophysics").classList.contains("active")) {
+            yaw += 0.018; draw3D();
+          }
+        }, 40);
+      }
+
+      function draw3D() {
+        bind3DControls();
+        const st = getStation();
+        const { ctx, w, h } = setupPlot("geoCv3D");
+        ctx.fillStyle = "#060c18"; ctx.fillRect(0, 0, w, h);
+        const bnd = get3DBounds();
+        const normX = lo => ((lo - bnd.lonMin) / (bnd.lonMax - bnd.lonMin)) * 2 - 1;
+        const normY = la => -(((la - bnd.latMin) / (bnd.latMax - bnd.latMin)) * 2 - 1);
+        const inBox = (lo, la) => lo >= bnd.lonMin && lo <= bnd.lonMax && la >= bnd.latMin && la <= bnd.latMax;
+
+        const cs = [[-1,-1,0],[1,-1,0],[1,1,0],[-1,1,0],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]].map(([x,y,z]) => proj3D(x,y,z,w,h));
+        [0.2, 0.4, 0.8].forEach(zf => {
+          const rp = [[-1,-1,zf],[1,-1,zf],[1,1,zf],[-1,1,zf]].map(([x,y,z]) => proj3D(x,y,z,w,h));
+          ctx.strokeStyle = "rgba(56,189,248,0.10)"; ctx.lineWidth = 0.8;
+          ctx.beginPath(); rp.forEach((p, i) => i === 0 ? ctx.moveTo(p.sx, p.sy) : ctx.lineTo(p.sx, p.sy)); ctx.closePath(); ctx.stroke();
+        });
+
+        const mp = [[-1,-1,0.6],[1,-1,0.6],[1,1,0.6],[-1,1,0.6]].map(([x,y,z]) => proj3D(x,y,z,w,h));
+        ctx.fillStyle = "rgba(239,68,68,0.11)"; ctx.beginPath();
+        mp.forEach((p, i) => i === 0 ? ctx.moveTo(p.sx, p.sy) : ctx.lineTo(p.sx, p.sy));
+        ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = "rgba(248,113,113,0.55)"; ctx.lineWidth = 1.3; ctx.setLineDash([5, 4]); ctx.stroke(); ctx.setLineDash([]);
+
+        const sat = get3DSatTexture(bnd);
+        if (show3DSat && sat.ready) {
+          const N = 8, tw = sat.canvas.width, th = sat.canvas.height;
+          const grid = [];
+          for (let iy = 0; iy <= N; iy++) {
+            const row = [];
+            for (let ix = 0; ix <= N; ix++) {
+              const u = ix / N, v = iy / N;
+              row.push({ p: proj3D(u * 2 - 1, v * 2 - 1, 0, w, h), u: u * tw, v: v * th });
+            }
+            grid.push(row);
+          }
+          ctx.save();
+          ctx.globalAlpha = 0.66;
+          for (let iy = 0; iy < N; iy++) {
+            for (let ix = 0; ix < N; ix++) {
+              const a = grid[iy][ix], b = grid[iy][ix + 1], c = grid[iy + 1][ix + 1], d = grid[iy + 1][ix];
+              drawTexturedTri(ctx, sat.canvas, a.p, b.p, c.p, a.u, a.v, b.u, b.v, c.u, c.v);
+              drawTexturedTri(ctx, sat.canvas, a.p, c.p, d.p, a.u, a.v, c.u, c.v, d.u, d.v);
+            }
+          }
+          ctx.restore();
+        } else {
+          ctx.fillStyle = "rgba(14, 42, 74, 0.36)"; ctx.beginPath();
+          [0,1,2,3].forEach((idx, i) => i === 0 ? ctx.moveTo(cs[idx].sx, cs[idx].sy) : ctx.lineTo(cs[idx].sx, cs[idx].sy));
+          ctx.closePath(); ctx.fill();
+        }
+
+        const drawIslandIfInside = (poly, cLo, cLa, fillCol, strokeCol, lw) => {
+          if (!inBox(cLo, cLa)) return;
+          ctx.beginPath();
+          poly.forEach(([lo, la], i) => {
+            const p = proj3D(normX(lo), normY(la), 0, w, h);
+            if (i === 0) ctx.moveTo(p.sx, p.sy); else ctx.lineTo(p.sx, p.sy);
+          });
+          ctx.closePath();
+          if (fillCol) { ctx.fillStyle = fillCol; ctx.fill(); }
+          ctx.strokeStyle = strokeCol; ctx.lineWidth = lw; ctx.stroke();
+        };
+        const landFill = (show3DSat && sat.ready) ? "rgba(56,189,248,0.08)" : "rgba(52,211,153,0.30)";
+        const subFill  = (show3DSat && sat.ready) ? "rgba(148,163,184,0.06)" : "rgba(100,116,139,0.28)";
+        drawIslandIfInside(CHIOS_3D, 26.02, 38.40, subFill, "rgba(186,230,253,0.65)", 1.2);
+        drawIslandIfInside(LEMNOS_3D, 25.25, 39.90, subFill, "rgba(186,230,253,0.65)", 1.2);
+        drawIslandIfInside(LESVOS_3D, 26.22, 39.20, landFill, "#38bdf8", 2.0);
+
+        const lblP = (lo, la, txt, col, font) => {
+          if (!inBox(lo, la)) return;
+          const p = proj3D(normX(lo), normY(la), 0, w, h);
+          ctx.font = font; ctx.lineWidth = 2.6; ctx.strokeStyle = "rgba(6,12,24,0.85)";
+          ctx.strokeText(txt, p.sx, p.sy); ctx.fillStyle = col; ctx.fillText(txt, p.sx, p.sy);
+        };
+        if (scope3D !== "aegean") {
+          lblP(26.20, 39.26, "ΛΕΣΒΟΣ", "#ffffff", "bold 12px Segoe UI");
+          lblP(26.02, 38.40, "ΧΙΟΣ", "#cbd5e1", "bold 10.5px Segoe UI");
+          lblP(25.18, 39.92, "ΛΗΜΝΟΣ", "#cbd5e1", "bold 10.5px Segoe UI");
+          lblP(26.95, 39.25, "Μ. Ασία", "#94a3b8", "10px Segoe UI");
+        } else {
+          lblP(26.22, 39.26, "Λέσβος", "#e0f2fe", "bold 11px Segoe UI");
+        }
+        const pN = proj3D(0, -1.07, 0, w, h);
+        ctx.fillStyle = "#38bdf8"; ctx.font = "bold 11px Segoe UI"; ctx.textAlign = "center";
+        ctx.fillText("Β ↑", pN.sx, pN.sy);
+        ctx.textAlign = "left";
+
+        if (inBox(st.lon, st.lat)) {
+          const pProt = proj3D(normX(st.lon), normY(st.lat), 0, w, h);
+          ctx.fillStyle = "#ef4444"; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(pProt.sx, pProt.sy - 8); ctx.lineTo(pProt.sx - 6, pProt.sy + 4); ctx.lineTo(pProt.sx + 6, pProt.sy + 4);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.font = "bold 10.5px Segoe UI"; ctx.lineWidth = 2.6; ctx.strokeStyle = "rgba(6,12,24,0.9)";
+          ctx.strokeText(st.code, pProt.sx + 8, pProt.sy + 3); ctx.fillStyle = "#fca5a5"; ctx.fillText(st.code, pProt.sx + 8, pProt.sy + 3);
+        }
+
+        ctx.strokeStyle = "#2b436b"; ctx.lineWidth = 1.3;
+        [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]].forEach(([a,b]) => {
+          ctx.beginPath(); ctx.moveTo(cs[a].sx, cs[a].sy); ctx.lineTo(cs[b].sx, cs[b].sy); ctx.stroke();
+        });
+
+        const pts = getEffectiveEvents()
+          .filter(e => inBox(e.lon, e.lat))
+          .map(e => {
+            const isFoc = focusedEq && Math.abs(e.lat - focusedEq.lat) < 0.03 && Math.abs(e.lon - focusedEq.lon) < 0.03 && Math.abs(e.ts - focusedEq.ts) < 120000;
+            return {
+              ...e, isFoc,
+              surf: proj3D(normX(e.lon), normY(e.lat), 0, w, h),
+              ...proj3D(normX(e.lon), normY(e.lat), Math.min(1, e.depth / 50), w, h),
+            };
+          })
+          .sort((a, b) => a.depthOrder - b.depthOrder);
+
+        pts.forEach(pt => {
+          const col = pt.isFoc ? "#facc15" : (pt.depth <= 10 ? "#ef4444" : pt.depth <= 20 ? "#fb923c" : "#38bdf8");
+          ctx.strokeStyle = pt.isFoc ? "rgba(250,204,21,0.95)" : "rgba(226,232,240,0.28)";
+          ctx.lineWidth = pt.isFoc ? 2.0 : 0.9;
+          ctx.setLineDash(pt.isFoc ? [4, 2] : [2, 3]);
+          ctx.beginPath(); ctx.moveTo(pt.surf.sx, pt.surf.sy); ctx.lineTo(pt.sx, pt.sy); ctx.stroke();
+          ctx.setLineDash([]);
+          if (pt.isFoc) {
+            drawCanvasStar(ctx, pt.surf.sx, pt.surf.sy, 6.5, "#facc15", "#78350f");
+            // Glowing halo around focused hypocenter
+            const hg = ctx.createRadialGradient(pt.sx, pt.sy, 2, pt.sx, pt.sy, 22 * pt.persp);
+            hg.addColorStop(0, "rgba(250,204,21,0.65)"); hg.addColorStop(1, "rgba(250,204,21,0)");
+            ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(pt.sx, pt.sy, 22 * pt.persp, 0, Math.PI * 2); ctx.fill();
+          } else {
+            ctx.fillStyle = "rgba(255,255,255,0.65)";
+            ctx.fillRect(pt.surf.sx - 1.5, pt.surf.sy - 1.5, 3, 3);
+          }
+          const r = (pt.isFoc ? Math.max(6.5, pt.mag * 2.1) : Math.max(3.0, pt.mag * 1.65)) * pt.persp;
+          const sg = ctx.createRadialGradient(pt.sx - r * 0.3, pt.sy - r * 0.3, r * 0.1, pt.sx, pt.sy, r);
+          sg.addColorStop(0, "#ffffff"); sg.addColorStop(0.35, col); sg.addColorStop(1, pt.isFoc ? "#92400e" : "rgba(15,23,42,0.85)");
+          ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(pt.sx, pt.sy, r, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = pt.isFoc ? "#ffffff" : "rgba(255,255,255,0.45)"; ctx.lineWidth = pt.isFoc ? 1.6 : 0.7; ctx.stroke();
+
+          if (pt.isFoc) {
+            const tag = `★ M ${pt.mag.toFixed(1)} (${pt.depth} km)`;
+            ctx.font = "bold 11.5px Segoe UI"; ctx.lineWidth = 3; ctx.strokeStyle = "rgba(6,12,24,0.92)";
+            ctx.strokeText(tag, pt.sx + r + 6, pt.sy + 4);
+            ctx.fillStyle = "#fde68a"; ctx.fillText(tag, pt.sx + r + 6, pt.sy + 4);
+          }
+        });
+
+        ctx.fillStyle = "#e2e8f0"; ctx.font = "bold 11.5px Segoe UI";
+        ctx.fillText("0 km (Επιφάνεια)", cs[0].sx - 24, cs[0].sy - 10);
+        ctx.fillText("50 km (Μανδύας)", cs[4].sx - 24, cs[4].sy + 18);
+        ctx.fillStyle = "#fca5a5"; ctx.fillText("Moho ~30 km", mp[1].sx + 8, mp[1].sy + 4);
+        ctx.fillStyle = "#94a3b8"; ctx.font = "11px Consolas";
+        const scLabel = scope3D === "focused" && focusedEq
+          ? `Εστίαση: ${focusedEq.region} (~210 km)`
+          : (scope3D === "lesvos" ? "Λέσβος & ΒΑ Αιγαίο (~210 km)" : "Ευρύτερο Αιγαίο (~520 km)");
+        ctx.fillText(`Υπόκεντρα στο κάδρο: ${pts.length} • Κλίμακα: ${scLabel}`, 14, h - 12);
+      }
+
+      // SUB 4: STRATIGRAPHIC GEOLOGICAL CROSS-SECTION & 1D PROFILE
+      function plasmaColor(t) {
+        t = Math.max(0, Math.min(1, t));
+        const stops = [[0.0, [247, 224, 52]], [0.35, [242, 134, 48]], [0.70, [179, 43, 146]], [1.0, [48, 12, 148]]];
+        for (let i = 0; i < stops.length - 1; i++) {
+          const [t0, c0] = stops[i], [t1, c1] = stops[i + 1];
+          if (t <= t1) {
+            const u = (t - t0) / (t1 - t0);
+            return `rgb(${Math.round(c0[0] + (c1[0] - c0[0]) * u)},${Math.round(c0[1] + (c1[1] - c0[1]) * u)},${Math.round(c0[2] + (c1[2] - c0[2]) * u)})`;
+          }
+        }
+        return "rgb(48,12,148)";
+      }
+
+      function drawFaultArrow(ctx, x1, y1, x2, y2, dir = 1) {
+        const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1;
+        const ux = dx / L, uy = dy / L, nx = -uy, ny = ux;
+        const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+        const drawSide = (side, flip) => {
+          const sx = mx + nx * 6 * side - ux * 12 * flip, sy = my + ny * 6 * side - uy * 12 * flip;
+          const ex = mx + nx * 6 * side + ux * 12 * flip, ey = my + ny * 6 * side + uy * 12 * flip;
+          ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey);
+          ctx.lineTo(ex - ux * 5 * flip + nx * 3.5 * side, ey - uy * 5 * flip + ny * 3.5 * side);
+          ctx.stroke();
+        };
+        ctx.save(); ctx.lineWidth = 1.5; ctx.strokeStyle = "#111827";
+        drawSide(1, dir); drawSide(-1, -dir);
+        ctx.restore();
+      }
+
+      function getTectonicProvince(lat, lon) {
+        if (lon >= 18.5 && lon <= 21.9 && lat >= 36.2 && lat <= 40.6) {
+          return {
+            id: "ionian",
+            moho: 34,
+            modelChip: "Περιφερειακό Μοντέλο Ιονίου / Δ. Ελλάδας (Moho ≈ 34 km)",
+            profTitle: "📉 1D Στρωματογραφικό Προφίλ Ταχυτήτων — Ιόνιο / Δ. Ελλάδα (Vp & Vs)",
+            l1: "Νεογενή & Τεταρτογενή Ιζήματα",
+            l2: "Πλατφόρμα Προ-Απουλίας / Ιόνια Ζώνη (Μεσ. Ασβεστόλιθοι)",
+            leg1: "Νεογενή / Τεταρτογενή",
+            leg2: "Ασβεστόλιθοι Ιονίου",
+            faultMain: "Ζώνη Ρήγματος Μετασχηματισμού Κεφαλονιάς / Ιονίου",
+            faultSec: "Επωθήσεις & ανάστροφα ρήγματα",
+            westLbl: "Δυτικά (Ιόνιο Πέλαγος)",
+            eastLbl: "Ανατολικά (Δ. Ελλάδα)",
+            isSea: true,
+          };
+        }
+        if (lat >= 33.8 && lat <= 36.6 && lon >= 21.5 && lon <= 28.8) {
+          return {
+            id: "arc",
+            moho: 30,
+            modelChip: "Περιφερειακό Μοντέλο Ελληνικού Τόξου / Κρήτης (Moho ≈ 30 km)",
+            profTitle: "📉 1D Στρωματογραφικό Προφίλ Ταχυτήτων — Ελληνικό Τόξο / Κρήτη (Vp & Vs)",
+            l1: "Νεογενή Θαλάσσια Ιζήματα",
+            l2: "Αλπικά Ανθρακικά & Καλύμματα Ελληνικού Τόξου",
+            leg1: "Νεογενή Ιζήματα",
+            leg2: "Καλύμματα Ελλ. Τόξου",
+            faultMain: "Ζώνη Κατάδυσης Ελληνικού Τόξου (Αφρικανική Πλάκα)",
+            faultSec: "Ενεργά κανονικά & ανάστροφα ρήγματα",
+            westLbl: "Δυτικά",
+            eastLbl: "Ανατολικά",
+            isSea: true,
+          };
+        }
+        return {
+          id: "generic",
+          moho: 32,
+          modelChip: "Περιφερειακό Μοντέλο Φλοιού Ελλάδας / Μεσογείου (Moho ≈ 32 km)",
+          profTitle: "📉 1D Περιφερειακό Προφίλ Ταχυτήτων Φλοιού (Vp & Vs)",
+          l1: "Επιφανειακά Ιζήματα (0–4 km)",
+          l2: "Ανώτερες Αλπικές / Μεσοζωικές Ενότητες",
+          leg1: "Επιφανειακά Ιζήματα",
+          leg2: "Αλπικές Ενότητες",
+          faultMain: "Ενεργή Σεισμογενής Ζώνη Ρήγματος",
+          faultSec: "Δευτερεύοντα ρήγματα φλοιού",
+          westLbl: "Δυτικά",
+          eastLbl: "Ανατολικά",
+          isSea: false,
+        };
+      }
+
+      function drawCrust() {
+        const st = getStation();
+        const { ctx, w, h } = setupPlot("geoCvGeoSec");
+        ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, w, h);
+
+        const pad = { l: 64, r: 92, t: 86, b: 84 };
+        const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+        const xKm = km => pad.l + (km / 120) * pw;
+        const yZ = z => pad.t + ((z + 4) / 54) * ph;
+        const isEW = secDir === "EW";
+        const focInLesvos = focusedEq && focusedEq.lon >= 25.4 && focusedEq.lon <= 27.6 && focusedEq.lat >= 38.2 && focusedEq.lat <= 39.9;
+        const useDynamicTransect = Boolean(focusedEq && !focInLesvos);
+        const prov = useDynamicTransect ? getTectonicProvince(focusedEq.lat, focusedEq.lon) : null;
+        const mohoDepth = prov ? prov.moho : 30;
+
+        // Keep card headings & toggle buttons 100% consistent with the active region!
+        const crustH2 = document.getElementById("geoCrustTitle");
+        const btnEW = document.getElementById("geoBtnSecEW");
+        const btnNS = document.getElementById("geoBtnSecNS");
+        const p1H2 = document.getElementById("geoProf1DTitle");
+        const p1Chip = document.getElementById("geoProf1DChip");
+        if (useDynamicTransect) {
+          if (crustH2) crustH2.textContent = `🧭 Στρωματογραφική Γεωλογική Τομή Φλοιού — ${focusedEq.region} (0–50 km)`;
+          if (btnEW) btnEW.textContent = "Δυτικά → Ανατολικά (Διατομή 120 km μέσω επικέντρου)";
+          if (btnNS) btnNS.textContent = "Νότια → Βόρεια (Διατομή 120 km μέσω επικέντρου)";
+          if (p1H2) p1H2.textContent = prov.profTitle;
+          if (p1Chip) p1Chip.textContent = prov.modelChip;
+        } else {
+          if (crustH2) crustH2.textContent = "🧭 Στρωματογραφική Γεωλογική Τομή Φλοιού — Λέσβος & ΒΑ Αιγαίο (0–50 km)";
+          if (btnEW) btnEW.textContent = "Δυτικά → Ανατολικά (Αιγαίο → Λέσβος/PROT → Μ. Ασία)";
+          if (btnNS) btnNS.textContent = "Νότια → Βόρεια (Χίος → Πλωμάρι → Λέσβος → Αδραμύττιο)";
+          if (p1H2) p1H2.textContent = "📉 1D Στρωματογραφικό Προφίλ Ταχυτήτων ΒΑ Αιγαίου (Vp, Vs & Vp/Vs)";
+          if (p1Chip) p1Chip.textContent = "Μοντέλο Panagiotopoulos–Papazachos / Karagianni (Moho ≈ 30 km)";
+        }
+
+        ctx.fillStyle = "#0f172a"; ctx.textAlign = "center";
+        ctx.font = "bold 16px Segoe UI, Arial, sans-serif";
+        ctx.fillText(
+          useDynamicTransect
+            ? `ΓΕΩΛΟΓΙΚΗ ΦΛΟΙΙΚΗ ΤΟΜΗ ${isEW ? "ΔΥΤΙΚΑ–ΑΝΑΤΟΛΙΚΑ" : "ΝΟΤΙΑ–ΒΟΡΕΙΑ"} — ${focusedEq.region}`
+            : (isEW
+                ? "ΓΕΩΛΟΓΙΚΗ ΦΛΟΙΙΚΗ ΤΟΜΗ ΔΥΤΙΚΑ–ΑΝΑΤΟΛΙΚΑ — ΛΕΣΒΟΣ & ΒΑ ΑΙΓΑΙΟ"
+                : "ΓΕΩΛΟΓΙΚΗ ΦΛΟΙΙΚΗ ΤΟΜΗ ΝΟΤΙΑ–ΒΟΡΕΙΑ — ΧΙΟΣ • ΠΛΩΜΑΡΙ • ΛΕΣΒΟΣ • ΑΔΡΑΜΥΤΤΙΟ"),
+          pad.l + pw / 2, 24
+        );
+        ctx.font = "12px Segoe UI, Arial, sans-serif"; ctx.fillStyle = "#334155";
+        ctx.fillText(
+          useDynamicTransect
+            ? `Σχηματική διατομή 120 km μέσω επικέντρου ★ M ${focusedEq.mag.toFixed(1)} (${focusedEq.lat.toFixed(2)}°N, ${focusedEq.lon.toFixed(2)}°E • Βάθος ${focusedEq.depth} km • Moho ≈ ${mohoDepth} km)`
+            : (isEW
+                ? `Διατομή Δ–Α διερχόμενη από τον σταθμό ${st.code} Μυτιλήνης (39.10°N) • Βάθος 0–50 km • Μοντέλο Panagiotopoulos–Papazachos`
+                : "Διατομή Ν–Β διερχόμενη από Λέσβο (26.35°E) • Βάθος 0–50 km • Προβολή πραγματικών υποκέντρων EMSC"),
+          pad.l + pw / 2, 43
+        );
+        ctx.textAlign = "left";
+
+        const surfProfile = (km) => {
+          if (useDynamicTransect) {
+            if (prov.id === "ionian" && isEW) {
+              // Deep Ionian basin on West rising gently toward Western Greece/Peloponnese on East
+              if (km < 48) return 2.2 - 0.02 * km;
+              if (km < 78) return 1.24 - ((km - 48) / 30) * 1.4;
+              return -0.2 - 0.9 * Math.sin(((km - 78) / 42) * Math.PI);
+            }
+            if (prov.isSea) return 1.15 + 0.35 * Math.cos(km * 0.05);
+            return -0.45 - 0.35 * Math.sin(km * 0.07);
+          }
+          if (isEW) {
+            if (km < 26) return 1.1 - 0.35 * Math.sin(km * 0.14);
+            if (km < 46) return -1.2 * Math.sin(((km - 26) / 20) * Math.PI);
+            if (km < 54) return 0.35 * Math.sin(((km - 46) / 8) * Math.PI);
+            if (km < 84) return -2.1 * Math.sin(((km - 54) / 30) * Math.PI) - (km > 62 && km < 73 ? 0.9 : 0);
+            if (km < 97) return 0.75 * Math.sin(((km - 84) / 13) * Math.PI);
+            return -1.4 * Math.min(1, (km - 97) / 16);
+          } else {
+            if (km < 22) return -1.3 * Math.sin((km / 22) * Math.PI);
+            if (km < 44) return 1.2 * Math.sin(((km - 22) / 22) * Math.PI);
+            if (km < 86) return -1.9 * Math.sin(((km - 44) / 42) * Math.PI);
+            if (km < 104) return 0.85 * Math.sin(((km - 86) / 18) * Math.PI);
+            return -1.5 * Math.min(1, (km - 104) / 14);
+          }
+        };
+
+        const zNeo = km => Math.max(surfProfile(km) + 1.8, 4.0 + 0.7 * Math.sin(km * 0.055));
+        const zCarb = km => (useDynamicTransect && prov.id === "ionian" ? 11.5 : 9.8) + 1.1 * Math.sin(km * 0.05 + 0.7);
+        const zUpper = km => (mohoDepth - 11.5) + 1.4 * Math.cos(km * 0.045);
+        const zLower = km => mohoDepth + 0.6 * Math.sin(km * 0.04);
+
+        ctx.save();
+        ctx.beginPath(); ctx.rect(pad.l, pad.t, pw, ph); ctx.clip();
+
+        const seaGrad = ctx.createLinearGradient(0, yZ(0), 0, yZ(4));
+        seaGrad.addColorStop(0, "#7dd3fc"); seaGrad.addColorStop(1, "#0284c7");
+        ctx.fillStyle = seaGrad; ctx.fillRect(pad.l, yZ(0), pw, yZ(4) - yZ(0));
+
+        function fillStratum(fnTop, fnBot, fillStyle, strokeCol = "#1e293b") {
+          ctx.beginPath();
+          for (let km = 0; km <= 120; km += 1.5) {
+            const x = xKm(km), y = yZ(fnTop(km));
+            if (km === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          for (let km = 120; km >= 0; km -= 1.5) ctx.lineTo(xKm(km), yZ(fnBot(km)));
+          ctx.closePath(); ctx.fillStyle = fillStyle; ctx.fill();
+          ctx.strokeStyle = strokeCol; ctx.lineWidth = 1.0; ctx.stroke();
+        }
+
+        fillStratum(surfProfile, zNeo, "#fde047");
+        fillStratum(zNeo, zCarb, "#fb923c");
+        fillStratum(zCarb, zUpper, "#c4a484");
+        fillStratum(zUpper, zLower, "#6b635b");
+        const mGrad = ctx.createLinearGradient(0, yZ(mohoDepth), 0, yZ(50));
+        mGrad.addColorStop(0, "#5c675b"); mGrad.addColorStop(1, "#3f4b44");
+        fillStratum(zLower, () => 50, mGrad);
+
+        ctx.strokeStyle = "rgba(15,23,42,0.16)"; ctx.lineWidth = 0.8; ctx.setLineDash([3, 3]);
+        for (let km = 20; km <= 100; km += 20) { ctx.beginPath(); ctx.moveTo(xKm(km), pad.t); ctx.lineTo(xKm(km), pad.t + ph); ctx.stroke(); }
+        for (let z = 10; z <= 40; z += 10) { ctx.beginPath(); ctx.moveTo(pad.l, yZ(z)); ctx.lineTo(pad.l + pw, yZ(z)); ctx.stroke(); }
+        ctx.setLineDash([]);
+
+        ctx.strokeStyle = "#b91c1c"; ctx.lineWidth = 2.6; ctx.setLineDash([7, 5]);
+        ctx.beginPath();
+        for (let km = 0; km <= 120; km += 2) {
+          const x = xKm(km), y = yZ(zLower(km));
+          if (km === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke(); ctx.setLineDash([]);
+
+        ctx.strokeStyle = "#111827"; ctx.lineWidth = 2.4;
+        if (useDynamicTransect) {
+          // Clean schematic seismic fault zone through the focused region
+          ctx.beginPath(); ctx.moveTo(xKm(46), yZ(2)); ctx.lineTo(xKm(68), yZ(Math.min(46, Math.max(28, focusedEq.depth + 14)))); ctx.stroke();
+          drawFaultArrow(ctx, xKm(46), yZ(2), xKm(68), yZ(Math.min(46, Math.max(28, focusedEq.depth + 14))), 1);
+          ctx.lineWidth = 1.5;
+          [[68, 7, 78, 22], [75, 8, 84, 21]].forEach(([a,za,b,zb]) => {
+            ctx.beginPath(); ctx.moveTo(xKm(a), yZ(za)); ctx.lineTo(xKm(b), yZ(zb)); ctx.stroke();
+          });
+        } else if (isEW) {
+          ctx.beginPath(); ctx.moveTo(xKm(26), yZ(1)); ctx.lineTo(xKm(46), yZ(44)); ctx.stroke();
+          drawFaultArrow(ctx, xKm(26), yZ(1), xKm(46), yZ(44), 1);
+          ctx.lineWidth = 1.6;
+          [[64, 9, 74, 22], [70, 9, 79, 21], [86, 1, 78, 19], [95, 1, 88, 17]].forEach(([a,za,b,zb]) => {
+            ctx.beginPath(); ctx.moveTo(xKm(a), yZ(za)); ctx.lineTo(xKm(b), yZ(zb)); ctx.stroke();
+          });
+        } else {
+          ctx.beginPath(); ctx.moveTo(xKm(42), yZ(1)); ctx.lineTo(xKm(55), yZ(36)); ctx.stroke();
+          drawFaultArrow(ctx, xKm(42), yZ(1), xKm(55), yZ(36), 1);
+          ctx.lineWidth = 1.6;
+          [[88, 1, 78, 22], [65, 6, 72, 19], [28, 2, 36, 18]].forEach(([a,za,b,zb]) => {
+            ctx.beginPath(); ctx.moveTo(xKm(a), yZ(za)); ctx.lineTo(xKm(b), yZ(zb)); ctx.stroke();
+          });
+        }
+
+        let plottedCount = 0;
+        const projKm = (e) => {
+          if (useDynamicTransect) {
+            return isEW
+              ? 60 + ((e.lon - focusedEq.lon) / 0.72) * 60
+              : 60 + ((e.lat - focusedEq.lat) / 0.54) * 60;
+          }
+          return isEW ? ((e.lon - 25.4) / 2.2) * 120 : ((e.lat - 38.2) / 1.7) * 120;
+        };
+        const inPerpCorridor = (e) => {
+          if (useDynamicTransect) {
+            return isEW
+              ? Math.abs(e.lat - focusedEq.lat) <= 0.55
+              : Math.abs(e.lon - focusedEq.lon) <= 0.65;
+          }
+          return isEW
+            ? (e.lat >= 38.4 && e.lat <= 39.8)
+            : (e.lon >= 25.5 && e.lon <= 27.3);
+        };
+        getEffectiveEvents().forEach(e => {
+          if (!inPerpCorridor(e)) return;
+          const kmPos = projKm(e);
+          if (kmPos < 0 || kmPos > 120 || e.depth > 49) return;
+          plottedCount++;
+          const c = evalCrust(e.lat, e.lon, e.depth);
+          const tCol = (c.vpvs - 1.60) / (1.95 - 1.60);
+          const r = Math.max(2.6, Math.min(7.5, (e.mag - 1.2) * 2.0));
+          ctx.fillStyle = plasmaColor(tCol); ctx.strokeStyle = "#111827"; ctx.lineWidth = 0.8;
+          ctx.beginPath(); ctx.arc(xKm(kmPos), yZ(e.depth), r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        });
+
+        // Highlight focused earthquake with bold gold star & callout on cross-section!
+        if (focusedEq) {
+          const fKm = Math.max(4, Math.min(116, projKm(focusedEq)));
+          const fZ = Math.min(48, focusedEq.depth);
+          const fx = xKm(fKm), fy = yZ(fZ);
+          ctx.strokeStyle = "#b45309"; ctx.lineWidth = 1.6; ctx.setLineDash([4, 3]);
+          ctx.beginPath(); ctx.moveTo(fx, yZ(0)); ctx.lineTo(fx, fy); ctx.stroke();
+          ctx.setLineDash([]);
+          drawCanvasStar(ctx, fx, fy, 10, "#facc15", "#78350f");
+          const fTxt = `★ M ${focusedEq.mag.toFixed(1)} • ${focusedEq.depth} km`;
+          ctx.font = "bold 11.5px Segoe UI";
+          const twF = ctx.measureText(fTxt).width + 12;
+          const bx = fx + 12 + twF > pad.l + pw ? fx - twF - 12 : fx + 12;
+          const by = Math.max(pad.t + 8, fy - 12);
+          ctx.fillStyle = "rgba(254,243,199,0.95)"; ctx.strokeStyle = "#b45309"; ctx.lineWidth = 1.3;
+          ctx.fillRect(bx, by, twF, 21); ctx.strokeRect(bx, by, twF, 21);
+          ctx.fillStyle = "#78350f"; ctx.fillText(fTxt, bx + 6, by + 14.5);
+        }
+
+        function drawTextHalo(txt, x, y, col = "#111827", font = "bold 12px Segoe UI", halo = "rgba(255,255,255,0.82)") {
+          ctx.font = font; ctx.lineWidth = 3.2; ctx.strokeStyle = halo;
+          ctx.strokeText(txt, x, y); ctx.fillStyle = col; ctx.fillText(txt, x, y);
+        }
+        if (useDynamicTransect) {
+          drawTextHalo(prov.l1, xKm(4), yZ(3.1), "#1e293b", "bold 11px Segoe UI");
+          drawTextHalo(prov.l2, xKm(4), yZ(8.0), "#1e293b", "bold 11.5px Segoe UI");
+          drawTextHalo("Άνω Κρυσταλλικός Φλοιός (Υπόβαθρο)", xKm(4), yZ(16.0), "#111827", "bold 12px Segoe UI");
+          drawTextHalo("Κάτω Φλοιός", xKm(7), yZ(mohoDepth - 5.5), "#f8fafc", "bold 12.5px Segoe UI", "rgba(15,23,42,0.75)");
+          drawTextHalo(`Ασυνέχεια Moho (~${mohoDepth} km)`, xKm(5), yZ(mohoDepth + 3.2), "#fecaca", "bold 12.5px Segoe UI", "rgba(69,10,10,0.85)");
+          drawTextHalo("Άνω Μανδύας", xKm(9), yZ(44.5), "#f8fafc", "bold 13px Segoe UI", "rgba(15,23,42,0.78)");
+          drawTextHalo(prov.faultMain, xKm(36), yZ(27), "#111827", "bold 10.5px Segoe UI");
+          drawTextHalo(prov.faultSec, xKm(72), yZ(17), "#111827", "bold 10px Segoe UI");
+        } else {
+          drawTextHalo("Νεογενή Ιζήματα & Ηφαιστειακά", xKm(6), yZ(2.8), "#1e293b", "bold 11px Segoe UI");
+          drawTextHalo("Οφιολιθικό Σύμπλεγμα & Μάρμαρα Λέσβου", xKm(6), yZ(7.5), "#1e293b", "bold 11.5px Segoe UI");
+          drawTextHalo("Άνω Κρυσταλλικός Φλοιός (Υπόβαθρο)", xKm(6), yZ(14.8), "#111827", "bold 12px Segoe UI");
+          drawTextHalo("Κάτω Φλοιός", xKm(9), yZ(24.5), "#f8fafc", "bold 12.5px Segoe UI", "rgba(15,23,42,0.75)");
+          drawTextHalo("Ασυνέχεια Moho (~30 km)", xKm(6), yZ(33.2), "#fecaca", "bold 12.5px Segoe UI", "rgba(69,10,10,0.85)");
+          drawTextHalo("Άνω Μανδύας", xKm(10), yZ(42.0), "#f8fafc", "bold 13px Segoe UI", "rgba(15,23,42,0.78)");
+          if (isEW) {
+            drawTextHalo("Ρήγμα Αγ. Παρασκευής / Τάφρου Β. Αιγαίου", xKm(28), yZ(27), "#111827", "bold 11px Segoe UI");
+            drawTextHalo("Κανονικά & ανάστροφα ρήγματα", xKm(67), yZ(16), "#111827", "bold 10.5px Segoe UI");
+          } else {
+            drawTextHalo("Νότιο Ρήγμα Πλωμαρίου (2017)", xKm(34), yZ(24), "#111827", "bold 11px Segoe UI");
+            drawTextHalo("Ρήγμα Κόλπου Αδραμυττίου", xKm(74), yZ(14), "#111827", "bold 10.5px Segoe UI");
+          }
+        }
+
+        ctx.fillStyle = "rgba(255,255,255,0.88)"; ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 1;
+        ctx.fillRect(pad.l + pw - 245, pad.t + ph - 26, 236, 20);
+        ctx.strokeRect(pad.l + pw - 245, pad.t + ph - 26, 236, 20);
+        ctx.fillStyle = "#0f172a"; ctx.font = "bold 10.5px Consolas";
+        ctx.fillText(`Υπόκεντρα στη ζώνη (±60 km): ${plottedCount}`, pad.l + pw - 238, pad.t + ph - 12);
+        ctx.restore();
+
+        ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 1.4; ctx.strokeRect(pad.l, pad.t, pw, ph);
+        ctx.fillStyle = "#0f172a"; ctx.font = "bold 12px Segoe UI";
+        if (useDynamicTransect) {
+          const leftEnd = isEW ? `${prov.westLbl} (${(focusedEq.lon - 0.72).toFixed(2)}°E)` : `Νότια (${(focusedEq.lat - 0.54).toFixed(2)}°N)`;
+          const rightEnd = isEW ? `${prov.eastLbl} (${(focusedEq.lon + 0.72).toFixed(2)}°E)` : `Βόρεια (${(focusedEq.lat + 0.54).toFixed(2)}°N)`;
+          ctx.fillText(leftEnd, pad.l, pad.t - 10);
+          ctx.textAlign = "right";
+          ctx.fillText(rightEnd, pad.l + pw, pad.t - 10);
+          ctx.textAlign = "center";
+          ctx.fillStyle = "#b45309"; ctx.font = "bold 11.5px Segoe UI";
+          ctx.fillText(`▼ Επίκεντρο: ${focusedEq.region} (${focusedEq.lat.toFixed(2)}°N, ${focusedEq.lon.toFixed(2)}°E)`, xKm(60), pad.t - 10);
+        } else {
+          ctx.fillText(isEW ? "Δυτικά (Β. Αιγαίο)" : "Νότια (Χίος)", pad.l, pad.t - 10);
+          ctx.textAlign = "right";
+          ctx.fillText(isEW ? "Ανατολικά (Μ. Ασία / Αϊβαλί)" : "Βόρεια (Αδραμύττιο)", pad.l + pw, pad.t - 10);
+          ctx.textAlign = "center";
+          if (isEW) {
+            ctx.font = "11px Segoe UI"; ctx.fillStyle = "#334155";
+            ctx.fillText("Αιγαίο Πέλαγος", xKm(13), yZ(-1.8));
+            ctx.fillText("Σίγρι", xKm(36), yZ(-2.2));
+            ctx.fillText("Κόλπος Καλλονής", xKm(50), yZ(-1.6));
+            ctx.fillText("Όλυμπος (968 m)", xKm(67), yZ(-4.6));
+            ctx.fillText("Στενό Μυτιλήνης", xKm(91), yZ(-1.5));
+            const pxP = xKm(80), pyP = yZ(surfProfile(80));
+            ctx.fillStyle = "#dc2626"; ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.moveTo(pxP, pyP - 10); ctx.lineTo(pxP - 7, pyP + 2); ctx.lineTo(pxP + 7, pyP + 2); ctx.closePath();
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "#0f172a"; ctx.font = "bold 11.5px Segoe UI";
+            ctx.fillText(`${st.code} (Μυτιλήνη)`, pxP, pyP + 15);
+          } else {
+            ctx.font = "11px Segoe UI"; ctx.fillStyle = "#334155";
+            ctx.fillText("Χίος", xKm(11), yZ(-2.2));
+            ctx.fillText("Πλωμάρι", xKm(49), yZ(-2.0));
+            ctx.fillText("Λέσβος", xKm(66), yZ(-2.8));
+            ctx.fillText("Κόλπος Αδραμυττίου", xKm(95), yZ(-1.6));
+            const pxP = xKm(68), pyP = yZ(surfProfile(68));
+            ctx.fillStyle = "#dc2626"; ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.moveTo(pxP, pyP - 10); ctx.lineTo(pxP - 7, pyP + 2); ctx.lineTo(pxP + 7, pyP + 2); ctx.closePath();
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "#0f172a"; ctx.font = "bold 11.5px Segoe UI";
+            ctx.fillText(`${st.code} (Μυτιλήνη)`, pxP, pyP + 15);
+          }
+        }
+
+        ctx.textAlign = "right"; ctx.fillStyle = "#0f172a"; ctx.font = "11.5px Consolas";
+        [0, 10, 20, 30, 40, 50].forEach(z => ctx.fillText(String(z), pad.l - 8, yZ(z) + 4));
+        ctx.save(); ctx.translate(18, pad.t + ph / 2); ctx.rotate(-Math.PI / 2);
+        ctx.textAlign = "center"; ctx.font = "bold 12px Segoe UI"; ctx.fillText("Βάθος (km)", 0, 0); ctx.restore();
+
+        ctx.textAlign = "center"; ctx.font = "11.5px Consolas";
+        for (let km = 0; km <= 120; km += 20) ctx.fillText(String(km), xKm(km), pad.t + ph + 16);
+        ctx.font = "bold 12px Segoe UI"; ctx.fillText("Απόσταση κατά μήκος διατομής (km)", pad.l + pw / 2, pad.t + ph + 33);
+
+        const cbX = pad.l + pw + 18, cbW = 16;
+        for (let i = 0; i < ph; i++) { ctx.fillStyle = plasmaColor(1 - i / ph); ctx.fillRect(cbX, pad.t + i, cbW, 1.5); }
+        ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 1; ctx.strokeRect(cbX, pad.t, cbW, ph);
+        ctx.textAlign = "left"; ctx.fillStyle = "#0f172a"; ctx.font = "10.5px Consolas";
+        [1.95, 1.85, 1.75, 1.65, 1.60].forEach(v => {
+          const yy = pad.t + (1 - (v - 1.60) / 0.35) * ph;
+          ctx.fillText(v.toFixed(2), cbX + cbW + 5, yy + 3.5);
+        });
+        ctx.save(); ctx.translate(w - 14, pad.t + ph / 2); ctx.rotate(-Math.PI / 2);
+        ctx.textAlign = "center"; ctx.font = "bold 11px Segoe UI"; ctx.fillText("Λόγος Vp/Vs (Υπόκεντρα)", 0, 0); ctx.restore();
+
+        const legY = h - 38;
+        ctx.fillStyle = "#f8fafc"; ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 1;
+        ctx.fillRect(pad.l, legY, pw, 30); ctx.strokeRect(pad.l, legY, pw, 30);
+        const items = [
+          { col: "#fde047", txt: useDynamicTransect ? prov.leg1 : "Νεογενή / Ηφαιστειακά" },
+          { col: "#fb923c", txt: useDynamicTransect ? prov.leg2 : "Οφιόλιθοι / Μάρμαρα" },
+          { col: "#c4a484", txt: "Άνω Φλοιός" },
+          { col: "#6b635b", txt: "Κάτω Φλοιός" },
+          { col: "#b91c1c", txt: `Ασυνέχεια Moho (~${mohoDepth} km)`, line: true },
+          { col: "#111827", txt: "Ενεργά Ρήγματα", line: true },
+        ];
+        let lx = pad.l + 10;
+        ctx.textAlign = "left"; ctx.font = "11px Segoe UI";
+        items.forEach(it => {
+          if (it.line) {
+            ctx.strokeStyle = it.col; ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.moveTo(lx, legY + 15); ctx.lineTo(lx + 18, legY + 15); ctx.stroke();
+          } else {
+            ctx.fillStyle = it.col; ctx.strokeStyle = "#334155"; ctx.lineWidth = 0.8;
+            ctx.fillRect(lx, legY + 9, 16, 12); ctx.strokeRect(lx, legY + 9, 16, 12);
+          }
+          ctx.fillStyle = "#0f172a"; ctx.fillText(it.txt, lx + 22, legY + 19);
+          lx += ctx.measureText(it.txt).width + 38;
+        });
+
+        const p1 = setupPlot("geoCvProf1D");
+        const c1 = p1.ctx, w1 = p1.w, h1 = p1.h;
+        c1.fillStyle = "#ffffff"; c1.fillRect(0, 0, w1, h1);
+        const pd = { l: 56, r: 24, t: 34, b: 36 }, iw = w1 - pd.l - pd.r, ih = h1 - pd.t - pd.b;
+        const xV = v => pd.l + ((v - 1.5) / 7.0) * iw, yZ1 = z => pd.t + (z / 50) * ih;
+        c1.strokeStyle = "#e2e8f0"; c1.lineWidth = 1;
+        [2, 3, 4, 5, 6, 7, 8].forEach(v => {
+          c1.beginPath(); c1.moveTo(xV(v), pd.t); c1.lineTo(xV(v), pd.t + ih); c1.stroke();
+          c1.fillStyle = "#334155"; c1.font = "11px Consolas"; c1.fillText(`${v} km/s`, xV(v) - 16, h1 - 12);
+        });
+        [0, 10, 20, 30, 40, 50].forEach(z => {
+          c1.beginPath(); c1.moveTo(pd.l, yZ1(z)); c1.lineTo(pd.l + iw, yZ1(z)); c1.stroke();
+          c1.fillStyle = "#334155"; c1.fillText(`${z} km`, 10, yZ1(z) + 4);
+        });
+        c1.strokeStyle = "#b91c1c"; c1.lineWidth = 1.6; c1.setLineDash([6, 4]);
+        c1.beginPath(); c1.moveTo(pd.l, yZ1(mohoDepth)); c1.lineTo(pd.l + iw, yZ1(mohoDepth)); c1.stroke();
+        c1.setLineDash([]);
+        const activeLayers = CRUST_LAYERS.map((ly, i) => {
+          if (i === 2) return { ...ly, zBot: mohoDepth };
+          if (i === 3) return { ...ly, zTop: mohoDepth };
+          return ly;
+        });
+        const stepCurve = (k, col) => {
+          c1.strokeStyle = col; c1.lineWidth = 3; c1.beginPath();
+          activeLayers.forEach((ly, i) => {
+            if (i === 0) c1.moveTo(xV(ly[k]), yZ1(ly.zTop)); else c1.lineTo(xV(ly[k]), yZ1(ly.zTop));
+            c1.lineTo(xV(ly[k]), yZ1(ly.zBot));
+          });
+          c1.stroke();
+        };
+        stepCurve("vp", "#0284c7");
+        stepCurve("vs", "#ea580c");
+        if (focusedEq) {
+          const fz = Math.min(49, focusedEq.depth);
+          const fc = evalCrust(focusedEq.lat, focusedEq.lon, fz);
+          c1.strokeStyle = "#d97706"; c1.lineWidth = 2.0; c1.setLineDash([5, 3]);
+          c1.beginPath(); c1.moveTo(pd.l, yZ1(fz)); c1.lineTo(pd.l + iw, yZ1(fz)); c1.stroke();
+          c1.setLineDash([]);
+          drawCanvasStar(c1, xV(fc.vp), yZ1(fz), 7, "#facc15", "#78350f");
+          drawCanvasStar(c1, xV(fc.vs), yZ1(fz), 7, "#facc15", "#78350f");
+          c1.fillStyle = "#92400e"; c1.font = "bold 11px Segoe UI";
+          c1.fillText(`★ Υπόκεντρο ${focusedEq.depth} km (Vp=${fc.vp.toFixed(2)}, Vs=${fc.vs.toFixed(2)} km/s)`, pd.l + 8, Math.max(pd.t + 14, yZ1(fz) - 6));
+        }
+        c1.strokeStyle = "#0f172a"; c1.lineWidth = 1.2; c1.strokeRect(pd.l, pd.t, iw, ih);
+        c1.fillStyle = "#0284c7"; c1.font = "bold 12px Segoe UI"; c1.fillText("━━ Vp (Επιμήκη κύματα, km/s)", pd.l + 8, 22);
+        c1.fillStyle = "#ea580c"; c1.fillText("━━ Vs (Εγκάρσια κύματα, km/s)", pd.l + 220, 22);
+        c1.fillStyle = "#b91c1c"; c1.fillText(`--- Ασυνέχεια Moho (${mohoDepth} km)`, pd.l + 440, 22);
+      }
+
+      // SUB 5: HISTORICAL SEISMICITY (PAN-HELLENIC 1856–2023 + PROXIMITY SORT WHEN FOCUSED!)
+      function renderHistoric() {
+        const st = getStation();
+        const minM = parseFloat(document.getElementById("geoHistMagFilter").value);
+        document.getElementById("geoHistMagLbl").textContent = `M ≥ ${minM.toFixed(1)}`;
+        const scopeSel = document.getElementById("geoHistScope");
+        const scope = (scopeSel && scopeSel.value) || "all";
+
+        const titleEl = document.getElementById("geoHistTitle");
+        if (titleEl) {
+          titleEl.textContent = focusedEq
+            ? `🏛️ Ιστορική Σεισμικότητα κοντά σε: ${focusedEq.region} (ταξινόμηση κατά απόσταση)`
+            : (scope === "lesvos"
+                ? "🏛️ Ιστορική Σεισμικότητα Λέσβου & ΒΑ Αιγαίου (1867–2023)"
+                : "🏛️ Ιστορική Σεισμικότητα Ελλάδας & Λέσβου (1856–2023)");
+        }
+
+        let list = HISTORIC_QUAKES.filter(q => q.mag >= minM && (scope === "all" || q.zone === "lesvos"));
+        if (focusedEq) {
+          list = list
+            .map(q => ({ ...q, distToFoc: havKm(focusedEq.lat, focusedEq.lon, q.lat, q.lon) }))
+            .sort((a, b) => a.distToFoc - b.distToFoc);
+        }
+
+        if (!mapHistoric) {
+          mapHistoric = createRealMap("geoMapHistoric", [38.5, 24.0], 6);
+          historicLayer = L.layerGroup().addTo(mapHistoric);
+        }
+        mapHistoric.invalidateSize();
+        historicLayer.clearLayers();
+        historicMarkers = {};
+
+        L.circleMarker([st.lat, st.lon], { radius: 6, color: "#fff", weight: 2, fillColor: "#0284c7", fillOpacity: 1 })
+          .bindPopup(`<strong>📡 Σταθμός ${st.code}</strong><br>Μυτιλήνη`, { maxWidth: 165 }).addTo(historicLayer);
+
+        list.forEach(q => {
+          const col = q.mag >= 7.0 ? "#ef4444" : q.mag >= 6.5 ? "#f97316" : "#facc15";
+          const distLine = q.distToFoc != null
+            ? `<div style="color:#0369a1;font-size:0.72rem;font-weight:700;margin-top:2px">Απόσταση από ★ επίκεντρο: ${q.distToFoc} km</div>`
+            : "";
+          const mk = L.circleMarker([q.lat, q.lon], {
+            radius: Math.max(6.0, (q.mag - 4.4) * 4.4), color: "#ffffff", weight: 1.8, fillColor: col, fillOpacity: 0.9,
+          })
+            .bindTooltip(`${q.year} • M ${q.mag} ${q.name}`, { direction: "top" })
+            .bindPopup(
+              `<div style="font-weight:800;color:#c2410c;font-size:0.86rem">${q.year} • M ${q.mag}</div>` +
+              `<div style="font-weight:700;color:#0f172a">${q.name}</div>` +
+              `<div style="color:#475569;font-size:0.72rem;margin-bottom:3px">${q.date}</div>` +
+              `<div style="color:#334155">${q.desc}</div>${distLine}`,
+              { maxWidth: 225 }
+            )
+            .addTo(historicLayer);
+          historicMarkers[q.id] = mk;
+        });
+
+        if (focusedEq) {
+          let nearestH = null, minD = 1e9;
+          HISTORIC_QUAKES.forEach(hq => {
+            const d = havKm(focusedEq.lat, focusedEq.lon, hq.lat, hq.lon);
+            if (d < minD) { minD = d; nearestH = hq; }
+          });
+          addPulsingEpicenter(historicLayer, focusedEq.lat, focusedEq.lon);
+          const fHistMk = L.marker([focusedEq.lat, focusedEq.lon], { icon: makeGoldStarIcon(28), zIndexOffset: 900 })
+            .bindPopup(
+              `<div style="font-weight:800;color:#b45309">★ Επιλεγμένος Σεισμός • M ${focusedEq.mag}</div>` +
+              `<div style="font-weight:700;color:#0f172a">${focusedEq.region}</div>` +
+              `<div style="color:#475569;font-size:0.74rem">Βάθος: ${focusedEq.depth} km</div>` +
+              (nearestH && minD <= 350
+                ? `<div style="margin-top:4px;color:#0369a1;font-size:0.74rem">Πλησιέστερος ιστορικός: <strong>${nearestH.year} ${nearestH.name} (M ${nearestH.mag})</strong> σε <strong>${minD} km</strong></div>`
+                : `<div style="margin-top:4px;color:#64748b;font-size:0.73rem">Εκτός ελληνικού ιστορικού καταλόγου (1856–2023).</div>`),
+              { maxWidth: 235 }
+            )
+            .addTo(historicLayer);
+          mapHistoric.setView([focusedEq.lat, focusedEq.lon], 7, { animate: true });
+          setTimeout(() => { try { fHistMk.openPopup(); } catch (_) {} }, 180);
+        } else if (scope === "lesvos") {
+          mapHistoric.setView([39.05, 26.05], 8, { animate: true });
+        } else {
+          mapHistoric.setView([38.45, 23.85], 6, { animate: true });
+        }
+
+        document.getElementById("geoHistList").innerHTML = list.map(q => `
+          <div class="geo-hist-item" onclick="GeoLab.focusHistoric('${q.id}', ${q.lat}, ${q.lon}, this)">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+              <strong style="font-size:0.83rem;color:#f8fafc">${q.name}</strong>
+              <span class="geo-mag-tag">M ${q.mag}</span>
+            </div>
+            <div style="font-size:0.74rem;color:#38bdf8;margin-top:1px">
+              ${q.date}${q.distToFoc != null ? ` • <strong style="color:#fde68a">${q.distToFoc} km από ★</strong>` : ""}
+            </div>
+            <div style="font-size:0.76rem;color:#94a3b8;margin-top:3px">${q.desc}</div>
+          </div>`).join("");
+      }
+
+      function focusHistoric(id, lat, lon, el) {
+        document.querySelectorAll(".geo-hist-item").forEach(x => x.classList.remove("active"));
+        if (el) el.classList.add("active");
+        if (mapHistoric) {
+          mapHistoric.setView([lat, lon], 8, { animate: true });
+          if (historicMarkers[id]) historicMarkers[id].openPopup();
+        }
+      }
+
+      // SUB 6: ADVANCED STATISTICS
+      function drawStats() {
+        const { ctx, w, h } = setupPlot("geoCvWeekly");
+        ctx.fillStyle = "#070d19"; ctx.fillRect(0, 0, w, h);
+        const pad = { l: 44, r: 16, t: 22, b: 34 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+        const byWeek = {};
+        catalogEvents.forEach(e => {
+          const d = new Date(e.ts);
+          const key = `${String(d.getUTCDate()).padStart(2, "0")}/${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+          const wk = Math.floor(e.ts / (7 * 86400 * 1000));
+          if (!byWeek[wk]) byWeek[wk] = { label: key, count: 0 };
+          byWeek[wk].count++;
+        });
+        const wks = Object.keys(byWeek).sort().map(k => byWeek[k]);
+        if (wks.length) {
+          const maxC = Math.max(1, ...wks.map(x => x.count)), slot = pw / wks.length;
+          wks.forEach((wk, i) => {
+            const bh = (wk.count / maxC) * (ph - 10), bw = Math.max(8, slot * 0.62);
+            const x = pad.l + i * slot + (slot - bw) / 2;
+            ctx.fillStyle = i === wks.length - 1 ? "#fb923c" : "#38bdf8";
+            ctx.fillRect(x, pad.t + ph - bh, bw, bh);
+            ctx.fillStyle = "#e2e8f0"; ctx.font = "11px Consolas"; ctx.textAlign = "center";
+            ctx.fillText(String(wk.count), x + bw / 2, pad.t + ph - bh - 5);
+            ctx.fillStyle = "#94a3b8"; ctx.fillText(wk.label, x + bw / 2, h - 12);
+          });
+          ctx.textAlign = "left";
+        }
+
+        const g = setupPlot("geoCvGR");
+        const gc = g.ctx, gw = g.w, gh = g.h;
+        gc.fillStyle = "#070d19"; gc.fillRect(0, 0, gw, gh);
+        const gpw = gw - pad.l - pad.r, gph = gh - pad.t - pad.b;
+        if (catalogEvents.length >= 5) {
+          const mags = catalogEvents.map(e => e.mag);
+          const mMin = Math.min(...mags), mMax = Math.max(...mags);
+          const mMean = mags.reduce((a, b) => a + b, 0) / mags.length;
+          const bVal = mMean > mMin + 0.05 ? 0.4343 / (mMean - (mMin - 0.05)) : 1.0;
+          document.getElementById("geoGrReadout").textContent = `b ≈ ${bVal.toFixed(2)} (N=${mags.length})`;
+
+          const bins = [];
+          for (let m = Math.floor(mMin * 5) / 5; m <= mMax + 0.01; m += 0.3) {
+            const cnt = mags.filter(x => x >= m).length;
+            if (cnt > 0) bins.push({ m, y: Math.log10(cnt) });
+          }
+          const maxY = Math.max(2, ...bins.map(p => p.y));
+          const xM = mv => pad.l + ((mv - mMin) / Math.max(0.5, mMax - mMin + 0.3)) * gpw;
+          const yL = lv => pad.t + gph - (lv / maxY) * gph;
+          gc.strokeStyle = "#16243d";
+          for (let lv = 0; lv <= Math.ceil(maxY); lv++) {
+            gc.beginPath(); gc.moveTo(pad.l, yL(lv)); gc.lineTo(pad.l + gpw, yL(lv)); gc.stroke();
+            gc.fillStyle = "#94a3b8"; gc.font = "11px Consolas"; gc.fillText(`10^${lv}`, 6, yL(lv) + 4);
+          }
+          bins.forEach(p => {
+            gc.fillStyle = "#38bdf8"; gc.beginPath(); gc.arc(xM(p.m), yL(p.y), 4.5, 0, Math.PI * 2); gc.fill();
+          });
+          if (focusedEq) {
+            const fx = Math.max(pad.l + 4, Math.min(pad.l + gpw - 4, xM(focusedEq.mag)));
+            gc.strokeStyle = "#facc15"; gc.lineWidth = 1.8; gc.setLineDash([4, 3]);
+            gc.beginPath(); gc.moveTo(fx, pad.t); gc.lineTo(fx, pad.t + gph); gc.stroke();
+            gc.setLineDash([]);
+            const cntF = Math.max(1, mags.filter(x => x >= focusedEq.mag).length);
+            const fy = yL(Math.log10(cntF));
+            drawCanvasStar(gc, fx, fy, 8, "#facc15", "#78350f");
+            gc.fillStyle = "#fde68a"; gc.font = "bold 11px Segoe UI";
+            gc.fillText(`★ M ${focusedEq.mag.toFixed(1)}`, fx > pad.l + gpw - 70 ? fx - 62 : fx + 8, Math.max(pad.t + 14, fy - 8));
+          }
+        }
+      }
+
+      function redrawActiveSub() {
+        if (activeSub === "energy") renderEnergy();
+        else if (activeSub === "tomo") redrawTomo();
+        else if (activeSub === "sec3d") draw3D();
+        else if (activeSub === "crust") drawCrust();
+        else if (activeSub === "historic") renderHistoric();
+        else if (activeSub === "stats") drawStats();
+      }
+
+      function switchSubTab(sub, btn) {
+        activeSub = sub;
+        document.querySelectorAll("#geoSubTabs .geo-tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+        document.querySelectorAll("#tab-geophysics .geo-sub-panel").forEach(p => p.classList.toggle("active", p.id === "geo-panel-" + sub));
+        setTimeout(redrawActiveSub, 50);
+      }
+
+      function onTabOpen() {
+        if (!hasLoadedOnce) loadCatalog();
+        else redrawActiveSub();
+      }
+
+      function set3DScope(sc) {
+        scope3D = sc;
+        const bf = document.getElementById("geoBtn3DFocus");
+        if (bf) bf.classList.toggle("active", sc === "focused");
+        document.getElementById("geoBtn3DLocal").classList.toggle("active", sc === "lesvos");
+        document.getElementById("geoBtn3DWide").classList.toggle("active", sc === "aegean");
+        draw3D();
+      }
+
+      function focusEvent(eq, sourceTab = "emsc") {
+        focusSourceTab = sourceTab || "emsc";
+        const st = getStation();
+        const lat = Number(eq.lat != null ? eq.lat : eq.latitude);
+        const lon = Number(eq.lon != null ? eq.lon : eq.longitude);
+        if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
+        const depth = Math.max(1, Number(eq.depth != null ? eq.depth : eq.depth_km) || 10);
+        const mag = Number(eq.mag != null ? eq.mag : eq.magnitude) || 2.5;
+        const origin = eq.origin_utc || "";
+        focusedEq = {
+          lat, lon, depth, mag,
+          region: eq.region || "Αιγαίο",
+          origin_utc: origin,
+          ts: Date.parse(origin) || Date.now(),
+          dist: Number(eq.dist != null ? eq.dist : eq.distance_km) || havKm(st.lat, st.lon, lat, lon),
+          source: eq.source || "EMSC",
+          url: eq.url || "",
+        };
+        // Auto-sync Tomography depth slider to earthquake's focal depth!
+        const slider = document.getElementById("geoTomoDepthSlider");
+        if (slider) {
+          slider.value = String(Math.max(2, Math.min(36, Math.round(depth))));
+        }
+        // Auto-switch 3D scope to dynamic focused cube around this earthquake!
+        scope3D = "focused";
+        const bf = document.getElementById("geoBtn3DFocus");
+        if (bf) { bf.style.display = "inline-block"; bf.classList.add("active"); }
+        document.getElementById("geoBtn3DLocal").classList.remove("active");
+        document.getElementById("geoBtn3DWide").classList.remove("active");
+
+        // Auto-sync Historical filter to "all Greece" when focusing an earthquake outside Lesvos
+        const hScope = document.getElementById("geoHistScope");
+        if (hScope && !(lon >= 25.4 && lon <= 27.6 && lat >= 38.2 && lat <= 39.9)) {
+          hScope.value = "all";
+        }
+        renderFocusBanner();
+        // If Tomography map already exists, pan to focused earthquake immediately
+        if (mapTomo) mapTomo.setView([lat, lon], 9, { animate: true });
+
+        if (!hasLoadedOnce) loadCatalog();
+        else redrawActiveSub();
+      }
+
+      function clearFocus() {
+        focusedEq = null;
+        if (scope3D === "focused") {
+          scope3D = "lesvos";
+          const bf = document.getElementById("geoBtn3DFocus");
+          if (bf) bf.classList.remove("active");
+          const bl = document.getElementById("geoBtn3DLocal");
+          const bw = document.getElementById("geoBtn3DWide");
+          if (bl) bl.classList.add("active");
+          if (bw) bw.classList.remove("active");
+        }
+        const st = getStation();
+        if (mapEnergy) mapEnergy.setView([st.lat - 0.1, st.lon - 0.35], 7, { animate: true });
+        if (mapTomo) {
+          mapTomo._lastFocusedKey = null;
+          mapTomo.setView([st.lat - 0.05, st.lon - 0.3], 8, { animate: true });
+        }
+        renderFocusBanner();
+        redrawActiveSub();
+      }
+
+      function returnToSourceTab() {
+        const target = focusSourceTab || "emsc";
+        clearFocus();
+        const navBtn = document.querySelector(`nav button[data-tab="${target}"]`);
+        switchTab(target, navBtn);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      return {
+        onTabOpen,
+        loadCatalog,
+        switchBasemaps,
+        switchSubTab,
+        setTomoLayer,
+        redrawTomo,
+        set3DScope,
+        focusEvent,
+        clearFocus,
+        returnToSourceTab,
+        toggle3DSat(btn) { show3DSat = !show3DSat; btn.classList.toggle("active", show3DSat); draw3D(); },
+        reset3D(y, p, z) { yaw = y; pitch = p; zoom3D = z; draw3D(); },
+        toggleSpin3D(btn) { autoSpin = !autoSpin; btn.classList.toggle("active", autoSpin); },
+        setSecDir(dir) {
+          secDir = dir;
+          document.getElementById("geoBtnSecEW").classList.toggle("active", dir === "EW");
+          document.getElementById("geoBtnSecNS").classList.toggle("active", dir === "NS");
+          drawCrust();
+        },
+        renderHistoric,
+        focusHistoric,
+        onResize: redrawActiveSub,
+      };
+    })();
+
+    function openEmscInGeoLab(idx) {
+      const evs = (lastEmscData && lastEmscData.events) || [];
+      const e = evs[idx];
+      if (!e) return;
+      const fromTab = document.getElementById("tab-stats").classList.contains("active") ? "stats" : "emsc";
+      const navBtn = document.querySelector('nav button[data-tab="geophysics"]');
+      switchTab("geophysics", navBtn);
+      setTimeout(() => {
+        GeoLab.focusEvent(e, fromTab);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }, 90);
+    }
+
+    function openCurrentEventInGeoLab() {
+      if (!currentEvent || !currentEvent.emsc_match) return;
+      const m = currentEvent.emsc_match;
+      const navBtn = document.querySelector('nav button[data-tab="geophysics"]');
+      switchTab("geophysics", navBtn);
+      setTimeout(() => {
+        GeoLab.focusEvent(m, "events");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }, 90);
+    }
 
     detectRuntimeAndBoot();
   </script>
