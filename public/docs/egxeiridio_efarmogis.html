@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Εγχειρίδιο Χρήσης Εφαρμογής — Πλήρης Εικονογραφημένος Οδηγός PROT Seismograph Suite v2.6.1</title>
+  <title>Εγχειρίδιο Χρήσης Εφαρμογής — Πλήρης Εικονογραφημένος Οδηγός PROT Seismograph Suite v2.7.1</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
@@ -47,7 +47,7 @@
     .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .search-box {
       background: #172338; color: #f8fafc; border: 1px solid #334155;
-      border-radius: 8px; padding: 6px 11px; font-size: 0.85rem; width: 225px; outline: none;
+      border-radius: 8px; padding: 6px 11px; font-size: 0.85rem; width: 265px; outline: none;
     }
     .search-box:focus { border-color: #38bdf8; }
     .topbar a, .topbar button {
@@ -234,10 +234,10 @@
     <div class="topbar-brand">
       <strong>📘 Πλήρης Οδηγός Χρήσης</strong>
       <span>PROT Seismograph Suite</span>
-      <span class="ver-pill" id="topVer">v2.6.0</span>
+      <span class="ver-pill" id="topVer">v2.7.1</span>
     </div>
     <div class="topbar-actions">
-      <input type="search" id="guideSearch" class="search-box" placeholder="🔍 Αναζήτηση (π.χ. Κρήτη, iPad, WAV)..." oninput="filterGuide(this.value)" />
+      <input type="search" id="guideSearch" class="search-box" placeholder="🔍 Αναζήτηση (Κρήτη, iPad, 3D, WAV)..." oninput="filterGuide(this.value)" />
       <a href="/">← Επιστροφή στην Εφαρμογή</a>
       <a href="/docs/egxeiridio_ypologismon.html">📖 Εγχειρίδιο Υπολογισμών</a>
       <button class="primary" onclick="window.print()">🖨️ Εκτύπωση / PDF</button>
@@ -253,16 +253,17 @@
       <a href="#ch-3">3. Συμβάντα, P/S, Ήχος WAV &amp; Βαθμονόμηση</a>
       <a href="#ch-4">4. Τριγωνισμός (59 Σταθμοί), Ρίχτερ &amp; Τσουνάμι</a>
       <a href="#ch-5">5. Επίσημοι Σεισμοί (EMSC) &amp; Ρήγματα</a>
-      <a href="#ch-6">6. Στατιστικά, Welch PSD &amp; MiniSEED</a>
-      <a href="#ch-7">7. Αρχείο &amp; Κοπή (jAmaSeis)</a>
-      <a href="#ch-8">8. Οθόνη Τάξης &amp; Τηλεματική (Kiosk)</a>
-      <a href="#ch-9">9. Ρυθμίσεις, Cloud, Email &amp; Facebook</a>
-      <a href="#ch-10">10. iPad, Tailscale &amp; Λειτουργία 24/7</a>
-      <a href="#ch-11">11. Επίλυση Προβλημάτων</a>
-      <a href="#ch-12">12. Ζωντανός Οδηγός &amp; Changelog</a>
+      <a href="#ch-6">6. Εργαστήριο Γεωφυσικής &amp; 3D Φλοιός</a>
+      <a href="#ch-7">7. Στατιστικά, Αισθητοί &amp; MiniSEED</a>
+      <a href="#ch-8">8. Αρχείο &amp; Κοπή (jAmaSeis)</a>
+      <a href="#ch-9">9. Οθόνη Τάξης &amp; Τηλεματική (Kiosk)</a>
+      <a href="#ch-10">10. Ρυθμίσεις, Cloud, Email &amp; Facebook</a>
+      <a href="#ch-11">11. iPad, Tailscale &amp; Λειτουργία 24/7</a>
+      <a href="#ch-12">12. Επίλυση Προβλημάτων</a>
+      <a href="#ch-13">13. Ζωντανός Οδηγός &amp; Changelog</a>
       <div class="toc-meta">
-        <strong>Έκδοση:</strong> <span id="tocVer">v2.6.0</span><br />
-        <strong>Ενημέρωση:</strong> <span id="tocDate">30/12/2026</span><br />
+        <strong>Έκδοση:</strong> <span id="tocVer">v2.7.1</span><br />
+        <strong>Ενημέρωση:</strong> <span id="tocDate">01/01/2027</span><br />
         💡 <em>Κάντε κλικ σε οποιαδήποτε εικόνα για μεγέθυνση.</em>
       </div>
     </aside>
@@ -271,7 +272,7 @@
     <main class="page">
       <div class="cover">
         <div class="cover-badges">
-          <span class="ver-pill">Έκδοση v2.6.0</span>
+          <span class="ver-pill">Έκδοση v2.7.1</span>
           <span class="tag green">Πραγματικός Σταθμός COM3 • 50 SPS</span>
           <span class="tag">59 Σταθμοί EIDA / IRIS / jAmaSeis</span>
           <span class="tag amber">Ζωντανός Οδηγός (Αναπροσαρμόζεται αυτόματα)</span>
@@ -293,7 +294,7 @@
         </p>
         <ul>
           <li>Αυτόματη ανίχνευση σεισμών (STA/LTA), ακριβή χρονισμό <strong>NTP (±5–20 ms)</strong> και φυσικό φίλτρο ταυτοποίησης <strong>EMSC/USGS</strong>.</li>
-          <li>Επιστημονική ανάλυση επιπέδου αστεροσκοπείου: <strong>Maeda AIC P/S</strong>, <strong>FFT</strong>, <strong>Φασματογράφημα dB</strong>, <strong>Welch PSD</strong>, <strong>Τριγωνισμός με 59 σταθμούς EIDA/IRIS/jAmaSeis</strong>, <strong>Ισοσεισμικές Καμπύλες EMS-98</strong>, <strong>16 Ενεργά Ρήγματα Αιγαίου</strong>, <strong>Στουντιακός Ήχος `.WAV`</strong> και <strong>Κοπή 24ώρου Αρχείου 50 SPS</strong> (όπως στο jAmaSeis).</li>
+          <li>Επιστημονική ανάλυση επιπέδου αστεροσκοπείου: <strong>Maeda AIC P/S</strong>, <strong>FFT</strong>, <strong>Φασματογράφημα dB</strong>, <strong>Welch PSD</strong>, <strong>Τριγωνισμός με 59 σταθμούς EIDA/IRIS/jAmaSeis</strong>, <strong>Ισοσεισμικές Καμπύλες EMS-98</strong>, <strong>16 Ενεργά Ρήγματα Αιγαίου</strong>, <strong>Εργαστήριο Γεωφυσικής &amp; 3D Φλοιού</strong>, <strong>Στουντιακός Ήχος <code>.WAV</code></strong> και <strong>Κοπή 24ώρου Αρχείου 50 SPS</strong> (όπως στο jAmaSeis).</li>
           <li>Δημόσια προβολή στο <strong>Netlify</strong> (<a href="https://seismografos-1progym-myt.netlify.app" target="_blank">seismografos-1progym-myt.netlify.app</a>), <strong>Οθόνη Τάξης &amp; Τηλεματικής</strong> (<code>/kiosk.html</code>), ειδοποιήσεις 2 σταδίων σε <strong>Email</strong> &amp; <strong>Σελίδα Facebook</strong> και πλήρη χειρισμό αφής από <strong>iPad</strong> μέσω Tailscale.</li>
         </ul>
 
@@ -473,9 +474,34 @@
         </div>
       </section>
 
-      <!-- CHAPTER 6 -->
+      <!-- CHAPTER 6: GEOPHYSICS LAB (v2.7.0) -->
       <section class="chapter" id="ch-6">
-        <h2><span class="ch-num">6</span> Στατιστικά Σεισμικότητας, Welch PSD &amp; 24ωρο Αρχείο MiniSEED</h2>
+        <h2><span class="ch-num">6</span> Εργαστήριο Γεωφυσικής, Ενέργειας &amp; Φλοιού ΒΑ Αιγαίου</h2>
+        <p>
+          Η νέα καρτέλα <strong>🧭 Εργαστήριο Γεωφυσικής</strong> (διαθέσιμη τόσο τοπικά όσο και στη δημόσια σελίδα Netlify &amp; iPad) συγκεντρώνει <strong>6 προχωρημένα εργαλεία γεωφυσικής</strong> με ζωντανούς σεισμούς EMSC (30 ημ. / 60 ημ. / 6 μήνες) και <strong>4 ελεύθερους χάρτες Esri</strong> (<em>Τοπογραφικός, Δορυφορικός + Τοπωνύμια, Κλασικός, Σκούρος Παρατηρητηρίου</em>):
+        </p>
+        <ul>
+          <li><strong>💥 Απελευθέρωση Ενέργειας &amp; Καμπύλη Benioff:</strong> Υπολογίζει τη συνολική Σεισμική Ροπή (<code>M₀</code>), το Ισοδύναμο Μέγεθος (<code>Mₑq</code>) και την Ολική Ενέργεια (Τόνοι TNT &amp; Joules), με Χάρτη Θερμότητας Ενέργειας και Σωρευτική Καμπύλη Παραμόρφωσης Benioff (<code>Σ√E</code>).</li>
+          <li><strong>🗺️ Χάρτες Φλοιού (<code>Vp</code>, <code>Vp/Vs</code>, Δείκτης Poisson <code>ν</code>, Μέτρο Όγκου <code>K</code>):</strong> Οριζόντιες τομές βάθους <code>2–36 km</code> πάνω στον χάρτη Esri (μοντέλο <em>Panagiotopoulos–Papazachos / Karagianni</em>) με πραγματικά υποκέντρα EMSC και ανάγνωση τιμών σε πραγματικό χρόνο — το ρυθμιστικό βάθους αποκαλύπτει το άλμα στην ασυνέχεια <strong>Moho (~30 km)</strong>.</li>
+          <li><strong>🧊 Διαδραστικά 3D Υπόκεντρα (Περιστροφή 360° &amp; Ζουμ):</strong> 3D κύβος <code>0–50 km</code> με <strong>πραγματική δορυφορική επιφάνεια Esri</strong>, <strong>ακριβές περίγραμμα 108 σημείων της Λέσβου</strong> (Κόλπος Καλλονής &amp; Γέρας), Χίο &amp; Λήμνο, 2 κλίμακες (<em>Λέσβος &amp; ΒΑ Αιγαίο</em> / <em>Ευρύτερο Αιγαίο</em>), κάθετες γραμμές βάθους, <code>▲ PROT</code> και κόκκινο επίπεδο Moho.</li>
+          <li><strong>🧭 Στρωματογραφική Γεωλογική Τομή (0–50 km) &amp; 1D Προφίλ:</strong> Διατομές <strong>Δυτικά→Ανατολικά</strong> και <strong>Νότια→Βόρεια</strong> με 5 γεωλογικά στρώματα, κύρια ενεργά ρήγματα (Αγ. Παρασκευής, Πλωμαρίου 2017, Αδραμυττίου), προβολή πραγματικών υποκέντρων EMSC χρωματισμένων με λόγο <code>Vp/Vs</code> και 1D κλιμακωτό προφίλ <code>Vp, Vs</code>.</li>
+          <li><strong>🏛️ Ιστορική Σεισμικότητα Ελλάδας &amp; Λέσβου (1856–2023):</strong> Χάρτης και χρονολόγιο των <strong>35 σημαντικότερων ιστορικών σεισμών όλης της Ελλάδας &amp; Αιγαίου</strong> (<code>M 5.1–7.7</code>: 1856 Κρήτη, 1867 Λέσβος, 1953 Κεφαλονιά–Ζάκυνθος, 1956 Αμοργός, 1978 Θεσσαλονίκη, 1981 Αλκυονίδες &amp; Β. Αιγαίο, 1999 Πάρνηθα, 2017 Πλωμάρι/Βρίσα, 2018 Ζάκυνθος, 2020 Σάμος, 2021 Τύρναβος &amp; Αρκαλοχώρι, 2023 Μήθυμνα κ.ά.) με φίλτρο περιοχής/μεγέθους και <strong>αυτόματη ταξινόμηση κατά απόσταση</strong> από τον επιλεγμένο σεισμό.</li>
+          <li><strong>📊 Προχωρημένα Στατιστικά:</strong> Εβδομαδιαία Σεισμικότητα EMSC και διάγραμμα Νόμου Gutenberg–Richter (<code>log₁₀(N ≥ M) = a − b·M</code>).</li>
+          <li><strong>🎯 Εστίαση ανά Σεισμό (<code>🧭 Γεωφυσική</code>):</strong> Πατώντας <code>🧭 Γεωφυσική</code> σε οποιονδήποτε σεισμό (EMSC πίνακα/χάρτη, Αισθητούς Λέσβου ή Συμβάντα P/S), όλο το εργαστήριο κλειδώνει στον συγκεκριμένο σεισμό: κάρτα <code>M₀</code> / TNT / μήκους ρήγματος / <code>Vp, Vs, Vp/Vs, ν, K</code>, αυτόματη ρύθμιση βάθους στους Χάρτες Φλοιού, δυναμικός 3D δορυφορικός κύβος στο επίκεντρο και χρυσό αστέρι <code>★</code> σε Benioff, Γεωλογική Τομή, 1D Προφίλ, Ιστορικό Χάρτη &amp; Gutenberg–Richter!</li>
+        </ul>
+
+        <div class="example">
+          <div class="example-title">📝 Πρακτικό Παράδειγμα 5 — Εκπαιδευτικό εργαστήριο «Πόσο βαθύς είναι ο φλοιός κάτω από τη Λέσβο;»</div>
+          <ol>
+            <li>Μπαίνετε στην καρτέλα <code>🧭 Εργαστήριο Γεωφυσικής</code> → <code>🗺️ Χάρτες Vp / K / Vp-Vs / Poisson</code> και σύρετε το βάθος από <code>12 km</code> στα <code>32 km</code>: παρατηρείτε το απότομο άλμα ταχύτητας από <code>~6,0</code> σε <code>~7,9 km/s</code> (<strong>ασυνέχεια Moho ~30 km</strong>).</li>
+            <li>Ανοίγετε τα <code>🧊 3D Υπόκεντρα</code> και πατάτε <code>👁️ Πλάγια Όψη</code>: βλέπετε άμεσα ότι σχεδόν όλα τα υποκέντρα βρίσκονται στον εύθραυστο Άνω Φλοιό (<code>&lt; 20 km</code>), πάνω από το επίπεδο Moho!</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- CHAPTER 7 -->
+      <section class="chapter" id="ch-7">
+        <h2><span class="ch-num">7</span> Στατιστικά Σεισμικότητας, Αισθητοί Λέσβου, Welch PSD &amp; 24ωρο Αρχείο MiniSEED</h2>
 
         <figure>
           <img src="images/09a_stats_charts.png" alt="Στατιστικά Σεισμικότητας και 24ωρο Προφίλ Θορύβου Σχολείου" onclick="openLightbox(this.src)" />
@@ -497,14 +523,14 @@
         </ul>
 
         <div class="example">
-          <div class="example-title">📝 Πρακτικό Παράδειγμα 5 — Αξιολόγηση της θέσης του σεισμογράφου με το PSD</div>
-          <p>Στην Εικόνα 8 από τον πραγματικό σας σταθμό, το PSD στα <code>1,5–6 Hz</code> είναι επίπεδο (~<code>−6,5 dB</code>) χωρίς αιχμηρές κορυφές μηχανημάτων, ενώ το 24ωρο προφίλ θορύβου δείχνει όλες τις βραδινές ώρες πράσινες (<code>2,3–2,9 counts RMS</code>) — ένδειξη άριστης εγκατάστασης!</p>
+          <div class="example-title">📝 Πρακτικό Παράδειγμα 6 — Αξιολόγηση της θέσης του σεισμογράφου με το PSD</div>
+          <p>Στην Εικόνα 8 από τον πραγματικό σας σταθμό, το PSD στα <code>1,5–6 Hz</code> είναι επίπεδο (~<code>−6,5 dB</code>) χωρίς αιχμηρές κορυφές μηχανημάτων, ενώ το 24ωρο προφίλ θορύβου δείχνει όλες τις βραδινές ώρες πράσινες (<code>2,3–2,9 counts RMS</code>) — ένδειξη άριστης εγκατάστασης! Επιπλέον, η καρτέλα περιλαμβάνει αναλυτικό πίνακα <strong>«🔔 Αναφορά Αισθητών Σεισμών στη Λέσβο (EMS-98 ≥ II)»</strong>.</p>
         </div>
       </section>
 
-      <!-- CHAPTER 7 -->
-      <section class="chapter" id="ch-7">
-        <h2><span class="ch-num">7</span> Αρχείο &amp; Κοπή 50 SPS (όπως στο jAmaSeis) &amp; Εξωτερικά Αρχεία</h2>
+      <!-- CHAPTER 8 -->
+      <section class="chapter" id="ch-8">
+        <h2><span class="ch-num">8</span> Αρχείο &amp; Κοπή 50 SPS (όπως στο jAmaSeis) &amp; Εξωτερικά Αρχεία</h2>
 
         <figure>
           <img src="images/10_archive_cutter_jamaseis.png" alt="Καρτέλα Αρχείο & Κοπή jAmaSeis — Εξαγωγή 50 SPS και ανάλυση" onclick="openLightbox(this.src)" />
@@ -524,7 +550,7 @@
         <p>Σύρετε στο πλαίσιο οποιοδήποτε εξωτερικό αρχείο (έως <code>25 MB</code>), συμπεριλαμβανομένων παλιών αρχείων <code>.sac</code> από το <strong>jAmaSeis</strong>, για πλήρη ανάλυση (P/S, FFT, Φασματογράφημα, Ήχος WAV).</p>
 
         <div class="example">
-          <div class="example-title">📝 Πρακτικό Παράδειγμα 6 — Ανάκτηση σεισμού M 5,0 νότια της Κρήτης που έγινε σε διάλειμμα</div>
+          <div class="example-title">📝 Πρακτικό Παράδειγμα 7 — Ανάκτηση σεισμού M 5,0 νότια της Κρήτης που έγινε σε διάλειμμα</div>
           <ol>
             <li>Μπαίνετε στην καρτέλα <code>🌍 Επίσημοι Σεισμοί (EMSC)</code> και βρίσκετε τον σεισμό της Κρήτης (~530 km).</li>
             <li>Πατάτε <code>🔍 Δες στο PROT</code>: ανοίγει αυτόματα το <code>✂️ Αρχείο &amp; Κοπή</code> με ώρα <code>expected_p − 20s</code>, διάρκεια <code>300 s</code> και φίλτρο <code>0,5–8 Hz</code>!</li>
@@ -533,9 +559,9 @@
         </div>
       </section>
 
-      <!-- CHAPTER 8 -->
-      <section class="chapter" id="ch-8">
-        <h2><span class="ch-num">8</span> Οθόνη Τάξης, Προβολέα &amp; Ενσωμάτωση στην Τηλεματική (Kiosk Mode)</h2>
+      <!-- CHAPTER 9 -->
+      <section class="chapter" id="ch-9">
+        <h2><span class="ch-num">9</span> Οθόνη Τάξης, Προβολέα &amp; Ενσωμάτωση στην Τηλεματική (Kiosk Mode)</h2>
 
         <figure>
           <img src="images/11_kiosk_classroom.png" alt="Οθόνη Τάξης & Τηλεματικής Kiosk Mode" onclick="openLightbox(this.src)" />
@@ -555,9 +581,9 @@
 &lt;/iframe&gt;</code></pre>
       </section>
 
-      <!-- CHAPTER 9 -->
-      <section class="chapter" id="ch-9">
-        <h2><span class="ch-num">9</span> Ρυθμίσεις Υλικού, Netlify Cloud, FTP &amp; Ειδοποιήσεις (Email / Facebook)</h2>
+      <!-- CHAPTER 10 -->
+      <section class="chapter" id="ch-10">
+        <h2><span class="ch-num">10</span> Ρυθμίσεις Υλικού, Netlify Cloud, FTP &amp; Ειδοποιήσεις (Email / Facebook)</h2>
 
         <figure>
           <img src="images/08_settings_publishing.png" alt="Καρτέλα Ρυθμίσεις & Ανέβασμα" onclick="openLightbox(this.src)" />
@@ -578,9 +604,9 @@
         </ol>
       </section>
 
-      <!-- CHAPTER 10 -->
-      <section class="chapter" id="ch-10">
-        <h2><span class="ch-num">10</span> Απομακρυσμένος Έλεγχος (iPad / Tailscale / Chrome Remote Desktop) &amp; 24/7 Λειτουργία</h2>
+      <!-- CHAPTER 11 -->
+      <section class="chapter" id="ch-11">
+        <h2><span class="ch-num">11</span> Απομακρυσμένος Έλεγχος (iPad / Tailscale / Chrome Remote Desktop) &amp; 24/7 Λειτουργία</h2>
 
         <div class="grid-2">
           <div class="mini-card">
@@ -601,9 +627,9 @@
         </ul>
       </section>
 
-      <!-- CHAPTER 11 -->
-      <section class="chapter" id="ch-11">
-        <h2><span class="ch-num">11</span> Γρήγορη Αντιμετώπιση Προβλημάτων (Troubleshooting)</h2>
+      <!-- CHAPTER 12 -->
+      <section class="chapter" id="ch-12">
+        <h2><span class="ch-num">12</span> Γρήγορη Αντιμετώπιση Προβλημάτων (Troubleshooting)</h2>
         <table>
           <thead><tr><th>Σύμπτωμα</th><th>Πιθανή Αιτία</th><th>Άμεση Λύση</th></tr></thead>
           <tbody>
@@ -618,9 +644,9 @@
         </table>
       </section>
 
-      <!-- CHAPTER 12 -->
-      <section class="chapter" id="ch-12">
-        <h2><span class="ch-num">12</span> Ζωντανός Οδηγός &amp; Πλήρες Ιστορικό Εκδόσεων (Changelog)</h2>
+      <!-- CHAPTER 13 -->
+      <section class="chapter" id="ch-13">
+        <h2><span class="ch-num">13</span> Ζωντανός Οδηγός &amp; Πλήρες Ιστορικό Εκδόσεων (Changelog)</h2>
 
         <div class="tip">
           <strong>🔄 Μηχανισμός Αναπροσαρμογής του Οδηγού:</strong> Ο παρών οδηγός συνοδεύεται από το δομημένο μητρώο <code>docs/manual_registry.json</code>. Κάθε φορά που εμπλουτίζεται η εφαρμογή με νέα δυνατότητα, προστίθεται/ενημερώνεται το αντίστοιχο κεφάλαιο με φρέσκο screenshot και παράδειγμα, ενημερώνεται το Changelog παρακάτω και συγχρονίζονται αυτόματα τόσο το τοπικό (<code>docs/</code>) όσο και το δημόσιο online εγχειρίδιο (<code>cloud/public/docs/</code>).
@@ -628,6 +654,8 @@
 
         <div class="changelog">
           <ul>
+            <li><strong>v2.7.1 (01/01/2027):</strong> <strong>Εστιασμένη Γεωφυσική Ανάλυση ανά Σεισμό (<code>🧭 Γεωφυσική</code>):</strong> 1 κλικ από οποιονδήποτε σεισμό (EMSC πίνακα/popup, Αισθητοί Λέσβου, Συμβάντα P/S) ανοίγει το Εργαστήριο Γεωφυσικής κλειδωμένο πάνω σε εκείνον τον σεισμό (κάρτα <code>M₀</code>/TNT/μήκους ρήγματος/<code>Vp/Vs/ν/K</code>, αυτόματο βάθος τομής, δυναμικός 3D δορυφορικός κύβος &amp; χρυσό αστέρι <code>★</code> σε όλα τα διαγράμματα).</li>
+            <li><strong>v2.7.0 (01/01/2027):</strong> <strong>Εργαστήριο Γεωφυσικής, Ενέργειας &amp; Φλοιού ΒΑ Αιγαίου (<code>🧭 Εργαστήριο Γεωφυσικής</code>)</strong> σε τοπική εφαρμογή &amp; Netlify Cloud: Απελευθέρωση Ενέργειας &amp; Καμπύλη Benioff, Χάρτες <code>Vp / Vp-Vs / Poisson / K</code> σε 4 δωρεάν χάρτες Esri, 3D Υπόκεντρα 360° με δορυφορική επιφάνεια Esri &amp; ακριβές περίγραμμα 108 σημείων Λέσβου/Χίου/Λήμνου, Στρωματογραφική Γεωλογική Τομή Δ–Α &amp; Ν–Β + 1D Προφίλ, Ιστορική Σεισμικότητα Λέσβου (1867–2023) &amp; Προχωρημένα Στατιστικά Gutenberg–Richter. Επιπλέον: 3η κυματομορφή <code>PROT</code> στον Τριγωνισμό, αναλυτικός πίνακας <strong>Αισθητών Σεισμών Λέσβου</strong>, αυτόματη ανανέωση EMSC, ενοποίηση ωριαίων MiniSEED σε επανεκκίνηση, κάλυψη <code>700 km</code>, διαδραστικά popups Kiosk, θυρίδα κλειδώματος κώδικα AES-256-GCM &amp; καθαρή έκδοση <code>.exe</code>.</li>
             <li><strong>v2.6.1 (30/12/2026):</strong> <strong>Ενιαίο Βιβλίο Σχολικού Σεισμογράφου (4 εκδόσεις: A4 PDF, Word <code>.docx</code>, EPUB 3, Offline HTML)</strong> με επιστημονικές διευκρινίσεις (σταθερά $C$ κατά Hutton &amp; Boore 1987, εκπαιδευτική/εμπειρική σχέση PGA &amp; $2{,}56\%\,g$), καθαρά κενά μονάδων SI και αυτόματη αναδημιουργία με 1 κλικ (<code>book/rebuild_book.bat</code>).</li>
             <li><strong>v2.6.0 (30/12/2026):</strong> <strong>Κοπή &amp; Μελέτη από το 24ωρο Αρχείο 50 SPS (όπως στο jAmaSeis)</strong>: νέα καρτέλα <strong>✂️ Αρχείο &amp; Κοπή (jAmaSeis)</strong> με 3 προφίλ φίλτρων (<em>Τοπικός / Κρήτη-Αιγαίο / Τηλεσεισμός</em>), κουμπί <strong>🔍 Δες στο PROT</strong> σε κάθε σεισμό EMSC, <strong>✂️ Μελέτη</strong> στα ωριαία MiniSEED, <strong>💾 Αποθήκευση ως Συμβάν</strong> + <strong>Πλήρης Εικονογραφημένος Οδηγός 12 Κεφαλαίων</strong> με αναζήτηση, 11 screenshots, lightbox &amp; <code>manual_registry.json</code>.</li>
             <li><strong>v2.5.3 (30/12/2026):</strong> <strong>59 ζωντανοί σταθμοί IRIS / jAmaSeis, EIDA &amp; GEOFON</strong> (+37 επιβεβαιωμένοι σταθμοί, συμπεριλαμβανομένου του <code>KO.DKL</code> Δικελί) + <strong>έξυπνη αυτόματη επιλογή</strong> των 2 κοντινότερων σταθμών από κάθε σεισμό EMSC/USGS.</li>
