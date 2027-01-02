@@ -5610,9 +5610,6 @@
             return;
           }
           const sigOk = d.signal_ok !== false;
-          if (sigOk && d.peak_counts > 0) {
-            document.getElementById("magPeak").value = Math.round(d.peak_counts);
-          }
           const snrTxt = d.snr != null ? `SNR ${d.snr}` : "";
           eidaWaves[slot] = {
             ...d,
