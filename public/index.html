@@ -1297,12 +1297,12 @@
       <div class="grid-2">
         <div class="card">
           <div class="card-header">
-            <h2>3. Δημοσίευση στο Cloud (Netlify)</h2>
+            <h2>3. Δημοσίευση στο Cloud (Cloudflare / Netlify)</h2>
             <button class="btn" onclick="testPublisher('cloud')">🚀 Δοκιμή Cloud</button>
           </div>
           <div class="form-grid">
             <div class="field"><label><input type="checkbox" id="cfgCloudOn" /> Ενεργό</label></div>
-            <div class="field"><label>Netlify Ingest URL</label><input type="text" id="cfgCloudUrl" /></div>
+            <div class="field"><label>Cloud Ingest URL (/api/ingest)</label><input type="text" id="cfgCloudUrl" /></div>
             <div class="field"><label>Μυστικό Κλειδί (X-Station-Key)</label><input type="password" id="cfgCloudKey" /></div>
             <div class="field"><label>Διάστημα Αποστολής (sec)</label><input type="number" id="cfgCloudInt" /></div>
           </div>
@@ -1568,9 +1568,11 @@
 
   <script>
     // -----------------------------------------------------------------
-    // Runtime Environment Detection: Local FastAPI vs Netlify vs Static FTP
+    // Runtime Environment Detection: Local FastAPI vs Cloudflare vs Netlify vs Static FTP
     // -----------------------------------------------------------------
-    let RUNTIME = "local"; // "local" | "netlify" | "static"
+    let RUNTIME = "local"; // "local" | "cloudflare" | "netlify" | "static"
+    let CLOUD_FEED_URL = "/api/feed";
+    const isCloudRuntime = () => RUNTIME === "cloudflare" || RUNTIME === "netlify";
     let stationMeta = { code: "PROT", name: "Πρότυπο Γυμνάσιο Μυτιλήνης", latitude: 39.104, longitude: 26.5546 };
     let liveBuffer = [];
     let liveSampleRate = 50;
@@ -1666,39 +1668,60 @@
     setInterval(updateClock, 1000);
     updateClock();
 
+    async function fetchJsonSafe(url) {
+      try {
+        const r = await fetch(url, { cache: "no-store" });
+        if (!r.ok) return null;
+        const ct = (r.headers.get("content-type") || "").toLowerCase();
+        if (ct.includes("text/html")) return null;
+        const txt = await r.text();
+        if (!txt || txt.trim().startsWith("<")) return null;
+        return JSON.parse(txt);
+      } catch (_) {
+        return null;
+      }
+    }
+
     async function detectRuntimeAndBoot() {
-      // 1) Try Local FastAPI backend
-      try {
-        const r = await fetch("/api/status");
-        if (r.ok) {
-          RUNTIME = "local";
-          const data = await r.json();
-          applyStatusData(data);
-          document.getElementById("btnDemoQuake").style.display = "inline-flex";
-          await fetchLiveWindow().catch(() => {});
-          startSSE();
-          Promise.allSettled([refreshHelicorder(), refreshEvents(), refreshEmsc(false), loadSettings(), loadLocateStations()]);
-          setInterval(refreshStatusAndEvents, 8000);
-          setInterval(refreshHelicorder, 30000);
-          return;
-        }
-      } catch (_) {}
+      // 1) Try Local FastAPI backend (verify real JSON, never SPA text/html)
+      const localData = await fetchJsonSafe("/api/status");
+      if (localData && (localData.station || localData.acquisition)) {
+        RUNTIME = "local";
+        applyStatusData(localData);
+        document.getElementById("btnDemoQuake").style.display = "inline-flex";
+        await fetchLiveWindow().catch(() => {});
+        startSSE();
+        Promise.allSettled([refreshHelicorder(), refreshEvents(), refreshEmsc(false), loadSettings(), loadLocateStations()]);
+        setInterval(refreshStatusAndEvents, 8000);
+        setInterval(refreshHelicorder, 30000);
+        return;
+      }
 
-      // 2) Try Netlify Blobs Feed Function
-      try {
-        const r = await fetch("/.netlify/functions/feed?t=" + Date.now(), { cache: "no-store" });
-        if (r.ok) {
-          RUNTIME = "netlify";
-          setupPublicMode();
-          const snap = await r.json();
-          applyPublicSnapshot(snap);
-          setInterval(pollPublicFeed, 30000);
-          return;
-        }
-      } catch (_) {}
+      // 2) Try Cloudflare Pages Feed Function (/api/feed)
+      const cfSnap = await fetchJsonSafe("/api/feed?t=" + Date.now());
+      if (cfSnap && (cfSnap.station || cfSnap.live || cfSnap.generated_utc)) {
+        RUNTIME = "cloudflare";
+        CLOUD_FEED_URL = "/api/feed";
+        setupPublicMode();
+        applyPublicSnapshot(cfSnap);
+        setInterval(pollPublicFeed, 30000);
+        return;
+      }
 
-      // 3) Fallback: Static FTP feed (./data/feed.json)
+      // 3) Legacy Fallback: Netlify Blobs Feed Function
+      const nfSnap = await fetchJsonSafe("/.netlify/functions/feed?t=" + Date.now());
+      if (nfSnap && (nfSnap.station || nfSnap.live || nfSnap.generated_utc)) {
+        RUNTIME = "netlify";
+        CLOUD_FEED_URL = "/.netlify/functions/feed";
+        setupPublicMode();
+        applyPublicSnapshot(nfSnap);
+        setInterval(pollPublicFeed, 30000);
+        return;
+      }
+
+      // 4) Fallback: Static FTP feed (./data/feed.json)
       RUNTIME = "static";
+      CLOUD_FEED_URL = "./data/feed.json";
       setupPublicMode();
       document.getElementById("btnHeliPng").href = "./data/helicorder_24h.png";
       await pollPublicFeed();
@@ -1711,19 +1734,16 @@
       document.getElementById("navLocate").style.display = "none";
       document.getElementById("btnDemoQuake").style.display = "none";
       document.getElementById("btnEmscRefresh").style.display = "none";
-      if (RUNTIME === "netlify") {
+      if (isCloudRuntime()) {
         document.getElementById("btnHeliPng").style.display = "none";
       }
     }
 
     async function pollPublicFeed() {
-      const url = RUNTIME === "netlify"
-        ? "/.netlify/functions/feed?t=" + Date.now()
-        : "./data/feed.json?t=" + Date.now();
+      const url = (isCloudRuntime() ? CLOUD_FEED_URL : "./data/feed.json") + "?t=" + Date.now();
       try {
-        const r = await fetch(url, { cache: "no-store" });
-        if (!r.ok) throw new Error("HTTP " + r.status);
-        const snap = await r.json();
+        const snap = await fetchJsonSafe(url);
+        if (!snap) throw new Error("Invalid JSON feed");
         applyPublicSnapshot(snap);
       } catch (e) {
         document.getElementById("connDot").className = "dot err";
@@ -1739,12 +1759,13 @@
       const st = snap.status || {};
       document.getElementById("connDot").className = "dot";
       document.getElementById("connText").textContent =
-        (RUNTIME === "netlify" ? "Cloud Live • " : "Σχολικός Server • ") +
+        (isCloudRuntime() ? "Cloud Live • " : "Σχολικός Server • ") +
         (snap.generated_utc ? snap.generated_utc.substring(11, 19) + " UTC" : "");
       document.getElementById("kpiMode").textContent = st.mode === "serial" ? "SeismicStream" : "Demo";
       document.getElementById("kpiPort").textContent = st.status_message || "Online";
       document.getElementById("kpiStaLta").textContent = (st.sta_lta_ratio || 1).toFixed(2);
-      document.getElementById("kpiPubStatus").textContent = RUNTIME === "netlify" ? "Netlify Blobs Live" : "Static FTP Feed";
+      document.getElementById("kpiPubStatus").textContent =
+        RUNTIME === "cloudflare" ? "Cloudflare Pages Live" : (RUNTIME === "netlify" ? "Netlify Blobs Live" : "Static FTP Feed");
 
       if (snap.live && snap.live.values && snap.live.values.length) {
         ingestCloudLiveSnapshot(snap);
@@ -3438,9 +3459,8 @@
       if (RUNTIME === "local") {
         const r = await fetch(`/api/events/${evId}`);
         if (r.ok) detail = await r.json();
-      } else if (RUNTIME === "netlify") {
-        const r = await fetch(`/.netlify/functions/feed?event=${encodeURIComponent(evId)}`);
-        if (r.ok) detail = await r.json();
+      } else if (isCloudRuntime()) {
+        detail = await fetchJsonSafe(`${CLOUD_FEED_URL}?event=${encodeURIComponent(evId)}`);
       } else {
         detail = staticEventDetails[evId] || null;
       }
@@ -4277,7 +4297,7 @@
     }
 
     async function autoRefreshEmscOnTabOpen() {
-      if (RUNTIME === "netlify") {
+      if (isCloudRuntime()) {
         if (typeof pollPublicFeed === "function") pollPublicFeed();
         return;
       }

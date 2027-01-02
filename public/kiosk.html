@@ -36,7 +36,7 @@
     }
     body.embed .kiosk-shell {
       grid-template-rows: auto 1fr;
-      padding: 5px 7px;
+      padding: 15px 8px 6px 8px;
       gap: 6px;
     }
     .k-header {
@@ -800,88 +800,111 @@
       }
     }
 
-    async function refreshSnapshot(url) {
-      const sep = url.includes("?") ? "&" : "?";
-      const r = await fetch(url + sep + "t=" + Date.now(), { cache: "no-store" });
-      if (!r.ok) return;
-      const d = await r.json();
+    async function fetchJsonSafe(url) {
+      try {
+        const r = await fetch(url, { cache: "no-store" });
+        if (!r.ok) return null;
+        const ct = (r.headers.get("content-type") || "").toLowerCase();
+        if (ct.includes("text/html")) return null;
+        const txt = await r.text();
+        if (!txt || txt.trim().startsWith("<")) return null;
+        return JSON.parse(txt);
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function applySnapshotData(d) {
+      if (!d || typeof d !== "object") return;
       applyStatus(d);
       if (d.live) ingestKioskCloud(d);
-      heliRows = d.helicorder || [];
+      heliRows = Array.isArray(d.helicorder) ? d.helicorder : ((d.helicorder && d.helicorder.rows) || []);
       eventsList = d.events || [];
       drawHeli();
       renderMap(d.emsc || {});
     }
 
+    async function refreshSnapshot(url) {
+      const sep = url.includes("?") ? "&" : "?";
+      const d = await fetchJsonSafe(url + sep + "t=" + Date.now());
+      if (d) applySnapshotData(d);
+    }
+
     async function boot() {
-      try {
-        const r = await fetch("/api/status");
-        if (r.ok) {
-          RUNTIME = "local";
-          await refreshLocal();
-          // Real-time SSE waveform updates + automatic iOS/mobile polling fallback
-          let kLastSeq = 0, kLastSse = Date.now(), kPollBusy = false;
-          const applyKChunk = (c) => {
-            if (!c || !Array.isArray(c.values)) return;
-            if (c.seq && c.seq <= kLastSeq) return;
-            if (c.seq) kLastSeq = c.seq;
-            liveFs = c.fs || liveFs || 50;
-            for (let i = 0; i < c.values.length; i++) kLocalQ.queue.push(c.values[i]);
-            const avail = kLocalQ.queue.length - kLocalQ.qHead;
-            if (avail > liveFs * 2.5) {
-              const drop = avail - Math.round(liveFs * 0.25);
-              for (let i = 0; i < drop; i++) liveVals.push(kLocalQ.queue[kLocalQ.qHead++]);
-              const maxPts = Math.round(60 * liveFs);
-              if (liveVals.length > maxPts) liveVals = liveVals.slice(-maxPts);
+      // 1) Local FastAPI station (must return real JSON, never SPA text/html)
+      const stLocal = await fetchJsonSafe("/api/status");
+      if (stLocal && (stLocal.station || stLocal.acquisition)) {
+        RUNTIME = "local";
+        await refreshLocal();
+        // Real-time SSE waveform updates + automatic iOS/mobile polling fallback
+        let kLastSeq = 0, kLastSse = Date.now(), kPollBusy = false;
+        const applyKChunk = (c) => {
+          if (!c || !Array.isArray(c.values)) return;
+          if (c.seq && c.seq <= kLastSeq) return;
+          if (c.seq) kLastSeq = c.seq;
+          liveFs = c.fs || liveFs || 50;
+          for (let i = 0; i < c.values.length; i++) kLocalQ.queue.push(c.values[i]);
+          const avail = kLocalQ.queue.length - kLocalQ.qHead;
+          if (avail > liveFs * 2.5) {
+            const drop = avail - Math.round(liveFs * 0.25);
+            for (let i = 0; i < drop; i++) liveVals.push(kLocalQ.queue[kLocalQ.qHead++]);
+            const maxPts = Math.round(60 * liveFs);
+            if (liveVals.length > maxPts) liveVals = liveVals.slice(-maxPts);
+          }
+          document.getElementById("kStaLta").textContent = (c.sta_lta || 1.0).toFixed(2);
+          startKioskSmoothLoop();
+        };
+        const es = new EventSource("/api/stream");
+        es.onmessage = (ev) => {
+          kLastSse = Date.now();
+          try { applyKChunk(JSON.parse(ev.data)); } catch (_) {}
+        };
+        setInterval(async () => {
+          if (document.hidden || Date.now() - kLastSse < 2000 || kPollBusy) return;
+          kPollBusy = true;
+          try {
+            const dp = await fetchJsonSafe(`/api/stream/poll?after_seq=${kLastSeq}`);
+            if (dp) {
+              for (const c of (dp.chunks || [])) applyKChunk(c);
             }
-            document.getElementById("kStaLta").textContent = (c.sta_lta || 1.0).toFixed(2);
-            startKioskSmoothLoop();
-          };
-          const es = new EventSource("/api/stream");
-          es.onmessage = (ev) => {
-            kLastSse = Date.now();
-            try { applyKChunk(JSON.parse(ev.data)); } catch (_) {}
-          };
-          setInterval(async () => {
-            if (document.hidden || Date.now() - kLastSse < 2000 || kPollBusy) return;
-            kPollBusy = true;
-            try {
-              const rp = await fetch(`/api/stream/poll?after_seq=${kLastSeq}`, { cache: "no-store" });
-              if (rp.ok) {
-                const dp = await rp.json();
-                for (const c of (dp.chunks || [])) applyKChunk(c);
-              }
-            } catch (_) {} finally { kPollBusy = false; }
-          }, 400);
-          setInterval(async () => {
-            const rs = await fetch("/api/status");
-            if (rs.ok) applyStatus(await rs.json());
-          }, 2500);
-          setInterval(async () => {
-            const rh = await fetch(`/api/helicorder?hours=${HELI_HOURS}`);
-            if (rh.ok) { heliRows = (await rh.json()).rows || []; drawHeli(); }
-            const re = await fetch("/api/events?limit=25");
-            if (re.ok) { eventsList = (await re.json()).events || []; drawHeli(); }
-          }, 15000);
-          setInterval(async () => {
-            const rm = await fetch("/api/emsc");
-            if (rm.ok) renderMap(await rm.json());
-          }, 60000);
-          return;
-        }
-      } catch (_) {}
+          } catch (_) {} finally { kPollBusy = false; }
+        }, 400);
+        setInterval(async () => {
+          const st = await fetchJsonSafe("/api/status");
+          if (st) applyStatus(st);
+        }, 2500);
+        setInterval(async () => {
+          const hl = await fetchJsonSafe(`/api/helicorder?hours=${HELI_HOURS}`);
+          if (hl) { heliRows = hl.rows || []; drawHeli(); }
+          const ev = await fetchJsonSafe("/api/events?limit=25");
+          if (ev) { eventsList = ev.events || []; drawHeli(); }
+        }, 15000);
+        setInterval(async () => {
+          const em = await fetchJsonSafe("/api/emsc");
+          if (em) renderMap(em);
+        }, 60000);
+        return;
+      }
 
-      // Fallback to Netlify Blobs or static FTP snapshot
-      try {
-        const rn = await fetch("/.netlify/functions/feed");
-        if (rn.ok) {
-          RUNTIME = "netlify";
-          await refreshSnapshot("/.netlify/functions/feed");
-          setInterval(() => refreshSnapshot("/.netlify/functions/feed"), 30000);
-          return;
-        }
-      } catch (_) {}
+      // 2) Cloudflare Pages Function (/api/feed)
+      const cfSnap = await fetchJsonSafe("/api/feed?t=" + Date.now());
+      if (cfSnap && (cfSnap.station || cfSnap.live || cfSnap.generated_utc)) {
+        RUNTIME = "cloudflare";
+        applySnapshotData(cfSnap);
+        setInterval(() => refreshSnapshot("/api/feed"), 30000);
+        return;
+      }
 
+      // 3) Legacy Netlify Blobs Function (/.netlify/functions/feed)
+      const nfSnap = await fetchJsonSafe("/.netlify/functions/feed?t=" + Date.now());
+      if (nfSnap && (nfSnap.station || nfSnap.live || nfSnap.generated_utc)) {
+        RUNTIME = "netlify";
+        applySnapshotData(nfSnap);
+        setInterval(() => refreshSnapshot("/.netlify/functions/feed"), 30000);
+        return;
+      }
+
+      // 4) Static FTP snapshot (./data/feed.json)
       RUNTIME = "static";
       await refreshSnapshot("./data/feed.json");
       setInterval(() => refreshSnapshot("./data/feed.json"), 30000);
