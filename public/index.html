@@ -984,41 +984,49 @@
               <button class="btn" onclick="addCustomStation()">➕</button>
             </div>
           </div>
-          <div class="field" style="justify-content:flex-end">
-            <button class="btn green" onclick="fetchEidaBoth()">📡 Λήψη Κυματομορφών (EIDA / IRIS)</button>
+          <div class="field" style="justify-content:flex-end;grid-column:span 2">
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn primary" id="btnFindNearest" onclick="findNearestActiveStations({ autoFetch: true })" title="Αυτόματη αναζήτηση 3 ενεργών κοντινών σταθμών EIDA με καθαρό σήμα γύρω από τον σεισμό">🔎 3 Κοντινότεροι (EIDA)</button>
+              <button class="btn green" onclick="fetchEidaBoth()">📡 Λήψη Κυματομορφών (EIDA / IRIS)</button>
+            </div>
           </div>
         </div>
 
         <div class="grid-4" style="grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));">
           <div class="card" style="margin-bottom:0;border-color:#38bdf8">
-            <div class="kpi-label" style="color:#38bdf8">Σταθμός 1 — PROT (Μυτιλήνη)</div>
-            <div class="form-grid" style="margin-top:8px;grid-template-columns:1fr 1fr">
+            <div class="kpi-label" style="color:#38bdf8">Σταθμός 1 (Κύκλος Κυανός — PROT ή EIDA/IRIS)</div>
+            <div class="field" style="margin-top:6px">
+              <select id="locSta1" onchange="onLocStationChange(1)"></select>
+            </div>
+            <div class="form-grid" style="margin-top:6px;grid-template-columns:1fr 1fr">
               <div class="field"><label>S - P (s)</label><input type="number" step="0.1" id="locSp1" value="3.6" oninput="syncDistFromSp(1)" /></div>
               <div class="field"><label>Απόσταση (km)</label><input type="number" step="0.5" id="locDist1" value="28.8" oninput="scheduleLiveTriangulation(100)" /></div>
             </div>
-            <div class="kpi-sub" style="margin-top:6px">39.1040°N, 26.5546°E (Κύκλος Κυανός)</div>
+            <div class="kpi-sub" id="locSta1Sub" style="margin-top:6px">39.1040°N, 26.5546°E (Ο Σταθμός σας)</div>
           </div>
 
           <div class="card" style="margin-bottom:0;border-color:#22c55e">
-            <div class="kpi-label" style="color:#22c55e">Σταθμός 2 (EIDA / IRIS / jAmaSeis)</div>
+            <div class="kpi-label" style="color:#22c55e">Σταθμός 2 (Κύκλος Πράσινος — EIDA / IRIS)</div>
             <div class="field" style="margin-top:6px">
-              <select id="locSta2" onchange="clearEidaSlot(2)"></select>
+              <select id="locSta2" onchange="onLocStationChange(2)"></select>
             </div>
             <div class="form-grid" style="margin-top:6px;grid-template-columns:1fr 1fr">
               <div class="field"><label>S - P (s)</label><input type="number" step="0.1" id="locSp2" value="2.1" oninput="syncDistFromSp(2)" /></div>
               <div class="field"><label>Απόσταση (km)</label><input type="number" step="0.5" id="locDist2" value="16.8" oninput="scheduleLiveTriangulation(100)" /></div>
             </div>
+            <div class="kpi-sub" id="locSta2Sub" style="margin-top:6px">—</div>
           </div>
 
           <div class="card" style="margin-bottom:0;border-color:#a855f7">
-            <div class="kpi-label" style="color:#a855f7">Σταθμός 3 (EIDA / IRIS / jAmaSeis)</div>
+            <div class="kpi-label" style="color:#a855f7">Σταθμός 3 (Κύκλος Μωβ — EIDA / IRIS)</div>
             <div class="field" style="margin-top:6px">
-              <select id="locSta3" onchange="clearEidaSlot(3)"></select>
+              <select id="locSta3" onchange="onLocStationChange(3)"></select>
             </div>
             <div class="form-grid" style="margin-top:6px;grid-template-columns:1fr 1fr">
               <div class="field"><label>S - P (s)</label><input type="number" step="0.1" id="locSp3" value="11.2" oninput="syncDistFromSp(3)" /></div>
               <div class="field"><label>Απόσταση (km)</label><input type="number" step="0.5" id="locDist3" value="89.6" oninput="scheduleLiveTriangulation(100)" /></div>
             </div>
+            <div class="kpi-sub" id="locSta3Sub" style="margin-top:6px">—</div>
           </div>
         </div>
 
@@ -1070,6 +1078,9 @@
           <div class="pick-bar" style="justify-content:space-between">
             <span id="locateResultBanner">Εισάγετε τις αποστάσεις (ή πατήστε <strong>«Λήψη από ΕΑΑ/NOA»</strong>) και πατήστε <strong>«Υπολογισμός Επικέντρου»</strong>.</span>
             <div class="controls">
+              <label class="inline" id="locShowEmscWrap" style="display:none;color:#fbbf24;font-weight:600" title="Εμφάνιση του επίσημου επικέντρου EMSC στον χάρτη για εκπαιδευτική σύγκριση απόκλισης">
+                <input type="checkbox" id="locShowEmsc" onchange="solveTriangulation({ silent: true, keepZoom: true })" /> ⭐ Έλεγχος EMSC
+              </label>
               <label class="inline" title="Εμφάνιση ενεργών τεκτονικών ρηγμάτων Αιγαίου &amp; Λέσβου">
                 <input type="checkbox" id="locShowFaults" checked onchange="solveTriangulation({ silent: true, keepZoom: true })" /> 🧭 Ενεργά Ρήγματα
               </label>
@@ -4344,7 +4355,20 @@
       return 2 * R * Math.asin(Math.min(1, Math.sqrt(a)));
     }
 
-    function sendEmscToLocate(originIso, distKm, depthKm, expSp, eqLat = null, eqLon = null) {
+    let locOfficialEmsc = null;
+
+    function canProtRecordQuake(mag, distKm) {
+      const m = Number(mag) || 0;
+      const d = Number(distKm) || 0;
+      if (d <= 110) return true;
+      if (m >= 3.3 && d <= 220) return true;
+      if (m >= 4.0 && d <= 450) return true;
+      if (m >= 5.0 && d <= 1000) return true;
+      if (m >= 6.0) return true;
+      return false;
+    }
+
+    function sendEmscToLocate(originIso, distKm, depthKm, expSp, eqLat = null, eqLon = null, eqMag = null, eqRegion = "") {
       const cleanUtc = (originIso || "").substring(0, 19);
       document.getElementById("locStartUtc").value = cleanUtc;
       document.getElementById("locSp1").value = expSp || "";
@@ -4353,30 +4377,64 @@
       document.getElementById("magDepth").value = depthKm || 10;
       document.getElementById("locDepthKm").value = depthKm || 10;
 
-      // Smart auto-selection of the 2 closest IRIS/EIDA stations around the earthquake
+      if (eqLat !== null && eqLon !== null && Number.isFinite(Number(eqLat)) && Number.isFinite(Number(eqLon))) {
+        locOfficialEmsc = {
+          lat: Number(eqLat),
+          lon: Number(eqLon),
+          mag: eqMag !== null ? Number(eqMag) : null,
+          depth: Number(depthKm) || 10,
+          region: eqRegion || "",
+          originUtc: cleanUtc,
+        };
+        const wrap = document.getElementById("locShowEmscWrap");
+        const cb = document.getElementById("locShowEmsc");
+        if (wrap) wrap.style.display = "inline-flex";
+        if (cb) cb.checked = false;
+      } else {
+        locOfficialEmsc = null;
+        const wrap = document.getElementById("locShowEmscWrap");
+        if (wrap) wrap.style.display = "none";
+      }
+
+      const useProt = canProtRecordQuake(eqMag, distKm);
+      const dur = (distKm > 500 && useProt) ? 480 : (!useProt ? 75 : (distKm > 200 ? 150 : 90));
+      document.getElementById("locDurSec").value = String(dur);
+      document.getElementById("locUseDepth").checked = distKm <= 500 || !useProt;
+      locHasSolvedOnce = false;
+
+      // Instant fallback pre-selection from built-in catalog before live EIDA probe completes
+      let pick1 = useProt ? "__PROT__" : "HL.ATH";
       let pick2 = distKm > 500 ? "GE.STU" : "HL.PRK";
       let pick3 = distKm > 500 ? "IU.PAB" : "KO.DKL";
-      if (eqLat !== null && eqLon !== null && aegeanStations.length >= 2) {
+      if (eqLat !== null && eqLon !== null && aegeanStations.length >= 3) {
         const ranked = aegeanStations
           .map(s => ({ id: s.id, d: _haversineKm(eqLat, eqLon, s.latitude, s.longitude) }))
           .sort((a, b) => a.d - b.d);
-        // Pick closest station + second station at least 40 km apart (or 2nd closest) for clean triangle
-        pick2 = ranked[0].id;
-        const s2Obj = aegeanStations.find(s => s.id === pick2);
-        const minSep = distKm > 500 ? 400 : 40;
-        const cand3 = ranked.slice(1).find(x => {
-          const obj = aegeanStations.find(s => s.id === x.id);
-          return obj && s2Obj && _haversineKm(s2Obj.latitude, s2Obj.longitude, obj.latitude, obj.longitude) >= minSep;
-        }) || ranked[1];
-        pick3 = cand3.id;
+        if (useProt) {
+          pick1 = "__PROT__";
+          pick2 = ranked[0].id;
+          const s2Obj = aegeanStations.find(s => s.id === pick2);
+          const minSep = distKm > 500 ? 400 : 30;
+          const cand3 = ranked.slice(1).find(x => {
+            const obj = aegeanStations.find(s => s.id === x.id);
+            return obj && s2Obj && _haversineKm(s2Obj.latitude, s2Obj.longitude, obj.latitude, obj.longitude) >= minSep;
+          }) || ranked[1];
+          pick3 = cand3.id;
+        } else {
+          pick1 = ranked[0].id;
+          pick2 = ranked[1].id;
+          pick3 = ranked[2].id;
+        }
       }
 
-      document.getElementById("locDurSec").value = distKm > 500 ? "480" : "90";
-      document.getElementById("locSta2").value = pick2;
-      document.getElementById("locSta3").value = pick3;
-      document.getElementById("locUseDepth").checked = distKm <= 500;
+      populateStationDropdowns(pick1, pick2, pick3);
       switchTab("locate", document.getElementById("navLocate"));
-      showToast(`Επιλέχθηκαν αυτόματα οι κοντινότεροι σταθμοί (${pick2} & ${pick3}) — πατήστε «Λήψη Κυματομορφών»!`, 5000);
+
+      if (eqLat !== null && eqLon !== null) {
+        findNearestActiveStations({ autoFetch: true, useProt, eqMag, distKm });
+      } else {
+        showToast(`Επιλέχθηκαν σταθμοί (${pick2} & ${pick3}) — πατήστε «Λήψη Κυματομορφών»!`, 5000);
+      }
     }
 
     async function refreshEmsc(force) {
@@ -4650,7 +4708,7 @@
             <button class="btn" style="padding:4px 7px;font-size:0.78rem" title="Εμφάνιση ισοσεισμικών καμπυλών EMS-98 στον χάρτη" onclick="event.stopPropagation(); focusEmscIsoseismals(${idx})">🗺️ EMS-98</button>
             <button class="btn" style="padding:4px 8px;font-size:0.78rem;background:rgba(217,119,6,0.22);border-color:#f59e0b;color:#fde68a" title="Εστίαση του Εργαστηρίου Γεωφυσικής σε αυτόν τον σεισμό" onclick="event.stopPropagation(); openEmscInGeoLab(${idx})">🧭 Γεωφυσική</button>
             ${RUNTIME === "local" ? `<button class="btn primary" style="padding:4px 8px;font-size:0.78rem" title="Κοπή &amp; προβολή της δικής σας καταγραφής 50 SPS του PROT για αυτόν τον σεισμό" onclick="event.stopPropagation(); inspectEmscInProt('${e.expected_p_utc || e.origin_utc}', ${e.distance_km}, ${e.magnitude})">🔍 Δες στο PROT</button>` : ""}
-            ${RUNTIME === "local" ? `<button class="btn green" style="padding:4px 9px;font-size:0.78rem" title="Αποστολή στην καρτέλα Τριγωνισμού &amp; λήψη κυματομορφών" onclick="event.stopPropagation(); sendEmscToLocate('${e.origin_utc}', ${e.distance_km}, ${e.depth_km}, ${e.expected_sp_sec}, ${e.latitude}, ${e.longitude})">🎯 Τριγωνισμός</button>` : ""}
+            ${RUNTIME === "local" ? `<button class="btn green" style="padding:4px 9px;font-size:0.78rem" title="Αποστολή στην καρτέλα Τριγωνισμού &amp; λήψη κυματομορφών" onclick="event.stopPropagation(); sendEmscToLocate('${e.origin_utc}', ${e.distance_km}, ${e.depth_km}, ${e.expected_sp_sec}, ${e.latitude}, ${e.longitude}, ${e.magnitude}, '${(e.region || "").replace(/'/g, "\\'")}')">🎯 Τριγωνισμός</button>` : ""}
             <a class="btn" style="padding:4px 8px;font-size:0.78rem" href="${e.url}" target="_blank" onclick="event.stopPropagation()">${e.source || "EMSC"} ↗</a>
           </td>
         </tr>`;
@@ -4718,7 +4776,7 @@
             ? `<button class="popup-btn p-blue" onclick="inspectEmscInProt('${e.expected_p_utc || e.origin_utc}', ${e.distance_km}, ${e.magnitude})">🔍 Δες στο PROT</button>`
             : "";
           const locBtn = RUNTIME === "local"
-            ? `<button class="popup-btn p-green" onclick="sendEmscToLocate('${e.origin_utc}', ${e.distance_km}, ${e.depth_km}, ${e.expected_sp_sec}, ${e.latitude}, ${e.longitude})">🎯 Τριγωνισμός</button>`
+            ? `<button class="popup-btn p-green" onclick="sendEmscToLocate('${e.origin_utc}', ${e.distance_km}, ${e.depth_km}, ${e.expected_sp_sec}, ${e.latitude}, ${e.longitude}, ${e.magnitude}, '${(e.region || "").replace(/'/g, "\\'")}')">🎯 Τριγωνισμός</button>`
             : "";
 
           if (isLatest) {
@@ -4883,6 +4941,8 @@
       if (!uploadData) return;
       const startIso = (uploadData.start_time || "").substring(0, 19);
       if (startIso) document.getElementById("locStartUtc").value = startIso;
+      const s1 = document.getElementById("locSta1");
+      if (s1) { s1.value = "__PROT__"; updateLocStationSubtitle(1); }
       if (upPickP !== null && upPickS !== null && upPickS > upPickP) {
         const sp = Number((upPickS - upPickP).toFixed(2));
         document.getElementById("locSp1").value = sp;
@@ -5091,6 +5151,8 @@
       if (!currentEvent) return;
       const startIso = (currentEvent.window_start_utc || currentEvent.trigger_utc || "").substring(0, 19);
       document.getElementById("locStartUtc").value = startIso;
+      const s1 = document.getElementById("locSta1");
+      if (s1) { s1.value = "__PROT__"; updateLocStationSubtitle(1); }
       if (userPickP !== null && userPickS !== null && userPickS > userPickP) {
         const sp = Number((userPickS - userPickP).toFixed(2));
         document.getElementById("locSp1").value = sp;
@@ -5108,6 +5170,13 @@
         if (em.magnitude) document.getElementById("calMag").value = em.magnitude;
         if (currentEvent.peak_counts) document.getElementById("calPeak").value = Math.round(currentEvent.peak_counts);
         if (em.distance_km) document.getElementById("calDist").value = em.distance_km;
+        if (em.latitude != null && em.longitude != null) {
+          locOfficialEmsc = { lat: Number(em.latitude), lon: Number(em.longitude), mag: Number(em.magnitude), depth: Number(em.depth_km || 10), region: em.region || "", originUtc: startIso };
+          const wrap = document.getElementById("locShowEmscWrap");
+          const cb = document.getElementById("locShowEmsc");
+          if (wrap) wrap.style.display = "inline-flex";
+          if (cb) cb.checked = false;
+        }
       }
       const navBtn = document.getElementById("navLocate");
       switchTab("locate", navBtn);
@@ -5193,25 +5262,76 @@
       return Number((sp * 8.0).toFixed(1));
     }
 
-    function populateStationDropdowns(keep2, keep3) {
+    function getSlotStationMeta(slot) {
+      const el = document.getElementById("locSta" + slot);
+      const val = el ? el.value : (slot === 1 ? "__PROT__" : "");
+      if (slot === 1 && (!val || val === "__PROT__")) {
+        return {
+          id: "__PROT__",
+          code: stationMeta.code || "PROT",
+          isProt: true,
+          name: `${stationMeta.code || "PROT"} (Μυτιλήνη — Ο Σταθμός σας)`,
+          latitude: Number(stationMeta.latitude),
+          longitude: Number(stationMeta.longitude),
+        };
+      }
+      const found = aegeanStations.find(s => s.id === val);
+      if (!found) return null;
+      return {
+        id: found.id,
+        code: found.id,
+        isProt: false,
+        name: `${found.id} (${found.name})`,
+        latitude: Number(found.latitude),
+        longitude: Number(found.longitude),
+      };
+    }
+
+    function updateLocStationSubtitle(slot) {
+      const sub = document.getElementById("locSta" + slot + "Sub");
+      if (!sub) return;
+      const meta = getSlotStationMeta(slot);
+      if (!meta) { sub.textContent = "—"; return; }
+      const tag = meta.isProt ? "Ο Σταθμός σας" : "EIDA / IRIS";
+      sub.textContent = `${meta.latitude.toFixed(4)}°N, ${meta.longitude.toFixed(4)}°E (${tag})`;
+    }
+
+    function onLocStationChange(slot) {
+      updateLocStationSubtitle(slot);
+      clearEidaSlot(slot);
+    }
+
+    function populateStationDropdowns(keep1, keep2, keep3) {
       const groups = {};
       aegeanStations.forEach(s => {
         const g = s.group || "Άλλοι Σταθμοί";
         if (!groups[g]) groups[g] = [];
         groups[g].push(s);
       });
-      const html = Object.entries(groups).map(([gName, list]) =>
+      const optHtml = Object.entries(groups).map(([gName, list]) =>
         `<optgroup label="${gName}">` +
         list.map(s => `<option value="${s.id}">${s.id} — ${s.name}</option>`).join("") +
         `</optgroup>`
       ).join("");
+      const s1 = document.getElementById("locSta1");
       const s2 = document.getElementById("locSta2");
       const s3 = document.getElementById("locSta3");
+      if (s1) {
+        const prev1 = keep1 !== undefined ? keep1 : (s1.value || "__PROT__");
+        s1.innerHTML = `<option value="__PROT__">📡 ${stationMeta.code || "PROT"} — Ο Σταθμός σας (Μυτιλήνη)</option>` + optHtml;
+        s1.value = prev1 || "__PROT__";
+        if (!s1.value) s1.value = "__PROT__";
+        updateLocStationSubtitle(1);
+      }
       if (s2 && s3) {
-        s2.innerHTML = html;
-        s3.innerHTML = html;
-        s2.value = keep2 || "HL.PRK";
-        s3.value = keep3 || "HT.CHOS";
+        const prev2 = keep2 !== undefined ? keep2 : (s2.value || "HL.PRK");
+        const prev3 = keep3 !== undefined ? keep3 : (s3.value || "HT.CHOS");
+        s2.innerHTML = optHtml;
+        s3.innerHTML = optHtml;
+        s2.value = prev2 || "HL.PRK";
+        s3.value = prev3 || "HT.CHOS";
+        updateLocStationSubtitle(2);
+        updateLocStationSubtitle(3);
       }
     }
 
@@ -5221,7 +5341,7 @@
         if (!r.ok) return;
         const d = await r.json();
         aegeanStations = d.stations || [];
-        populateStationDropdowns("HL.PRK", "HT.CHOS");
+        populateStationDropdowns("__PROT__", "HL.PRK", "HT.CHOS");
         const now = new Date(Date.now() - 10 * 60 * 1000);
         const locStart = document.getElementById("locStartUtc");
         if (locStart && !locStart.value) {
@@ -5230,10 +5350,72 @@
       } catch (_) {}
     }
 
+    async function findNearestActiveStations(opts = {}) {
+      const btn = document.getElementById("btnFindNearest");
+      const startUtc = (document.getElementById("locStartUtc").value || "").trim();
+      const dur = parseFloat(document.getElementById("locDurSec").value) || 75;
+      const targetLat = opts.lat ?? (locOfficialEmsc ? locOfficialEmsc.lat : stationMeta.latitude);
+      const targetLon = opts.lon ?? (locOfficialEmsc ? locOfficialEmsc.lon : stationMeta.longitude);
+      const useProt = opts.useProt !== undefined ? opts.useProt : false;
+      const needCount = useProt ? 2 : 3;
+
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ Αναζήτηση EIDA..."; }
+      showToast(`🔎 Έλεγχος ενεργών κοντινών σταθμών EIDA γύρω από (${Number(targetLat).toFixed(2)}°N, ${Number(targetLon).toFixed(2)}°E)...`, 5000);
+      try {
+        const r = await fetch("/api/locate/nearest", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            latitude: targetLat,
+            longitude: targetLon,
+            start_utc: startUtc,
+            duration_sec: Math.min(180, dur),
+            count: needCount,
+          }),
+        });
+        const d = await r.json();
+        if (!r.ok || !d.stations || !d.stations.length) {
+          showToast("⚠️ Δεν βρέθηκαν ενεργοί κοντινοί σταθμοί EIDA — χρησιμοποιούνται οι προεπιλεγμένοι.", 4500);
+          return;
+        }
+        // Merge any newly discovered EIDA stations into dropdown catalog
+        d.stations.forEach(st => {
+          if (!aegeanStations.some(x => x.id === st.id)) {
+            aegeanStations.unshift(st);
+          }
+        });
+        if (useProt && d.stations.length >= 2) {
+          populateStationDropdowns("__PROT__", d.stations[0].id, d.stations[1].id);
+          showToast(
+            `✅ Επιλέχθηκαν: ${stationMeta.code || "PROT"} + ${d.stations[0].id} (${d.stations[0].distance_km} km) + ${d.stations[1].id} (${d.stations[1].distance_km} km)`,
+            5000
+          );
+        } else if (d.stations.length >= 3) {
+          populateStationDropdowns(d.stations[0].id, d.stations[1].id, d.stations[2].id);
+          const why = (opts.eqMag && opts.distKm)
+            ? `Ο σεισμός M${Number(opts.eqMag).toFixed(1)} (${Math.round(opts.distKm)} km από PROT) δεν φτάνει στο PROT — `
+            : "";
+          showToast(
+            `✅ ${why}επιλέχθηκαν 3 ενεργοί κοντινοί σταθμοί: ${d.stations.map(s => `${s.id} (${s.distance_km} km)`).join(", ")}`,
+            6500
+          );
+        } else if (d.stations.length === 2) {
+          populateStationDropdowns("__PROT__", d.stations[0].id, d.stations[1].id);
+        }
+        if (opts.autoFetch) {
+          await fetchEidaBoth();
+        }
+      } catch (err) {
+        showToast("❌ Σφάλμα αναζήτησης κοντινών σταθμών EIDA.", 4000);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "🔎 3 Κοντινότεροι (EIDA)"; }
+      }
+    }
+
     async function addCustomStation() {
       const inp = document.getElementById("locCustomCode");
       const code = (inp.value || "").trim().toUpperCase();
-      if (!code) { showToast("Πληκτρολόγησε κωδικό σταθμού (π.χ. HL.KZN ή GR.BFO)."); return; }
+      if (!code) { showToast("Πληκτρολόγησε κωδικό σταθμού (π.χ. HL.KZN ή HP.PLEV)."); return; }
       showToast(`Αναζήτηση σταθμού ${code} σε EIDA / IRIS...`);
       const r = await fetch("/api/locate/lookup", {
         method: "POST",
@@ -5246,8 +5428,9 @@
       if (!aegeanStations.some(x => x.id === st.id)) {
         aegeanStations.push(st);
       }
+      const cur1 = (document.getElementById("locSta1") || {}).value || "__PROT__";
       const cur2 = document.getElementById("locSta2").value;
-      populateStationDropdowns(cur2, st.id);
+      populateStationDropdowns(cur1, cur2, st.id);
       inp.value = "";
       showToast(`✅ Προστέθηκε ο σταθμός ${st.id} (${st.name}) στον Σταθμό 3!`, 4500);
     }
@@ -5286,7 +5469,7 @@
       showToast(`Κάνε κλικ στην κυματομορφή του Σταθμού ${slot} για να ορίσεις το κύμα ${type}.`, 2500);
     }
 
-    function renderEidaWave(slot, triggerLiveMap = false) {
+    function renderEidaWave(slot, triggerLiveMap = false, fromAutoFetch = false) {
       const w = eidaWaves[slot];
       if (!w) return;
       drawWaveformWithPicks(
@@ -5299,10 +5482,14 @@
           if (which === "P") eidaWaves[slot].pickP = t;
           if (which === "S") eidaWaves[slot].pickS = t;
           if (clearMode) locPickMode = { slot: null, type: null };
-          renderEidaWave(slot, true);
+          renderEidaWave(slot, true, false);
         },
         () => (locPickMode.slot === slot ? locPickMode.type : null)
       );
+      if (fromAutoFetch && w.signalOk === false) {
+        // Noise protection: never overwrite user/EMSC distance with bogus auto-picks on background noise!
+        return;
+      }
       if (w.pickP !== null && w.pickS !== null && w.pickS > w.pickP) {
         const sp = Number((w.pickS - w.pickP).toFixed(2));
         document.getElementById("locSp" + slot).value = sp;
@@ -5330,14 +5517,13 @@
       eidaWaves[slot] = null;
       const c = document.getElementById("canvasLoc" + slot);
       if (c) { c._view = null; c._plotData = null; }
-      const staId = slot === 1
-        ? `${stationMeta.code || "PROT"} (Ο Σταθμός σας)`
-        : ((document.getElementById("locSta" + slot) || {}).value || `Σταθμός ${slot}`);
+      const meta = getSlotStationMeta(slot);
+      const staLabel = meta ? meta.name : `Σταθμός ${slot}`;
       const titleEl = document.getElementById("eidaTitle" + slot);
-      if (titleEl) titleEl.textContent = staId;
+      if (titleEl) titleEl.textContent = staLabel;
       drawCanvasMessage(
         "canvasLoc" + slot,
-        customMsg || `Επιλέχθηκε ${staId} — πατήστε «📡 Λήψη Κυματομορφών (EIDA / IRIS)»`,
+        customMsg || `Επιλέχθηκε ${staLabel} — πατήστε «📡 Λήψη Κυματομορφών (EIDA / IRIS)»`,
         color
       );
     }
@@ -5345,15 +5531,21 @@
     async function fetchEidaBoth() {
       const startUtc = document.getElementById("locStartUtc").value.trim();
       const dur = parseFloat(document.getElementById("locDurSec").value) || 90;
-      const id2 = document.getElementById("locSta2").value;
-      const id3 = document.getElementById("locSta3").value;
+      const m1 = getSlotStationMeta(1);
+      const m2 = getSlotStationMeta(2);
+      const m3 = getSlotStationMeta(3);
       if (!startUtc) { showToast("Συμπλήρωσε την ώρα έναρξης (UTC)."); return; }
 
-      showToast(`Λήψη κυματομορφών (${stationMeta.code || "PROT"}, ${id2} & ${id3})...`, 5000);
+      const lbl1 = m1 ? m1.code : (stationMeta.code || "PROT");
+      const lbl2 = m2 ? m2.code : "Σταθμός 2";
+      const lbl3 = m3 ? m3.code : "Σταθμός 3";
+      showToast(`Λήψη κυματομορφών (${lbl1}, ${lbl2} & ${lbl3})...`, 5000);
       document.getElementById("eidaWaveBox").style.display = "block";
-      clearEidaSlot(1, `⏳ Ανάγνωση τοπικής καταγραφής ${stationMeta.code || "PROT"} (50 SPS)...`, "#38bdf8");
-      clearEidaSlot(2, `⏳ Λήψη κυματομορφής για ${id2}...`, "#38bdf8");
-      clearEidaSlot(3, `⏳ Λήψη κυματομορφής για ${id3}...`, "#38bdf8");
+      clearEidaSlot(1, `⏳ Λήψη κυματομορφής για ${lbl1}...`, "#38bdf8");
+      clearEidaSlot(2, `⏳ Λήψη κυματομορφής για ${lbl2}...`, "#38bdf8");
+      clearEidaSlot(3, `⏳ Λήψη κυματομορφής για ${lbl3}...`, "#38bdf8");
+
+      let lowSnrSlots = [];
 
       const fetchProtLocal = async () => {
         try {
@@ -5370,19 +5562,26 @@
           if (!r.ok) {
             clearEidaSlot(
               1,
-              `ℹ️ Δεν υπάρχει τοπική καταγραφή ${stationMeta.code || "PROT"} για ${startUtc.substring(0, 16)} UTC (χρησιμοποιείται το S–P του Σταθμού 1)`,
+              `ℹ️ Δεν υπάρχει τοπική καταγραφή ${stationMeta.code || "PROT"} για ${startUtc.substring(0, 16)} UTC (διατηρείται η τρέχουσα απόσταση)`,
               "#94a3b8"
             );
             return;
           }
+          const sigOk = d.signal_ok !== false;
+          const snrTxt = d.snr != null ? `SNR ${d.snr}` : "";
           eidaWaves[1] = {
             ...d,
-            pickP: d.picks ? d.picks.p_sec : null,
-            pickS: d.picks ? d.picks.s_sec : null,
+            signalOk: sigOk,
+            pickP: sigOk && d.picks ? d.picks.p_sec : null,
+            pickS: sigOk && d.picks ? d.picks.s_sec : null,
           };
-          document.getElementById("eidaTitle1").textContent =
-            `${stationMeta.code || "PROT"} (${d.channel || "EHZ"}, ${d.sample_rate} SPS • Φίλτρο ${lowHz}–${highHz} Hz — Ο Σταθμός σας)`;
-          renderEidaWave(1);
+          if (!sigOk) lowSnrSlots.push(stationMeta.code || "PROT");
+          const badge = sigOk
+            ? `<span style="color:#4ade80;font-weight:700">✅ ${snrTxt}</span>`
+            : `<span style="color:#fbbf24;font-weight:700">⚠️ Χαμηλό σήμα / θόρυβος (${snrTxt}) — βάλτε P/S χειροκίνητα ή αλλάξτε σταθμό</span>`;
+          document.getElementById("eidaTitle1").innerHTML =
+            `${stationMeta.code || "PROT"} (${d.channel || "EHZ"}, ${d.sample_rate} SPS • ${lowHz}–${highHz} Hz) &nbsp;${badge}`;
+          renderEidaWave(1, false, true);
         } catch (_) {
           clearEidaSlot(1, `ℹ️ Χωρίς τοπική καταγραφή ${stationMeta.code || "PROT"} για αυτή την ώρα`, "#94a3b8");
         }
@@ -5405,27 +5604,44 @@
             showToast(`⚠️ ${staId}: ${d.detail || r.status}`, 5000);
             return;
           }
+          const sigOk = d.signal_ok !== false;
+          const snrTxt = d.snr != null ? `SNR ${d.snr}` : "";
           eidaWaves[slot] = {
             ...d,
-            pickP: d.picks ? d.picks.p_sec : null,
-            pickS: d.picks ? d.picks.s_sec : null,
+            signalOk: sigOk,
+            pickP: sigOk && d.picks ? d.picks.p_sec : null,
+            pickS: sigOk && d.picks ? d.picks.s_sec : null,
           };
-          document.getElementById("eidaTitle" + slot).textContent = `${staId} (${d.channel}, ${d.sample_rate} SPS)`;
-          renderEidaWave(slot);
+          if (!sigOk) lowSnrSlots.push(staId);
+          const badge = sigOk
+            ? `<span style="color:#4ade80;font-weight:700">✅ ${snrTxt}</span>`
+            : `<span style="color:#fbbf24;font-weight:700">⚠️ Χαμηλό σήμα (${snrTxt}) — βάλτε P/S χειροκίνητα ή επιλέξτε κοντινότερο σταθμό</span>`;
+          document.getElementById("eidaTitle" + slot).innerHTML = `${staId} (${d.channel}, ${d.sample_rate} SPS) &nbsp;${badge}`;
+          renderEidaWave(slot, false, true);
         } catch (err) {
           clearEidaSlot(slot, `❌ Σφάλμα σύνδεσης για ${staId}`, "#ef4444");
         }
       };
 
-      await Promise.all([fetchProtLocal(), fetchOne(2, id2), fetchOne(3, id3)]);
+      const task1 = (m1 && !m1.isProt) ? fetchOne(1, m1.id) : fetchProtLocal();
+      await Promise.all([task1, fetchOne(2, lbl2), fetchOne(3, lbl3)]);
       solveTriangulation({ silent: true, keepZoom: false });
-      showToast("✅ Ολοκληρώθηκε η λήψη! Μετακινήστε P/S και οι κύκλοι στον χάρτη ενημερώνονται ζωντανά.", 4500);
+      if (lowSnrSlots.length) {
+        showToast(
+          `⚠️ Χαμηλό σήμα σε: ${lowSnrSlots.join(", ")} (οι αποστάσεις ΔΕΝ αλλοιώθηκαν από θόρυβο). Ρυθμίστε P/S χειροκίνητα ή πατήστε «🔎 3 Κοντινότεροι».`,
+          6500
+        );
+      } else {
+        showToast("✅ Καθαρό σήμα και στους 3 σταθμούς! Κάντε Zoom + ρυθμίστε P/S και οι κύκλοι ενημερώνονται ζωντανά.", 5000);
+      }
     }
 
     function loadTriangulationDemo() {
       // Realistic Aegean earthquake example ~30 km NW of Mytilene (39.32°N, 26.35°E)
-      document.getElementById("locSta2").value = "HL.PRK";
-      document.getElementById("locSta3").value = "HT.CHOS";
+      locOfficialEmsc = null;
+      const wrap = document.getElementById("locShowEmscWrap");
+      if (wrap) wrap.style.display = "none";
+      populateStationDropdowns("__PROT__", "HL.PRK", "HT.CHOS");
       document.getElementById("locSp1").value = "3.7";
       document.getElementById("locDist1").value = "29.6";
       document.getElementById("locSp2").value = "1.4";
@@ -5437,13 +5653,16 @@
       document.getElementById("magPeak").value = "2500";
       document.getElementById("magDur").value = "40";
       document.getElementById("magDepth").value = "10";
+      locHasSolvedOnce = false;
       solveTriangulation();
     }
 
     function loadGlobalTriangulationDemo() {
       // International teleseism example: Central Italy M6.2 (42.7°N, 13.2°E) using PROT + GE.STU + IU.PAB
-      document.getElementById("locSta2").value = "GE.STU";
-      document.getElementById("locSta3").value = "IU.PAB";
+      locOfficialEmsc = null;
+      const wrap = document.getElementById("locShowEmscWrap");
+      if (wrap) wrap.style.display = "none";
+      populateStationDropdowns("__PROT__", "GE.STU", "IU.PAB");
       document.getElementById("locSp1").value = "124.0";
       document.getElementById("locDist1").value = spToDistanceKm(124.0);
       document.getElementById("locSp2").value = "82.0";
@@ -5454,16 +5673,18 @@
       document.getElementById("magPeak").value = "1200";
       document.getElementById("magDur").value = "180";
       document.getElementById("magDepth").value = "10";
+      locHasSolvedOnce = false;
       solveTriangulation();
     }
 
     async function solveTriangulation(opts = {}) {
       const silent = !!opts.silent;
       const keepZoom = !!opts.keepZoom;
-      const s2Meta = aegeanStations.find(s => s.id === document.getElementById("locSta2").value);
-      const s3Meta = aegeanStations.find(s => s.id === document.getElementById("locSta3").value);
-      if (!s2Meta || !s3Meta) {
-        if (!silent) showToast("Επιλέξτε 2 σταθμούς αναφοράς.");
+      const s1Meta = getSlotStationMeta(1);
+      const s2Meta = getSlotStationMeta(2);
+      const s3Meta = getSlotStationMeta(3);
+      if (!s1Meta || !s2Meta || !s3Meta) {
+        if (!silent) showToast("Επιλέξτε 3 σταθμούς για τριγωνισμό.");
         return;
       }
 
@@ -5476,9 +5697,9 @@
       }
 
       const stations = [
-        { name: `${stationMeta.code} (Μυτιλήνη)`, latitude: stationMeta.latitude, longitude: stationMeta.longitude, distance_km: d1 },
-        { name: `${s2Meta.id} (${s2Meta.name})`, latitude: s2Meta.latitude, longitude: s2Meta.longitude, distance_km: d2 },
-        { name: `${s3Meta.id} (${s3Meta.name})`, latitude: s3Meta.latitude, longitude: s3Meta.longitude, distance_km: d3 },
+        { name: s1Meta.name, latitude: s1Meta.latitude, longitude: s1Meta.longitude, distance_km: d1 },
+        { name: s2Meta.name, latitude: s2Meta.latitude, longitude: s2Meta.longitude, distance_km: d2 },
+        { name: s3Meta.name, latitude: s3Meta.latitude, longitude: s3Meta.longitude, distance_km: d3 },
       ];
 
       const useDepth = document.getElementById("locUseDepth") && document.getElementById("locUseDepth").checked;
@@ -5498,11 +5719,16 @@
       }
 
       const ep = d.epicenter;
+      const showEmscRef = !!(locOfficialEmsc && document.getElementById("locShowEmsc") && document.getElementById("locShowEmsc").checked);
+      const emscErrKm = showEmscRef ? _haversineKm(ep.latitude, ep.longitude, locOfficialEmsc.lat, locOfficialEmsc.lon) : null;
+      const emscBannerTxt = showEmscRef
+        ? ` &nbsp;|&nbsp; <span style="color:#fbbf24">⭐ Απόκλιση από EMSC: <strong>${emscErrKm.toFixed(1)} km</strong></span>`
+        : "";
       const depthInfo = d.depth_km > 0 ? ` &nbsp;|&nbsp; Διόρθωση βάθους: <strong>h = ${d.depth_km} km</strong>` : "";
       document.getElementById("locateResultBanner").innerHTML =
         `<span>🎯 <strong>Υπολογισμένο Επίκεντρο:</strong> ${ep.latitude.toFixed(4)}°N, ${ep.longitude.toFixed(4)}°E &nbsp;|&nbsp; ` +
         `Απόσταση από PROT: <strong>${ep.distance_from_prot_km} km</strong> &nbsp;|&nbsp; ` +
-        `Ζώνη αβεβαιότητας (RMS): <strong>±${ep.rms_error_km} km</strong>${depthInfo}</span>`;
+        `Ζώνη αβεβαιότητας (RMS): <strong>±${ep.rms_error_km} km</strong>${depthInfo}${emscBannerTxt}</span>`;
 
       // Auto-sync distance & depth into Magnitude/Intensity calculator
       document.getElementById("magDist").value = ep.distance_from_prot_km;
@@ -5520,7 +5746,7 @@
 
       // Draw EMS-98 ShakeMap Isoseismal Contours around the computed epicenter
       const showLocIso = !document.getElementById("locShowIso") || document.getElementById("locShowIso").checked;
-      const effMag = (magData && (magData.ml_richter || magData.md_duration)) || 3.6;
+      const effMag = (locOfficialEmsc && locOfficialEmsc.mag) || (magData && (magData.ml_richter || magData.md_duration)) || 3.6;
       const effDepth = d.depth_km > 0 ? d.depth_km : (parseFloat(document.getElementById("magDepth").value) || 10);
       if (showLocIso && effMag >= 2.0) {
         drawEms98Isoseismals(locateMapLayer, ep.latitude, ep.longitude, effMag, effDepth, `M${effMag.toFixed(1)}`);
@@ -5556,16 +5782,38 @@
           .addTo(locateMapLayer);
       }
 
+      // Optional Official EMSC Epicenter Educational Check overlay
+      if (showEmscRef && locOfficialEmsc) {
+        bounds.push([locOfficialEmsc.lat, locOfficialEmsc.lon]);
+        L.polyline(
+          [[ep.latitude, ep.longitude], [locOfficialEmsc.lat, locOfficialEmsc.lon]],
+          { color: "#fbbf24", weight: 2.5, dashArray: "6 6", opacity: 0.92 }
+        ).addTo(locateMapLayer);
+        const starSvg = `<svg width="26" height="26" viewBox="0 0 24 24"><polygon points="12,1.5 15.1,8.1 22.4,9.0 17.0,14.0 18.4,21.2 12,17.6 5.6,21.2 7.0,14.0 1.6,9.0 8.9,8.1" fill="#fbbf24" stroke="#0f172a" stroke-width="1.6"/></svg>`;
+        L.marker([locOfficialEmsc.lat, locOfficialEmsc.lon], {
+          icon: L.divIcon({ className: "", html: starSvg, iconSize: [26, 26], iconAnchor: [13, 13] }),
+          zIndexOffset: 1200,
+        })
+          .bindTooltip(`⭐ Επίσημο EMSC • Απόκλιση: ${emscErrKm.toFixed(1)} km`, { direction: "top", offset: [0, -10] })
+          .bindPopup(
+            `<strong style="color:#d97706">⭐ Επίσημο Επίκεντρο EMSC</strong><br>` +
+            `${locOfficialEmsc.lat.toFixed(4)}°N, ${locOfficialEmsc.lon.toFixed(4)}°E<br>` +
+            `${locOfficialEmsc.mag ? `Μέγεθος: <strong>M ${locOfficialEmsc.mag.toFixed(1)}</strong> • ` : ""}Βάθος: <strong>${locOfficialEmsc.depth} km</strong><br>` +
+            `<span style="color:#0369a1;font-weight:700">Απόκλιση υπολογισμού σας: ${emscErrKm.toFixed(1)} km</span>`
+          )
+          .addTo(locateMapLayer);
+      }
+
       // Animated pulsing ring on the computed epicenter
       addPulsingEpicenter(locateMapLayer, ep.latitude, ep.longitude);
 
       const epMarker = L.circleMarker([ep.latitude, ep.longitude], { radius: 9, color: "#ffffff", fillColor: "#f97316", fillOpacity: 0.96, weight: 2.5 })
-        .bindPopup(`<strong>🎯 Υπολογισμένο Επίκεντρο</strong><br>${ep.latitude.toFixed(4)}°N, ${ep.longitude.toFixed(4)}°E<br>Ζώνη RMS: ±${ep.rms_error_km} km${d.depth_km > 0 ? `<br>Βάθος h = ${d.depth_km} km` : ""}<br>Μέγεθος: <strong>M ${effMag.toFixed(1)}</strong>`)
+        .bindPopup(`<strong>🎯 Υπολογισμένο Επίκεντρο</strong><br>${ep.latitude.toFixed(4)}°N, ${ep.longitude.toFixed(4)}°E<br>Ζώνη RMS: ±${ep.rms_error_km} km${d.depth_km > 0 ? `<br>Βάθος h = ${d.depth_km} km` : ""}${showEmscRef ? `<br><span style="color:#d97706">⭐ Απόκλιση από EMSC: <strong>${emscErrKm.toFixed(1)} km</strong></span>` : ""}`)
         .addTo(locateMapLayer);
 
       if (!keepZoom || !locHasSolvedOnce) {
         epMarker.openPopup();
-        locateMap.fitBounds(bounds, { padding: [45, 45], maxZoom: ep.distance_from_prot_km > 400 ? 6 : 9 });
+        locateMap.fitBounds(bounds, { padding: [45, 45], maxZoom: ep.distance_from_prot_km > 400 && s1Meta.isProt ? 6 : 10 });
       }
       locHasSolvedOnce = true;
     }
@@ -6394,7 +6642,7 @@
                 <button class="btn" style="padding:4px 7px;font-size:0.76rem" onclick="openFeltOnEmscMap(${idx})">🗺️ Χάρτης EMS-98</button>
                 <button class="btn" style="padding:4px 8px;font-size:0.76rem;background:rgba(217,119,6,0.22);border-color:#f59e0b;color:#fde68a" onclick="openEmscInGeoLab(${idx})">🧭 Γεωφυσική</button>
                 ${RUNTIME === "local" ? `<button class="btn primary" style="padding:4px 8px;font-size:0.76rem" onclick="inspectEmscInProt('${e.expected_p_utc || e.origin_utc}', ${e.distance_km}, ${e.magnitude})">🔍 Δες στο PROT</button>` : ""}
-                ${RUNTIME === "local" ? `<button class="btn green" style="padding:4px 8px;font-size:0.76rem" onclick="sendEmscToLocate('${e.origin_utc}', ${e.distance_km}, ${e.depth_km}, ${e.expected_sp_sec}, ${e.latitude}, ${e.longitude})">🎯 Τριγωνισμός</button>` : ""}
+                ${RUNTIME === "local" ? `<button class="btn green" style="padding:4px 8px;font-size:0.76rem" onclick="sendEmscToLocate('${e.origin_utc}', ${e.distance_km}, ${e.depth_km}, ${e.expected_sp_sec}, ${e.latitude}, ${e.longitude}, ${e.magnitude}, '${(e.region || "").replace(/'/g, "\\'")}')">🎯 Τριγωνισμός</button>` : ""}
                 ${e.url ? `<a class="btn" style="padding:4px 8px;font-size:0.76rem" href="${e.url}" target="_blank" rel="noopener">${e.source || "EMSC"} ↗</a>` : ""}
               </td>
             </tr>`;
