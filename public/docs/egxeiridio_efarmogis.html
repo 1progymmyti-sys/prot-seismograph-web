@@ -234,7 +234,7 @@
     <div class="topbar-brand">
       <strong>📘 Πλήρης Οδηγός Χρήσης</strong>
       <span>PROT Seismograph Suite</span>
-      <span class="ver-pill" id="topVer">v2.7.1</span>
+      <span class="ver-pill" id="topVer">v2.8.0</span>
     </div>
     <div class="topbar-actions">
       <input type="search" id="guideSearch" class="search-box" placeholder="🔍 Αναζήτηση (Κρήτη, iPad, 3D, WAV)..." oninput="filterGuide(this.value)" />
@@ -262,8 +262,8 @@
       <a href="#ch-12">12. Επίλυση Προβλημάτων</a>
       <a href="#ch-13">13. Ζωντανός Οδηγός &amp; Changelog</a>
       <div class="toc-meta">
-        <strong>Έκδοση:</strong> <span id="tocVer">v2.7.1</span><br />
-        <strong>Ενημέρωση:</strong> <span id="tocDate">01/01/2027</span><br />
+        <strong>Έκδοση:</strong> <span id="tocVer">v2.8.0</span><br />
+        <strong>Ενημέρωση:</strong> <span id="tocDate">02/01/2027</span><br />
         💡 <em>Κάντε κλικ σε οποιαδήποτε εικόνα για μεγέθυνση.</em>
       </div>
     </aside>
@@ -272,7 +272,7 @@
     <main class="page">
       <div class="cover">
         <div class="cover-badges">
-          <span class="ver-pill">Έκδοση v2.7.1</span>
+          <span class="ver-pill">Έκδοση v2.8.0</span>
           <span class="tag green">Πραγματικός Σταθμός COM3 • 50 SPS</span>
           <span class="tag">59 Σταθμοί EIDA / IRIS / jAmaSeis</span>
           <span class="tag amber">Ζωντανός Οδηγός (Αναπροσαρμόζεται αυτόματα)</span>
@@ -295,7 +295,7 @@
         <ul>
           <li>Αυτόματη ανίχνευση σεισμών (STA/LTA), ακριβή χρονισμό <strong>NTP (±5–20 ms)</strong> και φυσικό φίλτρο ταυτοποίησης <strong>EMSC/USGS</strong>.</li>
           <li>Επιστημονική ανάλυση επιπέδου αστεροσκοπείου: <strong>Maeda AIC P/S</strong>, <strong>FFT</strong>, <strong>Φασματογράφημα dB</strong>, <strong>Welch PSD</strong>, <strong>Τριγωνισμός με 59 σταθμούς EIDA/IRIS/jAmaSeis</strong>, <strong>Ισοσεισμικές Καμπύλες EMS-98</strong>, <strong>16 Ενεργά Ρήγματα Αιγαίου</strong>, <strong>Εργαστήριο Γεωφυσικής &amp; 3D Φλοιού</strong>, <strong>Στουντιακός Ήχος <code>.WAV</code></strong> και <strong>Κοπή 24ώρου Αρχείου 50 SPS</strong> (όπως στο jAmaSeis).</li>
-          <li>Δημόσια προβολή στο <strong>Netlify</strong> (<a href="https://seismografos-1progym-myt.netlify.app" target="_blank">seismografos-1progym-myt.netlify.app</a>), <strong>Οθόνη Τάξης &amp; Τηλεματικής</strong> (<code>/kiosk.html</code>), ειδοποιήσεις 2 σταδίων σε <strong>Email</strong> &amp; <strong>Σελίδα Facebook</strong> και πλήρη χειρισμό αφής από <strong>iPad</strong> μέσω Tailscale.</li>
+          <li>Δημόσια προβολή στο <strong>Cloudflare Pages</strong> (<a href="https://seismografos-1progym-myt.pages.dev" target="_blank">seismografos-1progym-myt.pages.dev</a>), <strong>Οθόνη Τάξης &amp; Τηλεματικής</strong> (<code>/kiosk.html</code>), ειδοποιήσεις 2 σταδίων σε <strong>Email</strong> &amp; <strong>Σελίδα Facebook</strong> και πλήρη χειρισμό αφής από <strong>iPad</strong> μέσω Tailscale.</li>
         </ul>
 
         <h3>Δομή Αρχείων &amp; Φακέλων</h3>
@@ -304,9 +304,9 @@
           <tbody>
             <tr><td><code>start_station.bat</code></td><td>Εκκίνηση με διπλό κλικ στα Windows — ανοίγει τον browser στο <code>http://localhost:5050</code>.</td></tr>
             <tr><td><code>allow_remote_firewall.bat</code></td><td>Με 1 διπλό κλικ ανοίγει τη θύρα <code>5050</code> στο Windows Firewall <strong>μόνο</strong> για Tailscale VPN &amp; LAN.</td></tr>
-            <tr><td><code>config.json</code></td><td>Όλες οι αποθηκευμένες ρυθμίσεις (<code>COM3</code>, <code>8by</code>, φίλτρα, Netlify, Email, Facebook, Admin PIN, σταθερά $C$).</td></tr>
+            <tr><td><code>config.json</code></td><td>Όλες οι αποθηκευμένες ρυθμίσεις (<code>COM3</code>, <code>8by</code>, φίλτρα, Cloudflare Pages, Email, Facebook, Admin PIN, σταθερά $C$).</td></tr>
             <tr><td><code>station/</code></td><td>Ο πυρήνας Python (λήψη USB, DSP, NTP, SAC/MiniSEED/PNG, EMSC/USGS, 59 σταθμοί IRIS/EIDA, alerts, FastAPI).</td></tr>
-            <tr><td><code>web/public/</code> &amp; <code>cloud/</code></td><td>Η ελληνική διεπαφή (<code>index.html</code>), η Οθόνη Τάξης (<code>kiosk.html</code>) και το έτοιμο πακέτο Netlify Blobs/Functions.</td></tr>
+            <tr><td><code>web/public/</code> &amp; <code>cloud/</code></td><td>Η ελληνική διεπαφή (<code>index.html</code>), η Οθόνη Τάξης (<code>kiosk.html</code>) και τα συγχρονισμένα αρχεία για <strong>Cloudflare Pages</strong> (συν legacy <code>cloud/netlify/</code>).</td></tr>
             <tr><td><code>data/</code></td><td><code>events/</code> (μόνιμα συμβάντα), <code>helicorder/</code> (ημερήσιο αρχείο), <code>archive/</code> (ωριαία 50 SPS MiniSEED 30 ημερών), <code>station.log</code>.</td></tr>
             <tr><td><code>docs/</code></td><td>Ο παρών οδηγός, το Εγχειρίδιο Υπολογισμών, οι εικόνες (<code>docs/images/</code>) και το <code>manual_registry.json</code>.</td></tr>
           </tbody>
@@ -336,7 +336,7 @@
           <li><strong>Ομαλή κύλιση 60 FPS &amp; Φωτεινή Ακίδα Γραφίδας:</strong> Υπο-πιξελική κίνηση χωρίς «πηδηματάκια» με φωτεινή ακίδα στο δεξί άκρο (που δείχνει ζωντανά την τρέχουσα ταλάντωση ακόμα και σε απόλυτη ησυχία).</li>
           <li><strong>Διάστημα (s) &amp; Ροδέλα:</strong> Επιλέξτε από <code>5 s</code> έως <code>1800 s</code> (30 λεπτά) ή κυλήστε τη ροδέλα του ποντικιού πάνω στο γράφημα για άμεσο άνοιγμα/κλείσιμο του χρονικού εύρους.</li>
           <li><strong>☑ Auto (Smooth Auto-Scale):</strong> Ανοίγει ακαριαία αν έρθει σεισμός ώστε να μη ψαλιδιστεί η κυματομορφή και επιστρέφει ομαλά όταν ηρεμήσει. Ξετικάροντάς το, ρυθμίζετε χειροκίνητα το ζουμ με τον ολισθητήρα.</li>
-          <li><strong>☑ Bandpass &amp; 🔊 Ήχος:</strong> Το <code>Bandpass</code> ενεργοποιεί/απενεργοποιεί το φίλτρο ζώνης, ενώ το κουμπί <code>Ήχος</code> ενεργοποιεί ηχητικό συναγερμό μόλις χτυπήσει STA/LTA.</li>
+          <li><strong>☑ Bandpass &amp; 🔊 Ήχος:</strong> Το <code>Bandpass</code> εναλλάσσει το φιλτραρισμένο (αιτιατό online SOS Butterworth <code>sosfilt</code>) και το ακατέργαστο σήμα, ενώ το <code>Ήχος</code> ενεργοποιεί ηχητικό συναγερμό μόλις χτυπήσει STA/LTA. Σε <strong>Cloudflare Pages</strong> η ροή παίζει χωρίς παγώματα (180s buffer, <code>poll = 15s</code>, ένδειξη εκτός σύνδεσης &gt;3 λ.) με ένδειξη <strong>NTP</strong>, και στο LAN υπολογίζεται αυτόματα απόκλιση μέσω <code>server_utc_ms</code>.</li>
           <li><strong>Ζωντανό Φάσμα FFT (0–25 Hz):</strong> Δείχνει διαρκώς ποιες συχνότητες επικρατούν στον χώρο.</li>
         </ul>
 
@@ -347,7 +347,7 @@
         </figure>
         <ul>
           <li><strong>Πλοήγηση ημερομηνιών:</strong> Με τα βελάκια <code>◀</code> / <code>▶</code> και το ημερολόγιο βλέπετε οποιαδήποτε παλιά ημέρα του αρχείου — με <code>🟢 LIVE</code> γυρίζετε στο παρόν.</li>
-          <li><strong>Διάρκεια &amp; Γραμμή:</strong> Επιλογή <code>6 / 12 / 24 ωρών</code> και <code>15 / 30 / 60 λεπτών</code> ανά γραμμή.</li>
+          <li><strong>Διάρκεια &amp; Γραμμή:</strong> Επιλογή <code>6 / 12 / 24 ωρών</code> και <code>15 / 30 / 60 λεπτών</code> ανά γραμμή, με συγχώνευση μνήμης RAM και ημερήσιου αρχείου δίσκου ώστε να μη χάνονται ώρες σε επανεκκίνηση.</li>
           <li><strong>Προσαρμοστικό HD Ζουμ (έως 250×):</strong> Με τα <code>↔+</code> / <code>↔−</code> ή τη ροδέλα του ποντικιού πάνω στον Ελικογράφο κάνετε βαθύ χρονικό ζουμ — σε κοντινά διαστήματα η εφαρμογή γυρνάει αυτόματα σε <strong>πραγματική κυματομορφή 50 SPS</strong>! Σύρετε οριζόντια με ποντίκι ή δάχτυλο (iPad) για μετακίνηση.</li>
           <li><strong>Κουκκίδες &amp; PNG:</strong> Η <strong>πράσινη κουκκίδα</strong> δείχνει το παρόν. Κάθε <strong>κόκκινη κουκκίδα</strong> είναι καταγεγραμμένο συμβάν — <strong>κάντε κλικ πάνω της</strong> για να ανοίξει αμέσως για ανάλυση! Με <code>🖼️ PNG</code> κατεβάζετε εικόνα υψηλής ανάλυσης του 24ώρου.</li>
         </ul>
@@ -375,7 +375,7 @@
           <thead><tr><th>Εργαλείο</th><th>Τι κάνει</th></tr></thead>
           <tbody>
             <tr><td><code>🧹 Καθαρισμός</code> / <code>🗑️</code></td><td>Ο <code>Καθαρισμός</code> σβήνει μη-επιβεβαιωμένα συμβάντα/χτυπήματα, <strong>κρατώντας πάντα τους επίσημους σεισμούς EMSC</strong>. Το <code>🗑️</code> διαγράφει το επιλεγμένο συμβάν (ζητάει Admin PIN).</td></tr>
-            <tr><td><code>🤖 Αυτόματα</code></td><td>Αυτόματος εντοπισμός αφίξεων P &amp; S με τον αλγόριθμο <strong>Maeda AIC + φάκελος RMS</strong> (ακρίβεια ±0,05–0,15 s).</td></tr>
+            <tr><td><code>🤖 Αυτόματα</code></td><td>Αναβαθμισμένος εντοπισμός P &amp; S (<strong>SNR gate ≥ 4,5</strong>, <strong>Maeda AIC + φάκελος RMS &amp; surge detector</strong>): 0 ψευδείς επιλογές σε θόρυβο, υποστήριξη μεγάλων S−P (120s+) &amp; P-dominant κυμάτων, αξιολόγηση ποιότητας με <strong>block-RMS SNR ≥ 5,5</strong>.</td></tr>
             <tr><td><code>📍 P</code> / <code>📍 S</code> &amp; Σύρσιμο</td><td>Σύρετε απευθείας τις διακεκομμένες γραμμές με ποντίκι <strong>ή με το δάχτυλο / Apple Pencil στο iPad</strong>! Με <code>◀ −0.05s</code> / <code>+0.05s ▶</code> (ή βελάκια <code>← →</code>) κάνετε μικρομετρική ρύθμιση.</td></tr>
             <tr><td><code>💾 Αποθήκευση P/S</code></td><td>Αποθηκεύει μόνιμα τις διορθωμένες αφίξεις P/S και αναδημιουργεί την εικόνα <code>PNG</code> του συμβάντος.</td></tr>
             <tr><td><code>☑ Φάσεις P/S/L<sub>R</sub></code></td><td>Σχεδιάζει θεωρητικές γραμμές άφιξης <strong>IASP91</strong> για κύματα P, S και επιφανειακά κύματα Rayleigh ($L_R$) — εξαιρετικός τρόπος να επιβεβαιώσετε αν ένα σήμα ταιριάζει με το επίσημο EMSC!</td></tr>
@@ -426,9 +426,10 @@
         </figure>
         <ul>
           <li><strong>Ζωντανή κίνηση κύκλων:</strong> Μόλις κατεβάσετε τις κυματομορφές (<code>📥 Λήψη Κυματομορφών</code>), <strong>καθώς σύρετε τις γραμμές P &amp; S των σταθμών, οι 3 κύκλοι και το επίκεντρο κινούνται ζωντανά στον χάρτη</strong> χωρίς να πατήσετε ξανά κουμπί!</li>
-          <li><strong>Υποκεντρική απόσταση $R = \sqrt{\Delta^2 + h^2}$:</strong> Χρησιμοποιείται τόσο στη διόρθωση βάθους των κύκλων όσο και στον τύπο Ρίχτερ $M_L = \log_{10}(A) + 1{,}11\,\log_{10}(R) + 0{,}00189\,R + C$.</li>
+          <li><strong>Υποκεντρική απόσταση $R = \sqrt{\Delta^2 + h^2}$ &amp; IASP91:</strong> Ενιαία καμπύλη <strong>IASP91</strong> σε όλες τις αποστάσεις, έλεγχος διακριτών σταθμών (<code>≥ 0,5 km</code>), <strong>Αζιμουθιακό Κενό</strong> (προειδοποίηση <code>&gt; 180°</code>), συνεχές $M_L$ στα <code>800 km</code> (<code>−0,085</code>) και πλήρης καθαρισμός <em>stale state</em> σε κάθε αλλαγή σεισμού/σταθμού.</li>
+          <li><strong>Μακροσεισμική Ένταση EMS-98 &amp; PGA Skarlatoudis (2003):</strong> Προτεραιότητα επίσημου μεγέθους EMSC όταν υπάρχει ταυτοποίηση.</li>
           <li><strong>Σεισμική Ενέργεια &amp; Μήκος Ρήγματος:</strong> Υπολογίζει την εκλυόμενη ενέργεια ($\log_{10} E = 4{,}8 + 1{,}5 M$) σε Joules, τόνους TNT &amp; kWh, καθώς και το εκτιμώμενο μήκος ρήγματος (Wells–Coppersmith).</li>
-          <li><strong>Εκπαιδευτικός Εκτιμητής Κυματισμού (Τσουνάμι Αιγαίου):</strong> Για μεγάλους υποθαλάσσιους σεισμούς ($M \ge 5{,}5$) εκτιμά τον χρόνο άφιξης κύματος στη Μυτιλήνη από την ταχύτητα $v = \sqrt{g \cdot D}$.</li>
+          <li><strong>Εκπαιδευτικός Εκτιμητής Κυματισμού (Τσουνάμι Αιγαίου):</strong> Για ισχυρούς περιφερειακούς επιφανειακούς σεισμούς ($M \ge 5{,}5$, <strong>$\Delta \le 800\text{ km}$ &amp; $h \le 60\text{ km}$</strong>) εκτιμά τον χρόνο άφιξης κύματος στη Μυτιλήνη από $v = \sqrt{g \cdot D}$.</li>
           <li><strong>Χάρτης Ισοσεισμικών Καμπυλών Έντασης EMS-98 (II–X+) &amp; 16 Ενεργά Ρήγματα:</strong> Με διακόπτες <code>☑ Ενεργά Ρήγματα</code> (περάστε το ποντίκι πάνω σε κάθε κόκκινη γραμμή για να δείτε τον τύπο του ρήγματος!) και <code>☑ Ισοσεισμικές EMS-98</code>.</li>
         </ul>
 
@@ -478,16 +479,16 @@
       <section class="chapter" id="ch-6">
         <h2><span class="ch-num">6</span> Εργαστήριο Γεωφυσικής, Ενέργειας &amp; Φλοιού ΒΑ Αιγαίου</h2>
         <p>
-          Η νέα καρτέλα <strong>🧭 Εργαστήριο Γεωφυσικής</strong> (διαθέσιμη τόσο τοπικά όσο και στη δημόσια σελίδα Netlify &amp; iPad) συγκεντρώνει <strong>6 προχωρημένα εργαλεία γεωφυσικής</strong> με ζωντανούς σεισμούς EMSC (30 ημ. / 60 ημ. / 6 μήνες) και <strong>4 ελεύθερους χάρτες Esri</strong> (<em>Τοπογραφικός, Δορυφορικός + Τοπωνύμια, Κλασικός, Σκούρος Παρατηρητηρίου</em>):
+          Η καρτέλα <strong>🧭 Εργαστήριο Γεωφυσικής</strong> (διαθέσιμη τόσο τοπικά όσο και στη δημόσια σελίδα Cloudflare Pages &amp; iPad) συγκεντρώνει <strong>6 προχωρημένα εργαλεία γεωφυσικής</strong> με ζωντανούς σεισμούς EMSC (30 ημ. / 60 ημ. / 6 μήνες) και <strong>4 ελεύθερους χάρτες Esri</strong> (<em>Τοπογραφικός, Δορυφορικός + Τοπωνύμια, Κλασικός, Σκούρος Παρατηρητηρίου</em>):
         </p>
         <ul>
-          <li><strong>💥 Απελευθέρωση Ενέργειας &amp; Καμπύλη Benioff:</strong> Υπολογίζει τη συνολική Σεισμική Ροπή (<code>M₀</code>), το Ισοδύναμο Μέγεθος (<code>Mₑq</code>) και την Ολική Ενέργεια (Τόνοι TNT &amp; Joules), με Χάρτη Θερμότητας Ενέργειας και Σωρευτική Καμπύλη Παραμόρφωσης Benioff (<code>Σ√E</code>).</li>
-          <li><strong>🗺️ Χάρτες Φλοιού (<code>Vp</code>, <code>Vp/Vs</code>, Δείκτης Poisson <code>ν</code>, Μέτρο Όγκου <code>K</code>):</strong> Οριζόντιες τομές βάθους <code>2–36 km</code> πάνω στον χάρτη Esri (μοντέλο <em>Panagiotopoulos–Papazachos / Karagianni</em>) με πραγματικά υποκέντρα EMSC και ανάγνωση τιμών σε πραγματικό χρόνο — το ρυθμιστικό βάθους αποκαλύπτει το άλμα στην ασυνέχεια <strong>Moho (~30 km)</strong>.</li>
-          <li><strong>🧊 Διαδραστικά 3D Υπόκεντρα (Περιστροφή 360° &amp; Ζουμ):</strong> 3D κύβος <code>0–50 km</code> με <strong>πραγματική δορυφορική επιφάνεια Esri</strong>, <strong>ακριβές περίγραμμα 108 σημείων της Λέσβου</strong> (Κόλπος Καλλονής &amp; Γέρας), Χίο &amp; Λήμνο, 2 κλίμακες (<em>Λέσβος &amp; ΒΑ Αιγαίο</em> / <em>Ευρύτερο Αιγαίο</em>), κάθετες γραμμές βάθους, <code>▲ PROT</code> και κόκκινο επίπεδο Moho.</li>
-          <li><strong>🧭 Στρωματογραφική Γεωλογική Τομή (0–50 km) &amp; 1D Προφίλ:</strong> Διατομές <strong>Δυτικά→Ανατολικά</strong> και <strong>Νότια→Βόρεια</strong> με 5 γεωλογικά στρώματα, κύρια ενεργά ρήγματα (Αγ. Παρασκευής, Πλωμαρίου 2017, Αδραμυττίου), προβολή πραγματικών υποκέντρων EMSC χρωματισμένων με λόγο <code>Vp/Vs</code> και 1D κλιμακωτό προφίλ <code>Vp, Vs</code>.</li>
-          <li><strong>🏛️ Ιστορική Σεισμικότητα Ελλάδας &amp; Λέσβου (1856–2023):</strong> Χάρτης και χρονολόγιο των <strong>35 σημαντικότερων ιστορικών σεισμών όλης της Ελλάδας &amp; Αιγαίου</strong> (<code>M 5.1–7.7</code>: 1856 Κρήτη, 1867 Λέσβος, 1953 Κεφαλονιά–Ζάκυνθος, 1956 Αμοργός, 1978 Θεσσαλονίκη, 1981 Αλκυονίδες &amp; Β. Αιγαίο, 1999 Πάρνηθα, 2017 Πλωμάρι/Βρίσα, 2018 Ζάκυνθος, 2020 Σάμος, 2021 Τύρναβος &amp; Αρκαλοχώρι, 2023 Μήθυμνα κ.ά.) με φίλτρο περιοχής/μεγέθους και <strong>αυτόματη ταξινόμηση κατά απόσταση</strong> από τον επιλεγμένο σεισμό.</li>
-          <li><strong>📊 Προχωρημένα Στατιστικά:</strong> Εβδομαδιαία Σεισμικότητα EMSC και διάγραμμα Νόμου Gutenberg–Richter (<code>log₁₀(N ≥ M) = a − b·M</code>).</li>
-          <li><strong>🎯 Εστίαση ανά Σεισμό (<code>🧭 Γεωφυσική</code>):</strong> Πατώντας <code>🧭 Γεωφυσική</code> σε οποιονδήποτε σεισμό (EMSC πίνακα/χάρτη, Αισθητούς Λέσβου ή Συμβάντα P/S), όλο το εργαστήριο κλειδώνει στον συγκεκριμένο σεισμό: κάρτα <code>M₀</code> / TNT / μήκους ρήγματος / <code>Vp, Vs, Vp/Vs, ν, K</code>, αυτόματη ρύθμιση βάθους στους Χάρτες Φλοιού, δυναμικός 3D δορυφορικός κύβος στο επίκεντρο και χρυσό αστέρι <code>★</code> σε Benioff, Γεωλογική Τομή, 1D Προφίλ, Ιστορικό Χάρτη &amp; Gutenberg–Richter!</li>
+          <li><strong>💥 Απελευθέρωση Ενέργειας &amp; Καμπύλη Benioff:</strong> Υπολογίζει τη συνολική Σεισμική Ροπή (<code>M₀</code> με δυναμικό εκθέτη), το Ισοδύναμο Μέγεθος (<code>Mₑq</code>) και την Ολική Ενέργεια (MJ/GJ/TJ &amp; TNT), με Χάρτη Θερμότητας Ενέργειας και <strong>κλιμακωτή (<em>step-line</em>)</strong> Καμπύλη Benioff (<code>Σ√E</code>).</li>
+          <li><strong>🗺️ Χάρτες Φλοιού (<code>Vp</code>, <code>Vp/Vs</code>, Δείκτης Poisson <code>ν</code>, Μέτρο Όγκου <code>K</code>):</strong> Ενιαίο συνεχές μοντέλο (<em>Panagiotopoulos–Papazachos / Karagianni</em>) με <strong>συνεχή πυκνότητα Brocher (2005)</strong>, <code>cos(lat)</code> στις τεκτονικές ζώνες, ενιαία τοπογραφία Moho (<code>regionalMohoDepth</code>) και πλήρη συμφωνία ανάμεσα σε pixel, popup, banner &amp; 1D προφίλ.</li>
+          <li><strong>🧊 Διαδραστικά 3D Υπόκεντρα (Περιστροφή 360° &amp; Ζουμ):</strong> 3D κύβος με δυναμικό μέγιστο βάθος (<code>≥ 50 km</code>), <strong>πραγματική δορυφορική επιφάνεια Esri</strong>, <strong>ακριβές περίγραμμα 108 σημείων της Λέσβου</strong> (Κόλπος Καλλονής &amp; Γέρας), Χίο &amp; Λήμνο, 2 κλίμακες, κάθετες γραμμές βάθους, <code>▲ PROT</code> και κόκκινο επίπεδο Moho.</li>
+          <li><strong>🧭 Στρωματογραφική Γεωλογική Τομή (0–50 km) &amp; Συνεχές 1D Προφίλ:</strong> Διατομές ακριβούς κλίμακας <strong><code>120 km</code></strong> (EW: <code>25.86–27.25°E</code>, NS: <code>38.56–39.64°N</code>, <code>PROT</code> στο κέντρο από <code>projKm()</code>), 5 στρώματα φλοιού, ενεργά ρήγματα, υποκέντρα EMSC χρωματισμένα με <code>Vp/Vs</code> και συνεχές 1D προφίλ <code>Vp, Vs</code> από <code>evalCrust()</code>.</li>
+          <li><strong>🏛️ Ιστορική Σεισμικότητα Ελλάδας &amp; Λέσβου (1856–2023):</strong> Χάρτης και χρονολόγιο των <strong>35 σημαντικότερων ιστορικών σεισμών όλης της Ελλάδας &amp; Αιγαίου</strong> (<code>M 5.1–7.7</code>) με φίλτρο περιοχής/μεγέθους και <strong>αυτόματη ταξινόμηση κατά απόσταση</strong> από τον επιλεγμένο σεισμό.</li>
+          <li><strong>📊 Προχωρημένα Στατιστικά:</strong> Εβδομαδιαία Σεισμικότητα EMSC και διάγραμμα Gutenberg–Richter με <strong>πληρότητα MAXC (<code>Mc</code>)</strong>, Aki–Utsu <code>b</code>-value, άξονα μεγέθους και διακεκομμένη γραμμή προσαρμογής <code>a − b·M</code>.</li>
+          <li><strong>🎯 Εστίαση ανά Σεισμό (<code>🧭 Γεωφυσική</code>):</strong> 1 κλικ από EMSC / Αισθητούς / Συμβάντα κλειδώνει όλο το εργαστήριο στον συγκεκριμένο σεισμό (ασφαλές <code>parseUtcMs</code>, διατήρηση <code>depth = 0</code>, μηδέν διπλό fetch) και η έξοδος επαναφέρει αυτόματα το slider βάθους στα <code>12 km</code>!</li>
         </ul>
 
         <div class="example">
@@ -515,9 +516,9 @@
 
         <ul>
           <li><strong>Σεισμοί ανά Ημέρα:</strong> Εντοπίζει αμέσως σεισμικά σμήνη ή μετασεισμικές ακολουθίες.</li>
-          <li><strong>Νόμος Gutenberg–Richter ($\log_{10} N = a - bM$):</strong> Υπολογίζει την κλίση <strong>$b$-value</strong> (στη φύση τυπικά $b \approx 1{,}0$ — ιδανικό για εργασία στατιστικής/φυσικής στην τάξη).</li>
+          <li><strong>Νόμος Gutenberg–Richter ($\log_{10} N = a - bM$):</strong> Ίσα bins <code>0,5</code> και αυτόματος υπολογισμός <strong>πληρότητας MAXC ($M_c$)</strong> &amp; κλίσης <strong>$b$-value</strong> (Aki–Utsu).</li>
           <li><strong>Κατανομή Εστιακών Βαθών:</strong> Διαχωρίζει επιφανειακούς σεισμούς (<code>0–15 km</code>) από βαθύτερους του Ελληνικού Τόξου (<code>&gt;30 km</code>).</li>
-          <li><strong>24ωρο Προφίλ Θορύβου Σχολείου:</strong> Διάμεση τιμή RMS ανά ώρα Ελλάδας: <strong>Πράσινο (&lt;25 — Ησυχία)</strong>, <strong>Κίτρινο (Κανονικό)</strong>, <strong>Κόκκινο (&gt;80 — Διάλειμμα)</strong>.</li>
+          <li><strong>24ωρο Προφίλ Θορύβου Σχολείου &amp; Welch PSD (και στο Cloud!):</strong> Διαθέσιμα πλέον και στο Cloudflare Pages snapshot (<code>noise_profile</code>, <code>psd</code>). <strong>Πράσινο (&lt;25 — Ησυχία)</strong>, <strong>Κίτρινο (Κανονικό)</strong>, <strong>Κόκκινο (&gt;80 — Διάλειμμα)</strong>.</li>
           <li><strong>Διάγνωση Σταθμού — Welch PSD (dB, 0,1–25 Hz):</strong> Δείχνει ξεχωριστά τους <em>Μικροσεισμούς Αιγαίου (0,15–0,5 Hz)</em>, τη <em>Ζώνη Σεισμών &amp; Κτιρίου (1,5–6 Hz)</em> και τον <em>Ανθρωπογενή Θόρυβο (6–20 Hz)</em>.</li>
           <li><strong>Συνεχές 24ωρο Αρχείο MiniSEED (50 SPS):</strong> Αυτόματη αποθήκευση ωριαίων αρχείων (~800 KB/ώρα, διατήρηση 30 ημερών). Πατήστε <code>✂️ Μελέτη</code> για άμεσο άνοιγμα στον κόφτη ή <code>💾 Λήψη .mseed</code> για εξαγωγή.</li>
         </ul>
@@ -569,31 +570,32 @@
         </figure>
 
         <ul>
-          <li><strong>Διευθύνσεις:</strong> Τοπικά <code>http://localhost:5050/kiosk.html</code> • Δημόσια <code>https://seismografos-1progym-myt.netlify.app/kiosk.html</code>.</li>
+          <li><strong>Διευθύνσεις:</strong> Τοπικά <code>http://localhost:5050/kiosk.html</code> • Δημόσια <code>https://seismografos-1progym-myt.pages.dev/kiosk.html</code> (<code>/kiosk</code>).</li>
+          <li><strong>Βελτιστοποιήσεις v2.8.0:</strong> Auto-scale ελικογράφου <code>P95 × 1,4</code> (<code>[120, 2500]</code>), <code>ResizeObserver</code> για responsive iframes, ομαλή ροή Cloud χωρίς παγώματα και ένδειξη εκτός σύνδεσης (&gt;3 λ.).</li>
           <li><strong>Πλήρης Οθόνη (<code>⛶</code>) &amp; Συναγερμός:</strong> Ιδανική για οθόνη διαδρόμου ή διαδραστικό πίνακα — σε σεισμό η κεφαλίδα ανάβει κόκκινη <code>🚨 ΚΑΤΑΓΡΑΦΗ ΣΕΙΣΜΟΥ!</code>.</li>
           <li><strong>Παράμετροι URL για Τηλεματική:</strong> <code>?embed=1</code> (κρύβει την επάνω μπάρα), <code>&amp;hours=8</code> (4–24 ώρες), <code>&amp;theme=paper</code> (ή <code>dark</code>), <code>&amp;zoom=5</code>.</li>
         </ul>
 
         <h3>Έτοιμος κώδικας <code>&lt;iframe&gt;</code> για ενσωμάτωση στην Τηλεματική / Ιστοσελίδα του Σχολείου:</h3>
         <pre><code>&lt;iframe
-  src="https://seismografos-1progym-myt.netlify.app/kiosk.html?embed=1&amp;hours=8&amp;theme=paper&amp;zoom=5"
+  src="https://seismografos-1progym-myt.pages.dev/kiosk.html?embed=1&amp;hours=8&amp;theme=paper&amp;zoom=5"
   width="100%" height="680" style="border:0;border-radius:12px;" allowfullscreen&gt;
 &lt;/iframe&gt;</code></pre>
       </section>
 
       <!-- CHAPTER 10 -->
       <section class="chapter" id="ch-10">
-        <h2><span class="ch-num">10</span> Ρυθμίσεις Υλικού, Netlify Cloud, FTP &amp; Ειδοποιήσεις (Email / Facebook)</h2>
+        <h2><span class="ch-num">10</span> Ρυθμίσεις Υλικού, Cloudflare Pages Cloud, FTP &amp; Ειδοποιήσεις (Email / Facebook)</h2>
 
         <figure>
           <img src="images/08_settings_publishing.png" alt="Καρτέλα Ρυθμίσεις & Ανέβασμα" onclick="openLightbox(this.src)" />
-          <figcaption>Εικόνα 11: Η ενιαία καρτέλα Ρυθμίσεων — Αισθητήρας SeismicStream, Φίλτρα/STA-LTA, Netlify Cloud, FTP/SFTP, Facebook &amp; Email.</figcaption>
+          <figcaption>Εικόνα 11: Η ενιαία καρτέλα Ρυθμίσεων — Αισθητήρας SeismicStream, Φίλτρα/STA-LTA, Cloudflare Pages Cloud, FTP/SFTP, Facebook &amp; Email.</figcaption>
         </figure>
 
         <ol>
-          <li><strong>Σύνδεση SeismicStream &amp; Σταθμού:</strong> Λειτουργία <code>SeismicStream USB (Θύρα COM)</code>, Θύρα <code>AUTO</code> (<code>COM3</code>), Startup String <strong><code>8by</code></strong> (Gain ×8, 50 SPS, Είσοδος 2 / βίδες — ή <code>8bx</code> για 3,5 mm jack). Ο <strong>Κωδικός Διαχειριστή (Admin PIN)</strong> κλειδώνει όλες τις αλλαγές/διαγραφές σε LAN &amp; Tailscale.</li>
+          <li><strong>Σύνδεση SeismicStream &amp; Ασφάλεια (v2.8.0):</strong> Λειτουργία <code>SeismicStream USB (Θύρα COM)</code>, Θύρα <code>AUTO</code> (<code>COM3</code>), Startup String <strong><code>8by</code></strong>. Το <strong>Admin PIN</strong> προστατεύει όλες τις ευαίσθητες αλλαγές (ρυθμίσεις, διαγραφές, <code>autopick</code>, βαθμονόμηση, Facebook) με <strong>rate limiting</strong> (5 λάθη/60s → <code>HTTP 429</code>), περιορισμένο <strong>CORS</strong> (LAN/Tailscale), αυστηρή επικύρωση <code>/api/config</code> (<code>HTTP 400</code>) και απόκρυψη μυστικών/PII.</li>
           <li><strong>Φίλτρο &amp; STA/LTA:</strong> Συνιστώμενο Bandpass <strong><code>0,5 – 12 Hz</code></strong> (πιάνει καθαρά και Λέσβο και Κρήτη/Αιγαίο), <code>Trigger ON: 4,5</code>, <code>OFF: 1,8</code>, <code>Ελάχιστο Πλάτος: 150 counts</code>.</li>
-          <li><strong>Δημοσίευση στο Cloud (Netlify — Δωρεάν):</strong> Ingest URL <code>https://seismografos-1progym-myt.netlify.app/.netlify/functions/ingest</code>, κλειδί <code>X-Station-Key</code> (= <code>STATION_API_KEY</code> στο Netlify) και διάστημα <strong><code>30 sec</code></strong> (60 FPS ομαλή ροή στη δημόσια σελίδα εντός του δωρεάν πλάνου!).</li>
+          <li><strong>Δημοσίευση στο Cloud (Cloudflare Pages — Δωρεάν):</strong> Ingest URL <code>https://seismografos-1progym-myt.pages.dev/api/ingest</code> (feed: <code>/api/feed</code>), κλειδί <code>X-Station-Key</code> (= <code>STATION_API_KEY</code>) και διάστημα <strong><code>60 sec</code></strong> (ομαλή ροή 60 FPS με 180s buffer &amp; <code>poll = 15s</code>!). <em>(Τα παλιά αρχεία <code>cloud/netlify/</code> διατηρούνται ως legacy.)</em></li>
           <li><strong>Ανέβασμα σε Ιστοσελίδα Σχολείου (FTP/SFTP):</strong> Προαιρετικός συγχρονισμός σε <code>users.sch.gr</code> (SFTP θύρα 22).</li>
           <li><strong>Αυτόματες Ειδοποιήσεις 2 Σταδίων (Email &amp; Σελίδα Facebook):</strong>
             <ul>
@@ -654,6 +656,7 @@
 
         <div class="changelog">
           <ul>
+            <li><strong>v2.8.0 (02/01/2027):</strong> <strong>Πλήρης Επιστημονική, Τεχνική &amp; Ασφάλειας Αναβάθμιση (4 Φάσεις):</strong> αιτιατό online SOS Butterworth bandpass (<code>sosfilt</code>), peak-preserving FFT, νέο <strong>block-RMS SNR ≥ 5,5</strong> &amp; ανασχεδιασμένος Maeda AIC/RMS-surge P/S picker (0 false picks σε θόρυβο), ενιαίο <strong>IASP91</strong>, πλήρες MiniSEED blockette chain &amp; space-delimited CSV, συνεχές <code>ML</code> στα <code>800 km</code> (<code>−0,085</code>), PGA κατά <strong>Skarlatoudis et al. (2003)</strong>, προτεραιότητα επίσημου EMSC, όρια τσουνάμι (<code>Δ ≤ 800 km, h ≤ 60 km</code>), <strong>Αζιμουθιακό Κενό</strong>, GEOFON routing, καθαρισμός stale state &amp; race guards, LAN NTP (<code>server_utc_ms</code>) &amp; Cloud <code>clock_ntp/noise_profile/psd</code>, συνεχής πυκνότητα <strong>Brocher (2005)</strong>, τομή Λέσβου <code>120 km</code>, <strong>MAXC <code>Mc</code> Gutenberg–Richter</strong>, step-line Benioff, Kiosk auto-scale <code>P95 × 1,4</code>, thread-safe Matplotlib, Admin PIN rate limiting (<code>429</code>), CORS, config validation, escapeHtml XSS &amp; μετάβαση σε <strong>Cloudflare Pages</strong> (<code>seismografos-1progym-myt.pages.dev</code>).</li>
             <li><strong>v2.7.1 (01/01/2027):</strong> <strong>Εστιασμένη Γεωφυσική Ανάλυση ανά Σεισμό (<code>🧭 Γεωφυσική</code>):</strong> 1 κλικ από οποιονδήποτε σεισμό (EMSC πίνακα/popup, Αισθητοί Λέσβου, Συμβάντα P/S) ανοίγει το Εργαστήριο Γεωφυσικής κλειδωμένο πάνω σε εκείνον τον σεισμό (κάρτα <code>M₀</code>/TNT/μήκους ρήγματος/<code>Vp/Vs/ν/K</code>, αυτόματο βάθος τομής, δυναμικός 3D δορυφορικός κύβος &amp; χρυσό αστέρι <code>★</code> σε όλα τα διαγράμματα).</li>
             <li><strong>v2.7.0 (01/01/2027):</strong> <strong>Εργαστήριο Γεωφυσικής, Ενέργειας &amp; Φλοιού ΒΑ Αιγαίου (<code>🧭 Εργαστήριο Γεωφυσικής</code>)</strong> σε τοπική εφαρμογή &amp; Netlify Cloud: Απελευθέρωση Ενέργειας &amp; Καμπύλη Benioff, Χάρτες <code>Vp / Vp-Vs / Poisson / K</code> σε 4 δωρεάν χάρτες Esri, 3D Υπόκεντρα 360° με δορυφορική επιφάνεια Esri &amp; ακριβές περίγραμμα 108 σημείων Λέσβου/Χίου/Λήμνου, Στρωματογραφική Γεωλογική Τομή Δ–Α &amp; Ν–Β + 1D Προφίλ, Ιστορική Σεισμικότητα Λέσβου (1867–2023) &amp; Προχωρημένα Στατιστικά Gutenberg–Richter. Επιπλέον: 3η κυματομορφή <code>PROT</code> στον Τριγωνισμό, αναλυτικός πίνακας <strong>Αισθητών Σεισμών Λέσβου</strong>, αυτόματη ανανέωση EMSC, ενοποίηση ωριαίων MiniSEED σε επανεκκίνηση, κάλυψη <code>700 km</code>, διαδραστικά popups Kiosk, θυρίδα κλειδώματος κώδικα AES-256-GCM &amp; καθαρή έκδοση <code>.exe</code>.</li>
             <li><strong>v2.6.1 (30/12/2026):</strong> <strong>Ενιαίο Βιβλίο Σχολικού Σεισμογράφου (4 εκδόσεις: A4 PDF, Word <code>.docx</code>, EPUB 3, Offline HTML)</strong> με επιστημονικές διευκρινίσεις (σταθερά $C$ κατά Hutton &amp; Boore 1987, εκπαιδευτική/εμπειρική σχέση PGA &amp; $2{,}56\%\,g$), καθαρά κενά μονάδων SI και αυτόματη αναδημιουργία με 1 κλικ (<code>book/rebuild_book.bat</code>).</li>

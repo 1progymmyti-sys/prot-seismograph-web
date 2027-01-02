@@ -2,11 +2,11 @@
   "manual_title": "Πλήρης Εικονογραφημένος Οδηγός Χρήσης — PROT Seismograph Suite",
   "station_name": "1ο Πρότυπο Γυμνάσιο Μυτιλήνης «Βύρων Σιβολαπένκο»",
   "station_code": "PROT",
-  "version": "2.7.1",
-  "last_updated": "2027-01-01",
+  "version": "2.8.0",
+  "last_updated": "2027-01-02",
   "author": "Κατασκευή Ε. ΒΑΛΑΚΟΣ - Μυτιλήνη 2026",
   "email": "svalakos1@gmail.com",
-  "public_url": "https://seismografos-1progym-myt.netlify.app",
+  "public_url": "https://seismografos-1progym-myt.pages.dev",
   "living_guide_protocol": {
     "description": "Κάθε φορά που προστίθεται ή τροποποιείται δυνατότητα στην εφαρμογή, ενημερώνονται ταυτόχρονα τα docs/manual_registry.json, docs/EGXEIRIDIO_EFARMOGIS.md, docs/egxeiridio_efarmogis.html, docs/EGXEIRIDIO_YPOLOGISMON_SEISMOY.md, docs/egxeiridio_ypologismon.html και συγχρονίζονται στο cloud/public/docs/.",
     "targets": [
@@ -20,7 +20,7 @@
       "cloud/public/docs/manual_registry.json",
       "cloud/public/docs/images/",
       "book/build_book.py",
-      "book/output/PROT_Seismograph_Book_v2.7.1.{pdf,docx,epub,html}"
+      "book/output/PROT_Seismograph_Book_v2.8.0.{pdf,docx,epub,html}"
     ]
   },
   "chapters": [
@@ -33,7 +33,7 @@
     {"id": "ch-7", "num": 7, "title": "Στατιστικά Σεισμικότητας, Αισθητοί Λέσβου, Welch PSD & 24ωρο Αρχείο MiniSEED", "images": ["09a_stats_charts.png", "09b_psd_archive.png"]},
     {"id": "ch-8", "num": 8, "title": "Αρχείο & Κοπή 50 SPS (όπως στο jAmaSeis) & Ανάλυση Εξωτερικών Αρχείων", "images": ["10_archive_cutter_jamaseis.png"]},
     {"id": "ch-9", "num": 9, "title": "Οθόνη Τάξης, Προβολέα & Ενσωμάτωση στην Τηλεματική (Kiosk Mode)", "images": ["11_kiosk_classroom.png"]},
-    {"id": "ch-10", "num": 10, "title": "Ρυθμίσεις Υλικού, Netlify Cloud, FTP & Ειδοποιήσεις (Email / Facebook)", "images": ["08_settings_publishing.png"]},
+    {"id": "ch-10", "num": 10, "title": "Ρυθμίσεις Υλικού, Cloudflare Pages Cloud, FTP & Ειδοποιήσεις (Email / Facebook)", "images": ["08_settings_publishing.png"]},
     {"id": "ch-11", "num": 11, "title": "Απομακρυσμένος Έλεγχος (iPad / Tailscale / Chrome Remote Desktop) & 24/7 Λειτουργία", "images": []},
     {"id": "ch-12", "num": 12, "title": "Γρήγορη Αντιμετώπιση Προβλημάτων (Troubleshooting)", "images": []},
     {"id": "ch-13", "num": 13, "title": "Ζωντανός Οδηγός & Πλήρες Ιστορικό Εκδόσεων (Changelog)", "images": []}
