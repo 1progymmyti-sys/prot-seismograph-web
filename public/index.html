@@ -4373,6 +4373,8 @@
       document.getElementById("locStartUtc").value = cleanUtc;
       document.getElementById("locSp1").value = expSp || "";
       document.getElementById("locDist1").value = distKm || "";
+      document.getElementById("magPeak").value = "";
+      document.getElementById("magDur").value = "";
       document.getElementById("magDist").value = distKm || 30;
       document.getElementById("magDepth").value = depthKm || 10;
       document.getElementById("locDepthKm").value = depthKm || 10;
@@ -5568,6 +5570,9 @@
             return;
           }
           const sigOk = d.signal_ok !== false;
+          if (sigOk && d.peak_counts > 0) {
+            document.getElementById("magPeak").value = Math.round(d.peak_counts);
+          }
           const snrTxt = d.snr != null ? `SNR ${d.snr}` : "";
           eidaWaves[1] = {
             ...d,
@@ -5605,6 +5610,9 @@
             return;
           }
           const sigOk = d.signal_ok !== false;
+          if (sigOk && d.peak_counts > 0) {
+            document.getElementById("magPeak").value = Math.round(d.peak_counts);
+          }
           const snrTxt = d.snr != null ? `SNR ${d.snr}` : "";
           eidaWaves[slot] = {
             ...d,
@@ -5819,11 +5827,13 @@
     }
 
     async function calculateMagnitudeIntensity() {
+      const refMag = (locOfficialEmsc && locOfficialEmsc.mag) ? Number(locOfficialEmsc.mag) : null;
       const payload = {
         peak_counts: parseFloat(document.getElementById("magPeak").value) || 0,
         distance_km: parseFloat(document.getElementById("magDist").value) || 30,
         duration_sec: parseFloat(document.getElementById("magDur").value) || null,
         depth_km: parseFloat(document.getElementById("magDepth").value) || 10,
+        reference_magnitude: refMag,
       };
       const r = await fetch("/api/locate/magnitude", {
         method: "POST",
@@ -5832,9 +5842,17 @@
       });
       if (!r.ok) return null;
       const d = await r.json();
-      document.getElementById("outML").textContent = d.ml_richter !== null ? `M ${d.ml_richter.toFixed(1)}` : "—";
       const hypoTxt = d.hypocentral_km ? ` (R = ${d.hypocentral_km} km)` : "";
-      document.getElementById("outMLSub").textContent = `Σταθερά C = ${d.calibration_c} • Δ = ${d.distance_km} km${hypoTxt}`;
+      if (d.ml_richter !== null) {
+        document.getElementById("outML").textContent = `M ${d.ml_richter.toFixed(1)}`;
+        document.getElementById("outMLSub").textContent = `Από PROT (C = ${d.calibration_c}) • Δ = ${d.distance_km} km${hypoTxt}`;
+      } else if (refMag !== null) {
+        document.getElementById("outML").textContent = `M ${refMag.toFixed(1)} (EMSC)`;
+        document.getElementById("outMLSub").textContent = `Δεν καταγράφηκε στο PROT (Δ = ${d.distance_km} km) — εισάγετε πλάτος PROT για τοπικό ML`;
+      } else {
+        document.getElementById("outML").textContent = "—";
+        document.getElementById("outMLSub").textContent = `Εισάγετε μέγιστο πλάτος PROT (counts) • Δ = ${d.distance_km} km`;
+      }
       document.getElementById("outMD").textContent = d.md_duration !== null ? `M ${d.md_duration.toFixed(1)}` : "—";
       const ems = d.intensity_ems98;
       document.getElementById("outEMS").textContent = `${ems.roman} — ${ems.title}`;
