@@ -323,6 +323,23 @@
     let heliRows = [];
     let eventsList = [];
     let kMap = null, kLayer = null;
+    let kLastEmscSig = "";
+    let kCloudLastGenMs = 0;
+    let kCloudStale = false;
+
+    function escapeHtml(val) {
+      return String(val == null ? "" : val)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function safeHttpUrl(url) {
+      const s = String(url || "").trim();
+      return /^https?:\/\//i.test(s) ? s : "";
+    }
 
     function toggleFullscreen() {
       if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
@@ -337,7 +354,8 @@
           window.close();
           return false;
         }
-      } catch (_) {}
+      } catch (err) {
+        console.warn("[PROT kiosk] feed:", err);}
       // If opened directly (no parent tab), navigate normally to "/"
       return true;
     }
@@ -355,8 +373,10 @@
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = Math.max(200, c.clientWidth || 600);
       const h = Math.max(100, c.clientHeight || 200);
-      c.width = Math.round(w * dpr);
-      c.height = Math.round(h * dpr);
+      const tw = Math.round(w * dpr);
+      const th = Math.round(h * dpr);
+      if (c.width !== tw) c.width = tw;
+      if (c.height !== th) c.height = th;
       const ctx = c.getContext("2d");
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       return { ctx, w, h };
@@ -488,7 +508,20 @@
       ctx.strokeStyle = border;
       ctx.strokeRect(padL, padT, pw, ph);
 
-      const baseScale = 600;
+      const baseScale = (() => {
+        const mags = [];
+        rows.forEach(r => {
+          const arr = (r.p1 && r.p1.length) ? r.p1.concat(r.p2 || []) : (r.mins || []).concat(r.maxs || []);
+          for (let i = 0; i < arr.length; i++) {
+            const v = arr[i];
+            if (v != null && Number.isFinite(v)) mags.push(Math.abs(v));
+          }
+        });
+        if (!mags.length) return 600;
+        mags.sort((a, b) => a - b);
+        const p95 = mags[Math.min(mags.length - 1, Math.floor(mags.length * 0.95))];
+        return Math.max(120, Math.min(2500, p95 * 1.4));
+      })();
       let liveDot = null;
       rows.forEach((row, idx) => {
         const cy = padT + (idx + 0.5) * rowH;
@@ -564,6 +597,9 @@
     function renderMap(emscData) {
       const evs = (emscData && emscData.events) || [];
       document.getElementById("kEmscCount").textContent = `${evs.length} σεισμοί (7 ημ.)`;
+      const sig = `${evs.length}|${(emscData && emscData.last_updated_utc) || ""}|${evs[0] ? `${evs[0].id || ""}_${evs[0].origin_utc || ""}` : ""}`;
+      if (kMap && sig === kLastEmscSig) return;
+      kLastEmscSig = sig;
       if (!kMap) {
         const customZoom = qs.get("zoom") ? parseFloat(qs.get("zoom")) : null;
         kMap = L.map("kMap", { zoomControl: false, attributionControl: false, zoomSnap: 0.25 });
@@ -589,10 +625,10 @@
       L.circleMarker([staMeta.latitude, staMeta.longitude], {
         radius: 7, color: "#fff", weight: 2, fillColor: "#38bdf8", fillOpacity: 1
       })
-        .bindTooltip(`📡 Σταθμός ${staMeta.code || "PROT"}`, { direction: "top" })
+        .bindTooltip(`📡 Σταθμός ${escapeHtml(staMeta.code || "PROT")}`, { direction: "top" })
         .bindPopup(
-          `<strong style="color:#38bdf8">📡 Σταθμός ${staMeta.code || "PROT"}</strong><br>` +
-          `${staMeta.name || "Σεισμογραφικός Σταθμός"}<br>` +
+          `<strong style="color:#38bdf8">📡 Σταθμός ${escapeHtml(staMeta.code || "PROT")}</strong><br>` +
+          `${escapeHtml(staMeta.name || "Σεισμογραφικός Σταθμός")}<br>` +
           `<span style="color:#94a3b8">${Number(staMeta.latitude).toFixed(4)}°N, ${Number(staMeta.longitude).toFixed(4)}°E</span>`
         )
         .addTo(kLayer);
@@ -635,22 +671,25 @@
         const locTime = e.origin_utc
           ? new Date(e.origin_utc.endsWith("Z") || e.origin_utc.includes("+") ? e.origin_utc : e.origin_utc + "Z").toLocaleString("el-GR", { hour12: false })
           : "";
-        const linkHtml = e.url
-          ? `<div style="margin-top:5px"><a href="${e.url}" target="_blank" rel="noopener" style="display:inline-block;padding:2px 8px;border-radius:6px;background:#e0f2fe;border:1px solid #7dd3fc;color:#0369a1;text-decoration:none;font-weight:700;font-size:0.75rem">${e.source || "EMSC"} ↗</a></div>`
+        const safeUrl = safeHttpUrl(e.url);
+        const safeSrc = escapeHtml(e.source || "EMSC");
+        const safeReg = escapeHtml(e.region || "Αιγαίο");
+        const linkHtml = safeUrl
+          ? `<div style="margin-top:5px"><a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener" style="display:inline-block;padding:2px 8px;border-radius:6px;background:#e0f2fe;border:1px solid #7dd3fc;color:#0369a1;text-decoration:none;font-weight:700;font-size:0.75rem">${safeSrc} ↗</a></div>`
           : "";
         const popupHtml =
           `${isLatest ? '<div style="color:#dc2626;font-weight:700;font-size:0.73rem">🆕 Πιο πρόσφατος σεισμός</div>' : ""}` +
-          `<div style="font-size:1rem;font-weight:800;color:#c2410c">M ${e.magnitude} <span style="font-size:0.75rem;color:#475569;font-weight:600">(${age.label})</span></div>` +
-          `<div style="font-weight:700;color:#0f172a;margin:2px 0">${e.region || "Αιγαίο"}</div>` +
-          `<div style="color:#334155">Απόσταση: <strong>${e.distance_km} km</strong> • Βάθος: <strong>${e.depth_km} km</strong></div>` +
-          `<div style="color:#475569;font-size:0.75rem">UTC: ${originStr}${locTime ? ` • Ελλάδα: ${locTime.split(", ")[1] || locTime}` : ""}</div>` +
+          `<div style="font-size:1rem;font-weight:800;color:#c2410c">M ${escapeHtml(e.magnitude)} <span style="font-size:0.75rem;color:#475569;font-weight:600">(${escapeHtml(age.label)})</span></div>` +
+          `<div style="font-weight:700;color:#0f172a;margin:2px 0">${safeReg}</div>` +
+          `<div style="color:#334155">Απόσταση: <strong>${escapeHtml(e.distance_km)} km</strong> • Βάθος: <strong>${escapeHtml(e.depth_km)} km</strong></div>` +
+          `<div style="color:#475569;font-size:0.75rem">UTC: ${escapeHtml(originStr)}${locTime ? ` • Ελλάδα: ${escapeHtml(locTime.split(", ")[1] || locTime)}` : ""}</div>` +
           linkHtml;
 
         const mk = L.marker([e.latitude, e.longitude], {
           icon: L.divIcon({ className: "", html: svg, iconSize: [sz, sz], iconAnchor: [sz / 2, sz / 2] }),
           zIndexOffset: isLatest ? 1000 : Math.round(m * 30),
         })
-          .bindTooltip(`M ${e.magnitude} — ${e.region || "Αιγαίο"} (${age.label})`, { direction: "top", offset: [0, -6] })
+          .bindTooltip(`M ${escapeHtml(e.magnitude)} — ${safeReg} (${escapeHtml(age.label)})`, { direction: "top", offset: [0, -6] })
           .bindPopup(popupHtml)
           .on("click", () => updateOverlayCard(e, isLatest))
           .addTo(kLayer);
@@ -658,6 +697,31 @@
       });
 
       updateOverlayCard(evs[0], true);
+    }
+
+    function checkCloudStaleness() {
+      if (RUNTIME === "local" || !kCloudLastGenMs) return;
+      const ageSec = (Date.now() - kCloudLastGenMs) / 1000;
+      const dot = document.getElementById("kDot");
+      const txt = document.getElementById("kStateTxt");
+      const hdr = document.getElementById("kHeader");
+      if (ageSec > 180) {
+        kCloudStale = true;
+        hdr.classList.remove("alert");
+        dot.classList.remove("alert");
+        dot.style.background = "#ef4444";
+        dot.style.boxShadow = "0 0 8px #ef4444";
+        txt.textContent = `⚠️ ΕΚΤΟΣ ΣΥΝΔΕΣΗΣ (${Math.max(1, Math.round(ageSec / 60))} λ.)`;
+      } else if (kCloudStale) {
+        kCloudStale = false;
+        dot.style.background = "";
+        dot.style.boxShadow = "";
+        txt.textContent = inTrigger ? "🚨 ΚΑΤΑΓΡΑΦΗ ΣΕΙΣΜΟΥ!" : "ΗΡΕΜΙΑ";
+        if (inTrigger) {
+          hdr.classList.add("alert");
+          dot.classList.add("alert");
+        }
+      }
     }
 
     function applyStatus(st) {
@@ -672,6 +736,9 @@
       const dot = document.getElementById("kDot");
       const txt = document.getElementById("kStateTxt");
       document.getElementById("kStaLta").textContent = (acq.sta_lta_ratio || 1.0).toFixed(2);
+      if (kCloudStale && RUNTIME !== "local") return;
+      dot.style.background = "";
+      dot.style.boxShadow = "";
       if (inTrigger) {
         hdr.classList.add("alert");
         dot.classList.add("alert");
@@ -706,7 +773,7 @@
     let kSmoothYMax = 100, kSubFrac = 0, kNextVal = null;
     const kLocalQ = { queue: [], qHead: 0, frac: 0, lastMs: 0, rafId: null };
     const kCloudStream = {
-      history: [], queue: [], qHead: 0, fs: 25, lastSnapEndEpoch: 0, frac: 0, initialized: false,
+      history: [], queue: [], qHead: 0, fs: 25, holdSec: 65, lastSnapEndEpoch: 0, frac: 0, initialized: false,
     };
 
     function startKioskSmoothLoop() {
@@ -743,7 +810,8 @@
           if (avail <= 0) return;
           const fs = kCloudStream.fs || 25;
           const qSec = avail / fs;
-          const speed = qSec > 85 ? 1.24 : qSec > 70 ? 1.08 : qSec < 12 ? 0.82 : 1.0;
+          const targetHold = kCloudStream.holdSec || 65;
+          const speed = qSec > targetHold + 25 ? 1.24 : qSec > targetHold + 10 ? 1.08 : qSec < 15 ? 0.82 : 1.0;
           kCloudStream.frac += fs * dtSec * speed;
           let take = Math.floor(kCloudStream.frac);
           if (take > 0) {
@@ -778,13 +846,16 @@
         if (span > 25 && Math.abs(vals.length / span - effFs) > 4) effFs = vals.length / span;
       }
       const deltaSec = endEpoch - kCloudStream.lastSnapEndEpoch;
-      if (!kCloudStream.initialized || deltaSec >= 135 || Math.abs(effFs - kCloudStream.fs) >= 0.8) {
-        const holdSec = Math.min(65, Math.max(15, Math.floor((vals.length / effFs) * 0.54)));
+      const totalSec = vals.length / effFs;
+      const holdSec = Math.min(105, Math.max(15, Math.floor(totalSec * 0.58)));
+      const resetThresh = Math.max(135, totalSec + 15);
+      if (!kCloudStream.initialized || deltaSec >= resetThresh || Math.abs(effFs - kCloudStream.fs) >= 0.8) {
         const holdN = Math.min(Math.max(1, Math.round(holdSec * effFs)), Math.max(0, vals.length - Math.round(15 * effFs)));
         kCloudStream.history = vals.slice(0, vals.length - holdN);
         kCloudStream.queue = vals.slice(vals.length - holdN);
         kCloudStream.qHead = 0;
         kCloudStream.fs = effFs;
+        kCloudStream.holdSec = holdSec;
         kCloudStream.lastSnapEndEpoch = endEpoch;
         kCloudStream.frac = 0;
         kCloudStream.initialized = true;
@@ -793,6 +864,7 @@
         drawLive();
         startKioskSmoothLoop();
       } else if (deltaSec > 0.25) {
+        kCloudStream.holdSec = holdSec;
         const newCount = Math.min(vals.length, Math.max(1, Math.round(deltaSec * effFs)));
         const fresh = vals.slice(vals.length - newCount);
         for (let i = 0; i < fresh.length; i++) kCloudStream.queue.push(fresh[i]);
@@ -809,14 +881,20 @@
         const txt = await r.text();
         if (!txt || txt.trim().startsWith("<")) return null;
         return JSON.parse(txt);
-      } catch (_) {
+      } catch (err) {
+        console.warn("[PROT kiosk] feed:", err);
         return null;
       }
     }
 
     function applySnapshotData(d) {
       if (!d || typeof d !== "object") return;
+      if (d.generated_utc) {
+        const gMs = Date.parse(d.generated_utc);
+        if (!isNaN(gMs)) kCloudLastGenMs = gMs;
+      }
       applyStatus(d);
+      checkCloudStaleness();
       if (d.live) ingestKioskCloud(d);
       heliRows = Array.isArray(d.helicorder) ? d.helicorder : ((d.helicorder && d.helicorder.rows) || []);
       eventsList = d.events || [];
@@ -867,7 +945,8 @@
             if (dp) {
               for (const c of (dp.chunks || [])) applyKChunk(c);
             }
-          } catch (_) {} finally { kPollBusy = false; }
+          } catch (err) {
+        console.warn("[PROT kiosk] feed:", err);} finally { kPollBusy = false; }
         }, 400);
         setInterval(async () => {
           const st = await fetchJsonSafe("/api/status");
@@ -891,7 +970,8 @@
       if (cfSnap && (cfSnap.station || cfSnap.live || cfSnap.generated_utc)) {
         RUNTIME = "cloudflare";
         applySnapshotData(cfSnap);
-        setInterval(() => refreshSnapshot("/api/feed"), 30000);
+        setInterval(() => refreshSnapshot("/api/feed"), 15000);
+        setInterval(checkCloudStaleness, 10000);
         return;
       }
 
@@ -900,24 +980,36 @@
       if (nfSnap && (nfSnap.station || nfSnap.live || nfSnap.generated_utc)) {
         RUNTIME = "netlify";
         applySnapshotData(nfSnap);
-        setInterval(() => refreshSnapshot("/.netlify/functions/feed"), 30000);
+        setInterval(() => refreshSnapshot("/.netlify/functions/feed"), 15000);
+        setInterval(checkCloudStaleness, 10000);
         return;
       }
 
       // 4) Static FTP snapshot (./data/feed.json)
       RUNTIME = "static";
       await refreshSnapshot("./data/feed.json");
-      setInterval(() => refreshSnapshot("./data/feed.json"), 30000);
+      setInterval(() => refreshSnapshot("./data/feed.json"), 15000);
+      setInterval(checkCloudStaleness, 10000);
     }
 
-    window.addEventListener("resize", () => {
+    function _handleKioskResize() {
       drawLive();
       drawHeli();
       if (kMap) {
         kMap.invalidateSize();
         if (!qs.get("zoom")) kMap.fitBounds([[34.70, 19.25], [41.70, 28.40]], { padding: [8, 8] });
       }
-    });
+    }
+    window.addEventListener("resize", _handleKioskResize);
+    if (typeof ResizeObserver !== "undefined") {
+      let _kResizeTimer = null;
+      const _kRo = new ResizeObserver(() => {
+        clearTimeout(_kResizeTimer);
+        _kResizeTimer = setTimeout(_handleKioskResize, 100);
+      });
+      const _kShell = document.querySelector(".kiosk-shell");
+      if (_kShell) _kRo.observe(_kShell);
+    }
     boot();
   </script>
 </body>

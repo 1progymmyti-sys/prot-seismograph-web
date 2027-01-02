@@ -672,11 +672,11 @@
         <div class="card-header">
           <h2 id="heliTitle">Ελικογράφος (1 ώρα ανά γραμμή • UTC &amp; Ώρα Ελλάδας)</h2>
           <div class="controls">
-            <button class="btn" onclick="stepHeliDate(-1)" title="Προηγούμενη ημέρα">◀</button>
+            <button class="btn" id="btnHeliPrev" onclick="stepHeliDate(-1)" title="Προηγούμενη ημέρα">◀</button>
             <input type="date" id="heliDate" onchange="onHeliDateChange()" title="Επιλογή ημερομηνίας αρχείου" />
-            <button class="btn" onclick="stepHeliDate(1)" title="Επόμενη ημέρα">▶</button>
+            <button class="btn" id="btnHeliNext" onclick="stepHeliDate(1)" title="Επόμενη ημέρα">▶</button>
             <button class="btn green" id="btnHeliLive" onclick="setHeliLiveMode()">🟢 LIVE</button>
-            <label class="inline">Διάρκεια:
+            <label class="inline" id="heliHoursWrap">Διάρκεια:
               <select id="heliHours" onchange="setHeliLiveMode()">
                 <option value="6">6 ώρες</option>
                 <option value="12" selected>12 ώρες</option>
@@ -717,7 +717,7 @@
             <h2>Ανιχνευμένα Συμβάντα</h2>
             <div class="controls">
               <button class="btn" id="btnCleanDemoEv" onclick="cleanupUnmatchedEvents()" title="Διαγραφή παλιών δοκιμαστικών / μη-επιβεβαιωμένων συμβάντων (κρατάει όλους τους επίσημους σεισμούς EMSC)">🧹 Καθαρισμός</button>
-              <button class="btn" onclick="refreshEvents()" title="Ανανέωση λίστας">🔄</button>
+              <button class="btn" id="btnRefreshEvents" onclick="refreshEvents()" title="Ανανέωση λίστας">🔄</button>
             </div>
           </div>
           <div class="event-list" id="eventsList">
@@ -734,12 +734,12 @@
 
             <div class="pick-bar">
               <span><strong>Επιλογέας P / S:</strong></span>
-              <button class="btn" onclick="runAutoPickEvent()" title="Αυτόματος εντοπισμός P &amp; S (Maeda AIC + Envelope)">🤖 Αυτόματα</button>
+              <button class="btn" id="btnAutoPickEv" onclick="runAutoPickEvent()" title="Αυτόματος εντοπισμός P &amp; S (Maeda AIC + Envelope)">🤖 Αυτόματα</button>
               <button class="btn green" id="btnPickP" onclick="setPickMode('P')">📍 P</button>
               <button class="btn orange" id="btnPickS" onclick="setPickMode('S')">📍 S</button>
               <button class="btn" onclick="nudgeEventPick(-0.05)" title="Μικρομετρική μετακίνηση αριστερά (-0.05s) για την ενεργή γραμμή P ή S (ή βελάκι ←)">◀ −0.05s</button>
               <button class="btn" onclick="nudgeEventPick(0.05)" title="Μικρομετρική μετακίνηση δεξιά (+0.05s) για την ενεργή γραμμή P ή S (ή βελάκι →)">+0.05s ▶</button>
-              <button class="btn primary" onclick="saveEventPicks()" title="Αποθήκευση διορθωμένων P &amp; S στο συμβάν και ενημέρωση της εικόνας PNG">💾 Αποθήκευση P/S</button>
+              <button class="btn primary" id="btnSaveEventPicks" onclick="saveEventPicks()" title="Αποθήκευση διορθωμένων P &amp; S στο συμβάν και ενημέρωση της εικόνας PNG">💾 Αποθήκευση P/S</button>
               <button class="btn" onclick="zoomWaveCanvas('canvasEvWave', 0.55)" title="Zoom In">🔍+</button>
               <button class="btn" onclick="zoomWaveCanvas('canvasEvWave', 1.8)" title="Zoom Out">🔍−</button>
               <button class="btn" onclick="resetWaveZoom('canvasEvWave')" title="Επαναφορά Zoom">↺</button>
@@ -1000,7 +1000,7 @@
             </div>
             <div class="form-grid" style="margin-top:6px;grid-template-columns:1fr 1fr">
               <div class="field"><label>S - P (s)</label><input type="number" step="0.1" id="locSp1" value="3.6" oninput="syncDistFromSp(1)" /></div>
-              <div class="field"><label>Απόσταση (km)</label><input type="number" step="0.5" id="locDist1" value="28.8" oninput="scheduleLiveTriangulation(100)" /></div>
+              <div class="field"><label>Απόσταση (km)</label><input type="number" step="0.5" id="locDist1" value="28.8" oninput="locDistIsEpicentral[1]=false; scheduleLiveTriangulation(100)" /></div>
             </div>
             <div class="kpi-sub" id="locSta1Sub" style="margin-top:6px">39.1040°N, 26.5546°E (Ο Σταθμός σας)</div>
           </div>
@@ -1012,7 +1012,7 @@
             </div>
             <div class="form-grid" style="margin-top:6px;grid-template-columns:1fr 1fr">
               <div class="field"><label>S - P (s)</label><input type="number" step="0.1" id="locSp2" value="2.1" oninput="syncDistFromSp(2)" /></div>
-              <div class="field"><label>Απόσταση (km)</label><input type="number" step="0.5" id="locDist2" value="16.8" oninput="scheduleLiveTriangulation(100)" /></div>
+              <div class="field"><label>Απόσταση (km)</label><input type="number" step="0.5" id="locDist2" value="16.8" oninput="locDistIsEpicentral[2]=false; scheduleLiveTriangulation(100)" /></div>
             </div>
             <div class="kpi-sub" id="locSta2Sub" style="margin-top:6px">—</div>
           </div>
@@ -1024,7 +1024,7 @@
             </div>
             <div class="form-grid" style="margin-top:6px;grid-template-columns:1fr 1fr">
               <div class="field"><label>S - P (s)</label><input type="number" step="0.1" id="locSp3" value="11.2" oninput="syncDistFromSp(3)" /></div>
-              <div class="field"><label>Απόσταση (km)</label><input type="number" step="0.5" id="locDist3" value="89.6" oninput="scheduleLiveTriangulation(100)" /></div>
+              <div class="field"><label>Απόσταση (km)</label><input type="number" step="0.5" id="locDist3" value="89.6" oninput="locDistIsEpicentral[3]=false; scheduleLiveTriangulation(100)" /></div>
             </div>
             <div class="kpi-sub" id="locSta3Sub" style="margin-top:6px">—</div>
           </div>
@@ -1612,6 +1612,39 @@
     let locPickMode = { slot: null, type: null };
     let sseSource = null;
 
+    let adminPinEnabled = false;
+    let cloudLastGenMs = 0;
+
+    function escapeHtml(val) {
+      return String(val == null ? "" : val)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function safeHttpUrl(url) {
+      const s = String(url || "").trim();
+      return /^https?:\/\//i.test(s) ? s : "";
+    }
+
+    function sendEmscByIdx(idx) {
+      const evs = (lastEmscData && lastEmscData.events) || [];
+      const e = evs[idx];
+      if (!e) return;
+      sendEmscToLocate(
+        e.origin_utc,
+        e.distance_km,
+        e.depth_km,
+        e.expected_sp_sec,
+        e.latitude,
+        e.longitude,
+        e.magnitude,
+        e.region || ""
+      );
+    }
+
     function showToast(msg, ms = 4000) {
       const t = document.getElementById("toast");
       t.textContent = msg;
@@ -1665,6 +1698,8 @@
         setTimeout(() => { GeoLab.onTabOpen(); }, 70);
       } else if (name === "stats") {
         setTimeout(() => { refreshStatsTab(); }, 60);
+      } else if (name === "settings" && RUNTIME === "local") {
+        loadSettings(adminPinEnabled);
       } else if (name === "live") {
         setTimeout(() => { drawLive(); drawFft("canvasLiveFft", liveFft); drawHelicorder(); }, 50);
       }
@@ -1715,7 +1750,8 @@
         CLOUD_FEED_URL = "/api/feed";
         setupPublicMode();
         applyPublicSnapshot(cfSnap);
-        setInterval(pollPublicFeed, 30000);
+        setInterval(pollPublicFeed, 15000);
+        setInterval(updateCloudStalenessUI, 10000);
         return;
       }
 
@@ -1726,7 +1762,8 @@
         CLOUD_FEED_URL = "/.netlify/functions/feed";
         setupPublicMode();
         applyPublicSnapshot(nfSnap);
-        setInterval(pollPublicFeed, 30000);
+        setInterval(pollPublicFeed, 15000);
+        setInterval(updateCloudStalenessUI, 10000);
         return;
       }
 
@@ -1736,17 +1773,24 @@
       setupPublicMode();
       document.getElementById("btnHeliPng").href = "./data/helicorder_24h.png";
       await pollPublicFeed();
-      setInterval(pollPublicFeed, 30000);
+      setInterval(pollPublicFeed, 15000);
+      setInterval(updateCloudStalenessUI, 10000);
     }
 
     function setupPublicMode() {
-      document.getElementById("navSettings").style.display = "none";
-      document.getElementById("navUpload").style.display = "none";
-      document.getElementById("navLocate").style.display = "none";
-      document.getElementById("btnDemoQuake").style.display = "none";
-      document.getElementById("btnEmscRefresh").style.display = "none";
+      const hideIds = [
+        "navSettings", "navUpload", "navLocate", "btnDemoQuake", "btnEmscRefresh",
+        "btnCleanDemoEv", "btnSaveEventPicks", "btnAutoPickEv", "btnRefreshEvents",
+        "heliDate", "btnHeliPrev", "btnHeliNext", "btnHeliLive", "heliHoursWrap",
+        "emscFilterBar",
+      ];
+      hideIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = "none";
+      });
       if (isCloudRuntime()) {
-        document.getElementById("btnHeliPng").style.display = "none";
+        const hp = document.getElementById("btnHeliPng");
+        if (hp) hp.style.display = "none";
       }
     }
 
@@ -1762,16 +1806,38 @@
       }
     }
 
+    function updateCloudStalenessUI() {
+      if (RUNTIME === "local" || !cloudLastGenMs) return;
+      const ageSec = (Date.now() - cloudLastGenMs) / 1000;
+      const dot = document.getElementById("connDot");
+      const txt = document.getElementById("connText");
+      if (!dot || !txt) return;
+      if (ageSec > 180) {
+        dot.className = "dot err";
+        txt.textContent = `Εκτός σύνδεσης (πριν ${Math.max(1, Math.round(ageSec / 60))} λ.)`;
+      }
+    }
+
     function applyPublicSnapshot(snap) {
       if (snap.station) {
         stationMeta = snap.station;
         updateHeader(snap.station);
       }
+      if (snap.generated_utc) {
+        const gMs = Date.parse(snap.generated_utc);
+        if (!isNaN(gMs)) cloudLastGenMs = gMs;
+      }
       const st = snap.status || {};
-      document.getElementById("connDot").className = "dot";
-      document.getElementById("connText").textContent =
-        (isCloudRuntime() ? "Cloud Live • " : "Σχολικός Server • ") +
-        (snap.generated_utc ? snap.generated_utc.substring(11, 19) + " UTC" : "");
+      const ageSec = cloudLastGenMs ? (Date.now() - cloudLastGenMs) / 1000 : 0;
+      if (ageSec > 180) {
+        document.getElementById("connDot").className = "dot err";
+        document.getElementById("connText").textContent = `Εκτός σύνδεσης (πριν ${Math.max(1, Math.round(ageSec / 60))} λ.)`;
+      } else {
+        document.getElementById("connDot").className = "dot";
+        document.getElementById("connText").textContent =
+          (isCloudRuntime() ? "Cloud Live • " : "Σχολικός Server • ") +
+          (snap.generated_utc ? snap.generated_utc.substring(11, 19) + " UTC" : "");
+      }
       document.getElementById("kpiMode").textContent = st.mode === "serial" ? "SeismicStream" : "Demo";
       document.getElementById("kpiPort").textContent = st.status_message || "Online";
       document.getElementById("kpiStaLta").textContent = (st.sta_lta_ratio || 1).toFixed(2);
@@ -1803,9 +1869,36 @@
       if (snap.emsc) {
         lastEmscData = snap.emsc;
         renderEmsc(snap.emsc);
-        if (document.getElementById("tab-stats").classList.contains("active")) {
-          renderEmscStatistics(lastEmscData);
+      }
+      if (snap.clock_ntp) {
+        const ntp = snap.clock_ntp;
+        const ntpEl = document.getElementById("ntpPill");
+        if (ntpEl) {
+          if (ntp.auto_corrected && ntp.offset_ms !== null && ntp.offset_ms !== undefined) {
+            const sign = ntp.offset_ms >= 0 ? "+" : "";
+            ntpEl.textContent = `⏱️ NTP (${sign}${Math.round(ntp.offset_ms)}ms) ✅`;
+            ntpEl.style.borderColor = "var(--green)";
+            ntpEl.title = `Συγχρονισμός NTP σταθμού (${ntp.source || "SNTP"})`;
+          } else {
+            ntpEl.textContent = "⏱️ NTP: Offline";
+            ntpEl.style.borderColor = "var(--border)";
+          }
         }
+      }
+      if (Array.isArray(snap.noise_profile)) {
+        lastNoiseRows = snap.noise_profile;
+      }
+      if (snap.psd && Array.isArray(snap.psd.freqs)) {
+        lastPsdData = snap.psd;
+      }
+      if (document.getElementById("tab-stats").classList.contains("active")) {
+        if (lastNoiseRows && lastNoiseRows.length && typeof drawNoiseProfile === "function") {
+          drawNoiseProfile(lastNoiseRows);
+        }
+        if (lastPsdData && typeof drawPsdChart === "function") {
+          drawPsdChart(lastPsdData);
+        }
+        if (lastEmscData) renderEmscStatistics(lastEmscData);
       }
     }
 
@@ -1820,6 +1913,9 @@
       if (data.station) {
         stationMeta = data.station;
         updateHeader(data.station);
+      }
+      if (typeof data.admin_pin_enabled === "boolean") {
+        adminPinEnabled = data.admin_pin_enabled;
       }
       const acq = data.acquisition || {};
       const pub = data.publishers || {};
@@ -1841,16 +1937,22 @@
       document.getElementById("kpiPubStatus").textContent = `${cMsg} • ${fMsg}`;
 
       const ntp = data.clock_ntp;
+      if (typeof data.server_utc_ms === "number" && Number.isFinite(data.server_utc_ms)) {
+        // Compute exact client-to-server UTC offset so remote LAN devices with skewed clocks stay accurate
+        ntpAppliedOffsetMs = data.server_utc_ms - Date.now();
+      } else if (ntp && ntp.auto_corrected && ntp.offset_ms !== null && ntp.offset_ms !== undefined) {
+        ntpAppliedOffsetMs = Number(ntp.applied_offset_ms || ntp.offset_ms || 0);
+      } else {
+        ntpAppliedOffsetMs = 0;
+      }
       const ntpEl = document.getElementById("ntpPill");
       if (ntpEl && ntp) {
         if (ntp.auto_corrected && ntp.offset_ms !== null && ntp.offset_ms !== undefined) {
-          ntpAppliedOffsetMs = Number(ntp.applied_offset_ms || ntp.offset_ms || 0);
           const sign = ntp.offset_ms >= 0 ? "+" : "";
           ntpEl.textContent = `⏱️ NTP Διορθ. (${sign}${Math.round(ntp.offset_ms)}ms) ✅`;
           ntpEl.style.borderColor = "var(--green)";
           ntpEl.title = `Αυτόματη εσωτερική διόρθωση NTP ενεργή (${ntp.source}, RTT ${ntp.rtt_ms ?? "?"}ms)! Το ρολόι των Windows είχε απόκλιση ${sign}${ntp.offset_ms}ms, αλλά όλα τα δεδομένα του σταθμού (SAC/MiniSEED/Ελικογράφος/Ρολόι) καταγράφονται αυτόματα σε ακριβή ώρα UTC.`;
         } else {
-          ntpAppliedOffsetMs = 0;
           ntpEl.textContent = "⏱️ NTP: Offline";
           ntpEl.style.borderColor = "var(--border)";
           ntpEl.title = `Δεν ήταν δυνατός ο έλεγχος SNTP (${ntp.source || "—"})`;
@@ -1860,7 +1962,7 @@
       const dl = document.getElementById("comPortsList");
       if (dl && data.serial_ports) {
         dl.innerHTML = '<option value="AUTO">AUTO (Αυτόματος εντοπισμός)</option>' +
-          data.serial_ports.map(p => `<option value="${p.device}">${p.device} — ${p.description}</option>`).join("");
+          data.serial_ports.map(p => `<option value="${escapeHtml(p.device)}">${escapeHtml(p.device)} — ${escapeHtml(p.description)}</option>`).join("");
       }
     }
 
@@ -1976,6 +2078,7 @@
       qHead: 0,
       fs: 25,
       sensorFs: 50,
+      holdSec: 65,
       endEpoch: 0,
       lastSnapEndEpoch: 0,
       frac: 0,
@@ -1996,10 +2099,11 @@
       if (avail <= 0) return;
       const fs = cloudStream.fs || 25;
       const qSec = avail / fs;
+      const targetHold = cloudStream.holdSec || 65;
       let speed = 1.0;
-      if (qSec > 85) speed = 1.24;
-      else if (qSec > 70) speed = 1.08;
-      else if (qSec < 12) speed = 0.82;
+      if (qSec > targetHold + 25) speed = 1.24;
+      else if (qSec > targetHold + 10) speed = 1.08;
+      else if (qSec < 15) speed = 0.82;
 
       cloudStream.frac += fs * dtSec * speed;
       let take = Math.floor(cloudStream.frac);
@@ -2013,7 +2117,7 @@
           cloudStream.queue = cloudStream.queue.slice(cloudStream.qHead);
           cloudStream.qHead = 0;
         }
-        const maxHist = Math.round(240 * fs);
+        const maxHist = Math.round(300 * fs);
         if (cloudStream.history.length > maxHist) {
           cloudStream.history = cloudStream.history.slice(cloudStream.history.length - maxHist);
         }
@@ -2046,17 +2150,19 @@
       }
       cloudStream.sensorFs = Number(lv.sensor_sample_rate) || 50;
 
+      const totalSec = vals.length / effFs;
+      const holdSec = Math.min(105, Math.max(15, Math.floor(totalSec * 0.58)));
+      const resetThresh = Math.max(135, totalSec + 15);
       const deltaSec = endEpoch - cloudStream.lastSnapEndEpoch;
-      const canAppend = cloudStream.initialized && deltaSec > 0.25 && deltaSec < 135 && Math.abs(effFs - cloudStream.fs) < 0.8;
+      const canAppend = cloudStream.initialized && deltaSec > 0.25 && deltaSec < resetThresh && Math.abs(effFs - cloudStream.fs) < 0.8;
 
-      if (!cloudStream.initialized || deltaSec >= 135 || Math.abs(effFs - cloudStream.fs) >= 0.8) {
-        const totalSec = vals.length / effFs;
-        const holdSec = Math.min(65, Math.max(15, Math.floor(totalSec * 0.54)));
+      if (!cloudStream.initialized || deltaSec >= resetThresh || Math.abs(effFs - cloudStream.fs) >= 0.8) {
         const holdN = Math.min(Math.max(1, Math.round(holdSec * effFs)), Math.max(0, vals.length - Math.round(15 * effFs)));
         cloudStream.history = vals.slice(0, vals.length - holdN);
         cloudStream.queue = vals.slice(vals.length - holdN);
         cloudStream.qHead = 0;
         cloudStream.fs = effFs;
+        cloudStream.holdSec = holdSec;
         cloudStream.endEpoch = endEpoch - (holdN / effFs);
         cloudStream.lastSnapEndEpoch = endEpoch;
         cloudStream.frac = 0;
@@ -2065,6 +2171,7 @@
         drawLive();
         _startSmoothLiveLoop();
       } else if (canAppend) {
+        cloudStream.holdSec = holdSec;
         const newCount = Math.min(vals.length, Math.max(1, Math.round(deltaSec * effFs)));
         const fresh = vals.slice(vals.length - newCount);
         for (let i = 0; i < fresh.length; i++) cloudStream.queue.push(fresh[i]);
@@ -2108,8 +2215,10 @@
       if (msg.seq) lastStreamSeq = msg.seq;
       const fs = msg.fs || liveSampleRate || 50;
       liveSampleRate = fs;
-      for (let i = 0; i < msg.values.length; i++) {
-        localStream.queue.push(msg.values[i]);
+      const useFiltered = !document.getElementById("liveFiltered") || document.getElementById("liveFiltered").checked;
+      const arr = (!useFiltered && Array.isArray(msg.raw_values)) ? msg.raw_values : msg.values;
+      for (let i = 0; i < arr.length; i++) {
+        localStream.queue.push(arr[i]);
       }
       // Prevent runaway backlog if tab was backgrounded
       const avail = localStream.queue.length - localStream.qHead;
@@ -2141,7 +2250,7 @@
           lastSseMsgMs = Date.now();
           try {
             applyLiveStreamChunk(JSON.parse(e.data));
-          } catch (_) {}
+          } catch (err) { console.warn("[PROT]", err); }
         };
       } catch (_) {}
 
@@ -2160,7 +2269,7 @@
                 for (const c of d.chunks) applyLiveStreamChunk(c);
               }
             }
-          } catch (_) {} finally {
+          } catch (err) { console.warn("[PROT]", err); } finally {
             pollFallbackBusy = false;
           }
         }, 400);
@@ -3446,17 +3555,18 @@
       box.innerHTML = allEvents.map(ev => {
         const m = ev.emsc_match;
         const badge = m
-          ? `<span class="badge mag">M${m.magnitude} • ${m.distance_km} km</span>`
-          : `<span class="badge local">Peak ${ev.peak_counts}</span>`;
+          ? `<span class="badge mag">M${escapeHtml(m.magnitude)} • ${escapeHtml(m.distance_km)} km</span>`
+          : `<span class="badge local">Peak ${escapeHtml(ev.peak_counts)}</span>`;
         const sel = currentEvent && currentEvent.id === ev.id ? "selected" : "";
         const timeStr = (ev.trigger_utc || "").replace("T", " ").substring(0, 19);
-        return `<div class="event-item ${sel}" onclick="selectEvent('${ev.id}')">
+        const safeId = escapeHtml(ev.id);
+        return `<div class="event-item ${sel}" onclick="selectEvent('${safeId}')">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
-            <strong>${timeStr} UTC</strong>${badge}
+            <strong>${escapeHtml(timeStr)} UTC</strong>${badge}
           </div>
           <div class="muted" style="font-size:0.8rem;margin-top:4px">
-            STA/LTA: ${ev.max_sta_lta} • ${ev.dominant_hz} Hz • ${ev.duration_sec}s
-            ${m ? `<br>${m.region}` : ""}
+            STA/LTA: ${escapeHtml(ev.max_sta_lta)} • ${escapeHtml(ev.dominant_hz)} Hz • ${escapeHtml(ev.duration_sec)}s
+            ${m ? `<br>${escapeHtml(m.region)}` : ""}
           </div>
         </div>`;
       }).join("");
@@ -3465,16 +3575,20 @@
       }
     }
 
+    let selectEventSeq = 0;
+
     async function selectEvent(evId) {
+      const mySeq = ++selectEventSeq;
       let detail = null;
       if (RUNTIME === "local") {
-        const r = await fetch(`/api/events/${evId}`);
+        const r = await fetch(`/api/events/${encodeURIComponent(evId)}`);
         if (r.ok) detail = await r.json();
       } else if (isCloudRuntime()) {
         detail = await fetchJsonSafe(`${CLOUD_FEED_URL}?event=${encodeURIComponent(evId)}`);
       } else {
         detail = staticEventDetails[evId] || null;
       }
+      if (mySeq !== selectEventSeq) return;
       if (!detail) {
         showToast("Δεν βρέθηκαν λεπτομέρειες κυματομορφής για αυτό το συμβάν.");
         return;
@@ -3482,6 +3596,8 @@
       currentEvent = detail;
       userPickP = detail.picks ? detail.picks.p_sec : null;
       userPickS = detail.picks ? detail.picks.s_sec : null;
+      const evCanvas = document.getElementById("canvasEvWave");
+      if (evCanvas) evCanvas._view = null;
       renderEventsList();
       renderEventDetail(detail);
     }
@@ -3959,8 +4075,8 @@
         updateEventPickDisplay();
         return;
       }
-      const r = await fetch(`/api/events/${encodeURIComponent(currentEvent.id)}/autopick`, { method: "POST" });
-      if (!r.ok) return;
+      const r = await adminFetch(`/api/events/${encodeURIComponent(currentEvent.id)}/autopick`, { method: "POST" });
+      if (!r.ok) { showToast("❌ Αποτυχία αυτόματου εντοπισμού P/S."); return; }
       const d = await r.json();
       if (d.picks) {
         userPickP = d.picks.p_sec;
@@ -4005,7 +4121,7 @@
       let sp = null, dist = null;
       if (userPickP !== null && userPickS !== null && userPickS > userPickP) {
         sp = Number((userPickS - userPickP).toFixed(2));
-        dist = Number((sp * 8.0).toFixed(1));
+        dist = sp >= 0.35 ? spToDistanceKm(sp) : null;
       }
       const evCanvas = document.getElementById("canvasEvWave");
       if (evCanvas) {
@@ -4063,7 +4179,7 @@
         dlBox.innerHTML = "";
       }
       document.getElementById("evMatchBadge").innerHTML = m
-        ? `<span class="badge mag">EMSC M${m.magnitude} — ${m.region} (${m.distance_km} km, βάθος ${m.depth_km} km)</span>`
+        ? `<span class="badge mag">EMSC M${escapeHtml(m.magnitude)} — ${escapeHtml(m.region)} (${escapeHtml(m.distance_km)} km, βάθος ${escapeHtml(m.depth_km)} km)</span>`
         : "Δεν έχει ταυτοποιηθεί ακόμα με επίσημο σεισμό EMSC";
 
       updateEventPickDisplay();
@@ -4370,9 +4486,18 @@
 
     function sendEmscToLocate(originIso, distKm, depthKm, expSp, eqLat = null, eqLon = null, eqMag = null, eqRegion = "") {
       const cleanUtc = (originIso || "").substring(0, 19);
+      resetLocateState({ keepSlot1: false, clearEmsc: false });
       document.getElementById("locStartUtc").value = cleanUtc;
-      document.getElementById("locSp1").value = expSp || "";
-      document.getElementById("locDist1").value = distKm || "";
+      const useProt = canProtRecordQuake(eqMag, distKm);
+      if (useProt) {
+        document.getElementById("locSp1").value = expSp || "";
+        document.getElementById("locDist1").value = distKm || "";
+        locDistIsEpicentral[1] = Boolean(distKm > 0);
+      } else {
+        document.getElementById("locSp1").value = "";
+        document.getElementById("locDist1").value = "";
+        locDistIsEpicentral[1] = false;
+      }
       document.getElementById("magPeak").value = "";
       document.getElementById("magDur").value = "";
       document.getElementById("magDist").value = distKm || 30;
@@ -4398,7 +4523,6 @@
         if (wrap) wrap.style.display = "none";
       }
 
-      const useProt = canProtRecordQuake(eqMag, distKm);
       const dur = (distKm > 500 && useProt) ? 480 : (!useProt ? 75 : (distKm > 200 ? 150 : 90));
       document.getElementById("locDurSec").value = String(dur);
       document.getElementById("locUseDepth").checked = distKm <= 500 || !useProt;
@@ -4644,6 +4768,14 @@
         window.addEventListener("touchmove", onMove, { passive: true });
         window.addEventListener("mouseup", onEnd);
         window.addEventListener("touchend", onEnd);
+        mapObj.once("popupclose", () => {
+          window.removeEventListener("mousemove", onMove);
+          window.removeEventListener("touchmove", onMove);
+          window.removeEventListener("mouseup", onEnd);
+          window.removeEventListener("touchend", onEnd);
+          dragging = false;
+          mapObj.dragging.enable();
+        });
       });
 
       mapObj.on("zoomend", () => {
@@ -4698,20 +4830,23 @@
           const feltBadge = emsLvl >= 2
             ? ` <span class="badge local" title="Αισθητός στη Λέσβο (εκτ. EMS-98 βαθμός ${EMS98_ISO_LEVELS[Math.min(8, emsLvl - 2)].roman})">Λέσβος ${EMS98_ISO_LEVELS[Math.min(8, emsLvl - 2)].roman}</span>`
             : "";
+          const safeUrl = safeHttpUrl(e.url);
+          const safeSrc = escapeHtml(e.source || "EMSC");
+          const safeReg = escapeHtml(e.region || "—");
           return `<tr id="emsc-row-${idx}" style="cursor:pointer" title="Κλικ για εστίαση στον χάρτη" onclick="selectEmscRowOnMap(${idx}, event)">
-          <td>${idx === 0 ? "🔴 " : ""}${(e.origin_utc || "").replace("T", " ").substring(0, 19)}</td>
-          <td><span class="badge mag">M${e.magnitude} ${e.mag_type || ""}</span>${feltBadge}</td>
-          <td>${e.region}</td>
-          <td><strong>${e.distance_km} km</strong></td>
-          <td>${e.depth_km} km</td>
-          <td>${(e.expected_p_utc || "").substring(11, 19)}</td>
-          <td>${e.expected_sp_sec} s</td>
+          <td>${idx === 0 ? "🔴 " : ""}${escapeHtml((e.origin_utc || "").replace("T", " ").substring(0, 19))}</td>
+          <td><span class="badge mag">M${escapeHtml(e.magnitude)} ${escapeHtml(e.mag_type || "")}</span>${feltBadge}</td>
+          <td>${safeReg}</td>
+          <td><strong>${escapeHtml(e.distance_km)} km</strong></td>
+          <td>${escapeHtml(e.depth_km)} km</td>
+          <td>${escapeHtml((e.expected_p_utc || "").substring(11, 19))}</td>
+          <td>${escapeHtml(e.expected_sp_sec)} s</td>
           <td style="white-space:nowrap">
             <button class="btn" style="padding:4px 7px;font-size:0.78rem" title="Εμφάνιση ισοσεισμικών καμπυλών EMS-98 στον χάρτη" onclick="event.stopPropagation(); focusEmscIsoseismals(${idx})">🗺️ EMS-98</button>
             <button class="btn" style="padding:4px 8px;font-size:0.78rem;background:rgba(217,119,6,0.22);border-color:#f59e0b;color:#fde68a" title="Εστίαση του Εργαστηρίου Γεωφυσικής σε αυτόν τον σεισμό" onclick="event.stopPropagation(); openEmscInGeoLab(${idx})">🧭 Γεωφυσική</button>
-            ${RUNTIME === "local" ? `<button class="btn primary" style="padding:4px 8px;font-size:0.78rem" title="Κοπή &amp; προβολή της δικής σας καταγραφής 50 SPS του PROT για αυτόν τον σεισμό" onclick="event.stopPropagation(); inspectEmscInProt('${e.expected_p_utc || e.origin_utc}', ${e.distance_km}, ${e.magnitude})">🔍 Δες στο PROT</button>` : ""}
-            ${RUNTIME === "local" ? `<button class="btn green" style="padding:4px 9px;font-size:0.78rem" title="Αποστολή στην καρτέλα Τριγωνισμού &amp; λήψη κυματομορφών" onclick="event.stopPropagation(); sendEmscToLocate('${e.origin_utc}', ${e.distance_km}, ${e.depth_km}, ${e.expected_sp_sec}, ${e.latitude}, ${e.longitude}, ${e.magnitude}, '${(e.region || "").replace(/'/g, "\\'")}')">🎯 Τριγωνισμός</button>` : ""}
-            <a class="btn" style="padding:4px 8px;font-size:0.78rem" href="${e.url}" target="_blank" onclick="event.stopPropagation()">${e.source || "EMSC"} ↗</a>
+            ${RUNTIME === "local" ? `<button class="btn primary" style="padding:4px 8px;font-size:0.78rem" title="Κοπή &amp; προβολή της δικής σας καταγραφής 50 SPS του PROT για αυτόν τον σεισμό" onclick="event.stopPropagation(); inspectEmscInProt('${escapeHtml(e.expected_p_utc || e.origin_utc)}', ${Number(e.distance_km) || 0}, ${Number(e.magnitude) || 0})">🔍 Δες στο PROT</button>` : ""}
+            ${RUNTIME === "local" ? `<button class="btn green" style="padding:4px 9px;font-size:0.78rem" title="Αποστολή στην καρτέλα Τριγωνισμού &amp; λήψη κυματομορφών" onclick="event.stopPropagation(); sendEmscByIdx(${idx})">🎯 Τριγωνισμός</button>` : ""}
+            ${safeUrl ? `<a class="btn" style="padding:4px 8px;font-size:0.78rem" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${safeSrc} ↗</a>` : ""}
           </td>
         </tr>`;
         }).join("");
@@ -4769,16 +4904,19 @@
           const locTime = e.origin_utc
             ? new Date(e.origin_utc.endsWith("Z") || e.origin_utc.includes("+") ? e.origin_utc : e.origin_utc + "Z").toLocaleString("el-GR", { hour12: false })
             : "";
-          const extLink = e.url
-            ? `<a class="popup-btn p-link" href="${e.url}" target="_blank" rel="noopener">${e.source || "EMSC"} ↗</a>`
+          const safeUrl = safeHttpUrl(e.url);
+          const safeSrc = escapeHtml(e.source || "EMSC");
+          const safeReg = escapeHtml(e.region || "—");
+          const extLink = safeUrl
+            ? `<a class="popup-btn p-link" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener">${safeSrc} ↗</a>`
             : "";
           const isoBtn = `<button class="popup-btn" onclick="focusEmscIsoseismals(${idx})">🗺️ Ισοσεισμικές</button>`;
           const geoBtn = `<button class="popup-btn p-amber" onclick="openEmscInGeoLab(${idx})">🧭 Γεωφυσική</button>`;
           const protBtn = RUNTIME === "local"
-            ? `<button class="popup-btn p-blue" onclick="inspectEmscInProt('${e.expected_p_utc || e.origin_utc}', ${e.distance_km}, ${e.magnitude})">🔍 Δες στο PROT</button>`
+            ? `<button class="popup-btn p-blue" onclick="inspectEmscInProt('${escapeHtml(e.expected_p_utc || e.origin_utc)}', ${Number(e.distance_km) || 0}, ${Number(e.magnitude) || 0})">🔍 Δες στο PROT</button>`
             : "";
           const locBtn = RUNTIME === "local"
-            ? `<button class="popup-btn p-green" onclick="sendEmscToLocate('${e.origin_utc}', ${e.distance_km}, ${e.depth_km}, ${e.expected_sp_sec}, ${e.latitude}, ${e.longitude}, ${e.magnitude}, '${(e.region || "").replace(/'/g, "\\'")}')">🎯 Τριγωνισμός</button>`
+            ? `<button class="popup-btn p-green" onclick="sendEmscByIdx(${idx})">🎯 Τριγωνισμός</button>`
             : "";
 
           if (isLatest) {
@@ -4788,11 +4926,11 @@
           const popupHtml =
             `<div class="popup-drag-handle" title="Σύρετε για μετακίνηση του πλαισίου">` +
               `<span class="popup-drag-grip">⠿</span>` +
-              `<span style="font-size:0.96rem;font-weight:800;color:#c2410c">${isLatest ? "🆕 " : ""}${e.source || "EMSC"} M ${e.magnitude} <span style="font-size:0.74rem;color:#475569;font-weight:600">(${ageStyle.ageLabel})</span></span>` +
+              `<span style="font-size:0.96rem;font-weight:800;color:#c2410c">${isLatest ? "🆕 " : ""}${safeSrc} M ${escapeHtml(e.magnitude)} <span style="font-size:0.74rem;color:#475569;font-weight:600">(${escapeHtml(ageStyle.ageLabel)})</span></span>` +
             `</div>` +
-            `<div style="font-weight:700;color:#0f172a;margin:1px 0 2px">${e.region}</div>` +
-            `<div style="color:#334155">Απόσταση: <strong>${e.distance_km} km</strong> • Βάθος: <strong>${e.depth_km} km</strong></div>` +
-            `<div style="color:#475569;font-size:0.75rem">UTC: ${originStr}${locTime ? ` • Ελλάδα: ${locTime.split(", ")[1] || locTime}` : ""}</div>` +
+            `<div style="font-weight:700;color:#0f172a;margin:1px 0 2px">${safeReg}</div>` +
+            `<div style="color:#334155">Απόσταση: <strong>${escapeHtml(e.distance_km)} km</strong> • Βάθος: <strong>${escapeHtml(e.depth_km)} km</strong></div>` +
+            `<div style="color:#475569;font-size:0.75rem">UTC: ${escapeHtml(originStr)}${locTime ? ` • Ελλάδα: ${escapeHtml(locTime.split(", ")[1] || locTime)}` : ""}</div>` +
             `${emsInfo}` +
             `<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px">${isoBtn}${geoBtn}${protBtn}${locBtn}${extLink}</div>`;
 
@@ -4800,7 +4938,7 @@
             icon: buildQuakeMarkerIcon(e.magnitude, ageStyle, isLatest),
             zIndexOffset: isLatest ? 1000 : Math.round((e.magnitude || 2) * 40),
           })
-            .bindTooltip(`M ${e.magnitude} — ${e.region} (${ageStyle.ageLabel})`, { direction: "top", offset: [0, -6] })
+            .bindTooltip(`M ${escapeHtml(e.magnitude)} — ${safeReg} (${escapeHtml(ageStyle.ageLabel)})`, { direction: "top", offset: [0, -6] })
             .bindPopup(popupHtml, { maxWidth: 285, autoPan: true, autoPanPadding: [24, 24] })
             .on("click", () => {
               document.querySelectorAll("#emscTableBody tr.emsc-row-highlight").forEach(tr => tr.classList.remove("emsc-row-highlight"));
@@ -4842,6 +4980,8 @@
       uploadData = d;
       upPickP = d.picks ? d.picks.p_sec : null;
       upPickS = d.picks ? d.picks.s_sec : null;
+      const upCanvas = document.getElementById("canvasUpWave");
+      if (upCanvas) upCanvas._view = null;
       document.getElementById("uploadResults").style.display = "block";
       const saveBtn = document.getElementById("btnSaveArchiveEv");
       if (saveBtn) saveBtn.style.display = d.from_archive ? "inline-flex" : "none";
@@ -4941,6 +5081,7 @@
 
     function sendUploadToLocate() {
       if (!uploadData) return;
+      resetLocateState({ keepSlot1: false, clearEmsc: true });
       const startIso = (uploadData.start_time || "").substring(0, 19);
       if (startIso) document.getElementById("locStartUtc").value = startIso;
       const s1 = document.getElementById("locSta1");
@@ -4953,7 +5094,8 @@
         document.getElementById("magDist").value = dist;
       }
       document.getElementById("magPeak").value = Math.round(uploadData.peak_counts || 0);
-      document.getElementById("magDur").value = Math.round(uploadData.duration_sec || 60);
+      // Do not copy total file window length as coda duration Md
+      document.getElementById("magDur").value = "";
       switchTab("locate", document.getElementById("navLocate"));
       showToast("Μεταφέρθηκαν τα στοιχεία του αποσπάσματος στον Τριγωνισμό & Μέγεθος!");
     }
@@ -5021,8 +5163,8 @@
       showToast(d.message || "Εισήχθη δοκιμαστικός σεισμός!", 5000);
     }
 
-    async function loadSettings() {
-      const r = await fetch("/api/config");
+    async function loadSettings(useAdmin = false) {
+      const r = await (useAdmin ? adminFetch("/api/config") : fetch("/api/config"));
       if (!r.ok) return;
       const c = await r.json();
       document.getElementById("cfgMode").value = c.acquisition.mode || "demo";
@@ -5151,15 +5293,17 @@
 
     function sendEventToLocate() {
       if (!currentEvent) return;
+      resetLocateState({ keepSlot1: false, clearEmsc: true });
       const startIso = (currentEvent.window_start_utc || currentEvent.trigger_utc || "").substring(0, 19);
       document.getElementById("locStartUtc").value = startIso;
       const s1 = document.getElementById("locSta1");
       if (s1) { s1.value = "__PROT__"; updateLocStationSubtitle(1); }
       if (userPickP !== null && userPickS !== null && userPickS > userPickP) {
         const sp = Number((userPickS - userPickP).toFixed(2));
+        const dist = sp >= 0.35 ? spToDistanceKm(sp) : 0;
         document.getElementById("locSp1").value = sp;
-        document.getElementById("locDist1").value = (sp * 8.0).toFixed(1);
-        document.getElementById("magDist").value = (sp * 8.0).toFixed(1);
+        document.getElementById("locDist1").value = dist > 0 ? dist : "";
+        if (dist > 0) document.getElementById("magDist").value = dist;
       }
       document.getElementById("magPeak").value = Math.round(currentEvent.peak_counts || 0);
       document.getElementById("magDur").value = Math.round(currentEvent.duration_sec || 30);
@@ -5169,9 +5313,9 @@
           document.getElementById("magDepth").value = em.depth_km;
           document.getElementById("locDepthKm").value = em.depth_km;
         }
-        if (em.magnitude) document.getElementById("calMag").value = em.magnitude;
-        if (currentEvent.peak_counts) document.getElementById("calPeak").value = Math.round(currentEvent.peak_counts);
-        if (em.distance_km) document.getElementById("calDist").value = em.distance_km;
+        document.getElementById("calMag").value = em.magnitude || "";
+        document.getElementById("calPeak").value = currentEvent.peak_counts ? Math.round(currentEvent.peak_counts) : "";
+        document.getElementById("calDist").value = em.distance_km || "";
         if (em.latitude != null && em.longitude != null) {
           locOfficialEmsc = { lat: Number(em.latitude), lon: Number(em.longitude), mag: Number(em.magnitude), depth: Number(em.depth_km || 10), region: em.region || "", originUtc: startIso };
           const wrap = document.getElementById("locShowEmscWrap");
@@ -5179,6 +5323,10 @@
           if (wrap) wrap.style.display = "inline-flex";
           if (cb) cb.checked = false;
         }
+      } else {
+        document.getElementById("calMag").value = "";
+        document.getElementById("calPeak").value = "";
+        document.getElementById("calDist").value = "";
       }
       const navBtn = document.getElementById("navLocate");
       switchTab("locate", navBtn);
@@ -5213,13 +5361,18 @@
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          official_ml: officialMl,
+          official_magnitude: officialMl,
           peak_counts: peakCounts,
           distance_km: distKm,
           depth_km: depthKm,
         }),
       });
-      if (!r.ok) return;
+      if (!r.ok) {
+        let errTxt = "HTTP " + r.status;
+        try { const ed = await r.json(); errTxt = ed.detail || errTxt; } catch (err) { console.warn("[PROT]", err); }
+        showToast("❌ Σφάλμα βαθμονόμησης: " + errTxt, 5500);
+        return;
+      }
       const d = await r.json();
       if (d.ok) {
         document.getElementById("calMag").value = officialMl;
@@ -5300,6 +5453,11 @@
 
     function onLocStationChange(slot) {
       updateLocStationSubtitle(slot);
+      const spEl = document.getElementById("locSp" + slot);
+      const dEl = document.getElementById("locDist" + slot);
+      if (spEl) spEl.value = "";
+      if (dEl) dEl.value = "";
+      locDistIsEpicentral[slot] = false;
       clearEidaSlot(slot);
     }
 
@@ -5353,6 +5511,7 @@
     }
 
     async function findNearestActiveStations(opts = {}) {
+      const mySeq = ++nearestSeq;
       const btn = document.getElementById("btnFindNearest");
       const startUtc = (document.getElementById("locStartUtc").value || "").trim();
       const dur = parseFloat(document.getElementById("locDurSec").value) || 75;
@@ -5360,6 +5519,9 @@
       const targetLon = opts.lon ?? (locOfficialEmsc ? locOfficialEmsc.lon : stationMeta.longitude);
       const useProt = opts.useProt !== undefined ? opts.useProt : false;
       const needCount = useProt ? 2 : 3;
+      const fixedStations = useProt
+        ? [{ latitude: Number(stationMeta.latitude), longitude: Number(stationMeta.longitude) }]
+        : [];
 
       if (btn) { btn.disabled = true; btn.textContent = "⏳ Αναζήτηση EIDA..."; }
       showToast(`🔎 Έλεγχος ενεργών κοντινών σταθμών EIDA γύρω από (${Number(targetLat).toFixed(2)}°N, ${Number(targetLon).toFixed(2)}°E)...`, 5000);
@@ -5373,9 +5535,12 @@
             start_utc: startUtc,
             duration_sec: Math.min(180, dur),
             count: needCount,
+            fixed_stations: fixedStations,
           }),
         });
+        if (mySeq !== nearestSeq) return;
         const d = await r.json();
+        if (mySeq !== nearestSeq) return;
         if (!r.ok || !d.stations || !d.stations.length) {
           showToast("⚠️ Δεν βρέθηκαν ενεργοί κοντινοί σταθμοί EIDA — χρησιμοποιούνται οι προεπιλεγμένοι.", 4500);
           return;
@@ -5404,13 +5569,14 @@
         } else if (d.stations.length === 2) {
           populateStationDropdowns("__PROT__", d.stations[0].id, d.stations[1].id);
         }
-        if (opts.autoFetch) {
+        if (opts.autoFetch && mySeq === nearestSeq) {
           await fetchEidaBoth();
         }
       } catch (err) {
-        showToast("❌ Σφάλμα αναζήτησης κοντινών σταθμών EIDA.", 4000);
+        if (mySeq === nearestSeq) showToast("❌ Σφάλμα αναζήτησης κοντινών σταθμών EIDA.", 4000);
+        console.warn("[PROT] nearest EIDA:", err);
       } finally {
-        if (btn) { btn.disabled = false; btn.textContent = "🔎 3 Κοντινότεροι (EIDA)"; }
+        if (btn && mySeq === nearestSeq) { btn.disabled = false; btn.textContent = "🔎 3 Κοντινότεροι (EIDA)"; }
       }
     }
 
@@ -5439,7 +5605,33 @@
 
     let locLiveTimer = null;
     let locSolveSeq = 0;
+    let eidaFetchSeq = 0;
+    let nearestSeq = 0;
     let locHasSolvedOnce = false;
+    let locDistIsEpicentral = { 1: false, 2: false, 3: false };
+
+    function resetLocateState({ keepSlot1 = false, clearEmsc = true } = {}) {
+      locSolveSeq++;
+      eidaFetchSeq++;
+      nearestSeq++;
+      locHasSolvedOnce = false;
+      const slotsToClear = keepSlot1 ? [2, 3] : [1, 2, 3];
+      slotsToClear.forEach(s => {
+        const spEl = document.getElementById("locSp" + s);
+        const dEl = document.getElementById("locDist" + s);
+        if (spEl) spEl.value = "";
+        if (dEl) dEl.value = "";
+        locDistIsEpicentral[s] = false;
+        clearEidaSlot(s);
+      });
+      if (clearEmsc) {
+        locOfficialEmsc = null;
+        const wrap = document.getElementById("locShowEmscWrap");
+        if (wrap) wrap.style.display = "none";
+      }
+      const banner = document.getElementById("locateResultBanner");
+      if (banner) banner.innerHTML = `<span class="muted">Συμπληρώστε 3 σταθμούς ή πατήστε «Λήψη Κυματομορφών (EIDA / IRIS)» για υπολογισμό επικέντρου.</span>`;
+    }
 
     function scheduleLiveTriangulation(delayMs = 80) {
       clearTimeout(locLiveTimer);
@@ -5451,6 +5643,7 @@
     function syncDistFromSp(slot) {
       const sp = parseFloat(document.getElementById("locSp" + slot).value);
       if (!isNaN(sp) && sp > 0) {
+        locDistIsEpicentral[slot] = false;
         document.getElementById("locDist" + slot).value = spToDistanceKm(sp);
         scheduleLiveTriangulation(100);
       }
@@ -5494,6 +5687,7 @@
       }
       if (w.pickP !== null && w.pickS !== null && w.pickS > w.pickP) {
         const sp = Number((w.pickS - w.pickP).toFixed(2));
+        locDistIsEpicentral[slot] = false;
         document.getElementById("locSp" + slot).value = sp;
         document.getElementById("locDist" + slot).value = spToDistanceKm(sp);
         if (triggerLiveMap) {
@@ -5531,6 +5725,7 @@
     }
 
     async function fetchEidaBoth() {
+      const myFetchSeq = ++eidaFetchSeq;
       const startUtc = document.getElementById("locStartUtc").value.trim();
       const dur = parseFloat(document.getElementById("locDurSec").value) || 90;
       const m1 = getSlotStationMeta(1);
@@ -5560,7 +5755,9 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ start_utc: startUtc, duration_sec: protDur, low_hz: lowHz, high_hz: highHz }),
           });
+          if (myFetchSeq !== eidaFetchSeq) return;
           const d = await r.json();
+          if (myFetchSeq !== eidaFetchSeq) return;
           if (!r.ok) {
             clearEidaSlot(
               1,
@@ -5587,8 +5784,11 @@
           document.getElementById("eidaTitle1").innerHTML =
             `${stationMeta.code || "PROT"} (${d.channel || "EHZ"}, ${d.sample_rate} SPS • ${lowHz}–${highHz} Hz) &nbsp;${badge}`;
           renderEidaWave(1, false, true);
-        } catch (_) {
-          clearEidaSlot(1, `ℹ️ Χωρίς τοπική καταγραφή ${stationMeta.code || "PROT"} για αυτή την ώρα`, "#94a3b8");
+        } catch (err) {
+          console.warn("[PROT] extract local:", err);
+          if (myFetchSeq === eidaFetchSeq) {
+            clearEidaSlot(1, `ℹ️ Χωρίς τοπική καταγραφή ${stationMeta.code || "PROT"} για αυτή την ώρα`, "#94a3b8");
+          }
         }
       };
 
@@ -5599,7 +5799,9 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ station_id: staId, start_utc: startUtc, duration_sec: dur }),
           });
+          if (myFetchSeq !== eidaFetchSeq) return;
           const d = await r.json();
+          if (myFetchSeq !== eidaFetchSeq) return;
           if (!r.ok) {
             clearEidaSlot(
               slot,
@@ -5624,35 +5826,46 @@
           document.getElementById("eidaTitle" + slot).innerHTML = `${staId} (${d.channel}, ${d.sample_rate} SPS) &nbsp;${badge}`;
           renderEidaWave(slot, false, true);
         } catch (err) {
-          clearEidaSlot(slot, `❌ Σφάλμα σύνδεσης για ${staId}`, "#ef4444");
+          console.warn("[PROT] fetch EIDA:", err);
+          if (myFetchSeq === eidaFetchSeq) {
+            clearEidaSlot(slot, `❌ Σφάλμα σύνδεσης για ${staId}`, "#ef4444");
+          }
         }
       };
 
       const task1 = (m1 && !m1.isProt) ? fetchOne(1, m1.id) : fetchProtLocal();
       await Promise.all([task1, fetchOne(2, lbl2), fetchOne(3, lbl3)]);
-      solveTriangulation({ silent: true, keepZoom: false });
+      if (myFetchSeq !== eidaFetchSeq) return;
+      const d1 = parseFloat(document.getElementById("locDist1").value);
+      const d2 = parseFloat(document.getElementById("locDist2").value);
+      const d3 = parseFloat(document.getElementById("locDist3").value);
+      if (d1 > 0 && d2 > 0 && d3 > 0) {
+        solveTriangulation({ silent: true, keepZoom: false });
+      }
       if (lowSnrSlots.length) {
         showToast(
           `⚠️ Χαμηλό σήμα σε: ${lowSnrSlots.join(", ")} (οι αποστάσεις ΔΕΝ αλλοιώθηκαν από θόρυβο). Ρυθμίστε P/S χειροκίνητα ή πατήστε «🔎 3 Κοντινότεροι».`,
           6500
         );
-      } else {
+      } else if (d1 > 0 && d2 > 0 && d3 > 0) {
         showToast("✅ Καθαρό σήμα και στους 3 σταθμούς! Κάντε Zoom + ρυθμίστε P/S και οι κύκλοι ενημερώνονται ζωντανά.", 5000);
+      } else {
+        showToast("ℹ️ Λείπουν έγκυρες αποστάσεις για έναν ή περισσότερους σταθμούς — ρυθμίστε P/S χειροκίνητα.", 5500);
       }
     }
 
     function loadTriangulationDemo() {
-      // Realistic Aegean earthquake example ~30 km NW of Mytilene (39.32°N, 26.35°E)
-      locOfficialEmsc = null;
-      const wrap = document.getElementById("locShowEmscWrap");
-      if (wrap) wrap.style.display = "none";
+      // Realistic Aegean earthquake example ~30 km NW of Mytilene (39.32°N, 26.35°E, h = 10 km)
+      // True 3D hypocentral distances R = sqrt(Δ² + 10²): PROT=31.3 km, HL.PRK=15.0 km, HT.CHOS=107.7 km
+      resetLocateState({ keepSlot1: false, clearEmsc: true });
       populateStationDropdowns("__PROT__", "HL.PRK", "HT.CHOS");
-      document.getElementById("locSp1").value = "3.7";
-      document.getElementById("locDist1").value = "29.6";
-      document.getElementById("locSp2").value = "1.4";
-      document.getElementById("locDist2").value = "11.2";
+      document.getElementById("locSp1").value = "3.9";
+      document.getElementById("locDist1").value = "31.3";
+      document.getElementById("locSp2").value = "1.9";
+      document.getElementById("locDist2").value = "15.0";
       document.getElementById("locSp3").value = "13.4";
-      document.getElementById("locDist3").value = "107.2";
+      document.getElementById("locDist3").value = "107.7";
+      locDistIsEpicentral = { 1: false, 2: false, 3: false };
       document.getElementById("locUseDepth").checked = true;
       document.getElementById("locDepthKm").value = "10";
       document.getElementById("magPeak").value = "2500";
@@ -5702,9 +5915,9 @@
       }
 
       const stations = [
-        { name: s1Meta.name, latitude: s1Meta.latitude, longitude: s1Meta.longitude, distance_km: d1 },
-        { name: s2Meta.name, latitude: s2Meta.latitude, longitude: s2Meta.longitude, distance_km: d2 },
-        { name: s3Meta.name, latitude: s3Meta.latitude, longitude: s3Meta.longitude, distance_km: d3 },
+        { name: s1Meta.name, latitude: s1Meta.latitude, longitude: s1Meta.longitude, distance_km: d1, distance_type: locDistIsEpicentral[1] ? "epicentral" : "hypocentral" },
+        { name: s2Meta.name, latitude: s2Meta.latitude, longitude: s2Meta.longitude, distance_km: d2, distance_type: locDistIsEpicentral[2] ? "epicentral" : "hypocentral" },
+        { name: s3Meta.name, latitude: s3Meta.latitude, longitude: s3Meta.longitude, distance_km: d3, distance_type: locDistIsEpicentral[3] ? "epicentral" : "hypocentral" },
       ];
 
       const useDepth = document.getElementById("locUseDepth") && document.getElementById("locUseDepth").checked;
@@ -5730,10 +5943,15 @@
         ? ` &nbsp;|&nbsp; <span style="color:#fbbf24">⭐ Απόκλιση από EMSC: <strong>${emscErrKm.toFixed(1)} km</strong></span>`
         : "";
       const depthInfo = d.depth_km > 0 ? ` &nbsp;|&nbsp; Διόρθωση βάθους: <strong>h = ${d.depth_km} km</strong>` : "";
+      const gapInfo = ep.azimuthal_gap_deg != null
+        ? (ep.geometry_warning
+            ? ` &nbsp;|&nbsp; <span style="color:#fbbf24">⚠️ Κενό αζιμουθίου: <strong>${ep.azimuthal_gap_deg}°</strong> (αδύναμη γεωμετρία σταθμών)</span>`
+            : ` &nbsp;|&nbsp; Αζιμουθιακό κενό: <strong>${ep.azimuthal_gap_deg}°</strong>`)
+        : "";
       document.getElementById("locateResultBanner").innerHTML =
         `<span>🎯 <strong>Υπολογισμένο Επίκεντρο:</strong> ${ep.latitude.toFixed(4)}°N, ${ep.longitude.toFixed(4)}°E &nbsp;|&nbsp; ` +
         `Απόσταση από PROT: <strong>${ep.distance_from_prot_km} km</strong> &nbsp;|&nbsp; ` +
-        `Ζώνη αβεβαιότητας (RMS): <strong>±${ep.rms_error_km} km</strong>${depthInfo}${emscBannerTxt}</span>`;
+        `Ζώνη αβεβαιότητας (RMS): <strong>±${ep.rms_error_km} km</strong>${gapInfo}${depthInfo}${emscBannerTxt}</span>`;
 
       // Auto-sync distance & depth into Magnitude/Intensity calculator
       document.getElementById("magDist").value = ep.distance_from_prot_km;
@@ -5825,11 +6043,13 @@
 
     async function calculateMagnitudeIntensity() {
       const refMag = (locOfficialEmsc && locOfficialEmsc.mag) ? Number(locOfficialEmsc.mag) : null;
+      const distRaw = parseFloat(document.getElementById("magDist").value);
+      const depthRaw = parseFloat(document.getElementById("magDepth").value);
       const payload = {
         peak_counts: parseFloat(document.getElementById("magPeak").value) || 0,
-        distance_km: parseFloat(document.getElementById("magDist").value) || 30,
+        distance_km: Number.isFinite(distRaw) ? Math.max(0, distRaw) : 30,
         duration_sec: parseFloat(document.getElementById("magDur").value) || null,
-        depth_km: parseFloat(document.getElementById("magDepth").value) || 10,
+        depth_km: Number.isFinite(depthRaw) ? Math.max(0, depthRaw) : 10,
         reference_magnitude: refMag,
       };
       const r = await fetch("/api/locate/magnitude", {
@@ -6370,7 +6590,7 @@
             lastPsdData = await rp.json();
             drawPsdChart(lastPsdData);
           }
-        } catch (_) {}
+        } catch (err) { console.warn("[PROT]", err); }
         refreshMiniSeedArchive();
       } else {
         document.getElementById("mseedArchiveCard").style.display = "none";
@@ -6640,14 +6860,17 @@
             const locStr = e.origin_utc
               ? new Date(e.origin_utc.endsWith("Z") || e.origin_utc.includes("+") ? e.origin_utc : e.origin_utc + "Z").toLocaleString("el-GR", { hour12: false })
               : "";
+            const safeUrl = safeHttpUrl(e.url);
+            const safeSrc = escapeHtml(e.source || "EMSC");
+            const safeReg = escapeHtml(e.region || "—");
             return `<tr>
               <td>
-                <strong>${utcStr} UTC</strong><br>
-                <span class="muted" style="font-size:0.78rem">${locStr ? `Ελλάδα: ${locStr} • ` : ""}${age.ageLabel}</span>
+                <strong>${escapeHtml(utcStr)} UTC</strong><br>
+                <span class="muted" style="font-size:0.78rem">${locStr ? `Ελλάδα: ${escapeHtml(locStr)} • ` : ""}${escapeHtml(age.ageLabel)}</span>
               </td>
-              <td><span class="badge mag">M ${e.magnitude} ${e.mag_type || ""}</span></td>
-              <td><strong>${e.region || "—"}</strong></td>
-              <td><strong>${e.distance_km} km</strong><br><span class="muted" style="font-size:0.78rem">Βάθος: ${e.depth_km} km</span></td>
+              <td><span class="badge mag">M ${escapeHtml(e.magnitude)} ${escapeHtml(e.mag_type || "")}</span></td>
+              <td><strong>${safeReg}</strong></td>
+              <td><strong>${escapeHtml(e.distance_km)} km</strong><br><span class="muted" style="font-size:0.78rem">Βάθος: ${escapeHtml(e.depth_km)} km</span></td>
               <td>
                 <span style="display:inline-block;padding:3px 9px;border-radius:999px;font-weight:700;font-size:0.8rem;background:${iso.fill};color:#0f172a;border:1px solid ${iso.stroke}">
                   ${iso.roman} — ${iso.title}
@@ -6656,9 +6879,9 @@
               <td style="white-space:nowrap">
                 <button class="btn" style="padding:4px 7px;font-size:0.76rem" onclick="openFeltOnEmscMap(${idx})">🗺️ Χάρτης EMS-98</button>
                 <button class="btn" style="padding:4px 8px;font-size:0.76rem;background:rgba(217,119,6,0.22);border-color:#f59e0b;color:#fde68a" onclick="openEmscInGeoLab(${idx})">🧭 Γεωφυσική</button>
-                ${RUNTIME === "local" ? `<button class="btn primary" style="padding:4px 8px;font-size:0.76rem" onclick="inspectEmscInProt('${e.expected_p_utc || e.origin_utc}', ${e.distance_km}, ${e.magnitude})">🔍 Δες στο PROT</button>` : ""}
-                ${RUNTIME === "local" ? `<button class="btn green" style="padding:4px 8px;font-size:0.76rem" onclick="sendEmscToLocate('${e.origin_utc}', ${e.distance_km}, ${e.depth_km}, ${e.expected_sp_sec}, ${e.latitude}, ${e.longitude}, ${e.magnitude}, '${(e.region || "").replace(/'/g, "\\'")}')">🎯 Τριγωνισμός</button>` : ""}
-                ${e.url ? `<a class="btn" style="padding:4px 8px;font-size:0.76rem" href="${e.url}" target="_blank" rel="noopener">${e.source || "EMSC"} ↗</a>` : ""}
+                ${RUNTIME === "local" ? `<button class="btn primary" style="padding:4px 8px;font-size:0.76rem" onclick="inspectEmscInProt('${escapeHtml(e.expected_p_utc || e.origin_utc)}', ${Number(e.distance_km) || 0}, ${Number(e.magnitude) || 0})">🔍 Δες στο PROT</button>` : ""}
+                ${RUNTIME === "local" ? `<button class="btn green" style="padding:4px 8px;font-size:0.76rem" onclick="sendEmscByIdx(${idx})">🎯 Τριγωνισμός</button>` : ""}
+                ${safeUrl ? `<a class="btn" style="padding:4px 8px;font-size:0.76rem" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener">${safeSrc} ↗</a>` : ""}
               </td>
             </tr>`;
           }).join("");
@@ -6668,23 +6891,68 @@
         }
       }
 
-      // Gutenberg-Richter b-value estimate (Aki-Utsu MLE: b = log10(e) / (M_mean - M_min))
+      // Parse ISO UTC timestamps safely even when trailing 'Z' is absent
+      function parseUtcMs(iso) {
+        if (!iso) return NaN;
+        const s = String(iso).trim().replace(" ", "T");
+        return Date.parse(/[Zz]|[+\-]\d{2}:?\d{2}$/.test(s) ? s : s + "Z");
+      }
+
+      // Gutenberg-Richter MAXC completeness magnitude Mc + Aki-Utsu MLE b-value
+      function estimateGutenbergRichter(mags) {
+        const clean = (mags || []).filter(x => Number.isFinite(x) && x > 0);
+        if (clean.length < 5) return null;
+        const binCounts = {};
+        clean.forEach(m => {
+          const b = (Math.round(m * 10) / 10).toFixed(1);
+          binCounts[b] = (binCounts[b] || 0) + 1;
+        });
+        let mc = Math.min(...clean), maxCnt = -1;
+        Object.entries(binCounts).forEach(([k, c]) => {
+          const mv = parseFloat(k);
+          if (c > maxCnt || (c === maxCnt && mv > mc)) {
+            maxCnt = c; mc = mv;
+          }
+        });
+        let above = clean.filter(m => m >= mc - 1e-6);
+        if (above.length < 5) {
+          mc = Math.min(...clean);
+          above = clean;
+        }
+        const mMean = above.reduce((a, b) => a + b, 0) / above.length;
+        const denom = mMean - (mc - 0.05);
+        const bVal = denom > 0.05 ? Math.min(2.5, Math.max(0.3, 0.4343 / denom)) : 1.0;
+        const aVal = Math.log10(above.length) + bVal * mc;
+        return { mc: Number(mc.toFixed(1)), b: bVal, a: aVal, nAbove: above.length, nTotal: clean.length };
+      }
+
+      // Gutenberg-Richter b-value estimate (MAXC Mc + Aki-Utsu MLE)
       const mags = evs.map(e => Number(e.magnitude)).filter(x => x > 0);
-      if (mags.length >= 5) {
-        const mMin = Math.min(...mags);
-        const mMean = mags.reduce((a, b) => a + b, 0) / mags.length;
-        const bVal = mMean > mMin + 0.05 ? (0.4343 / (mMean - (mMin - 0.05))) : 1.0;
-        document.getElementById("stBValue").textContent = `Gutenberg–Richter b ≈ ${bVal.toFixed(2)}`;
-        document.getElementById("grFormulaText").textContent = `b ≈ ${bVal.toFixed(2)} (τυπική τιμή ≈ 1.0)`;
+      const grEst = estimateGutenbergRichter(mags);
+      if (grEst) {
+        document.getElementById("stBValue").textContent = `Gutenberg–Richter b ≈ ${grEst.b.toFixed(2)} (Mc=${grEst.mc.toFixed(1)})`;
+        document.getElementById("grFormulaText").textContent = `b ≈ ${grEst.b.toFixed(2)} • Mc=${grEst.mc.toFixed(1)} (N≥Mc: ${grEst.nAbove}/${grEst.nTotal})`;
       }
 
       const days = Object.keys(byDay).sort();
       drawBarChart("canvasStatDaily", days, days.map(k => byDay[k]), "#38bdf8");
+      // Equal 0.5-magnitude bins so histogram shape reflects true frequency-magnitude distribution
+      const eqMagBins = { "<2.0": 0, "2.0–2.5": 0, "2.5–3.0": 0, "3.0–3.5": 0, "3.5–4.0": 0, "4.0–4.5": 0, "4.5–5.0": 0, "≥5.0": 0 };
+      mags.forEach(m => {
+        if (m < 2.0) eqMagBins["<2.0"]++;
+        else if (m < 2.5) eqMagBins["2.0–2.5"]++;
+        else if (m < 3.0) eqMagBins["2.5–3.0"]++;
+        else if (m < 3.5) eqMagBins["3.0–3.5"]++;
+        else if (m < 4.0) eqMagBins["3.5–4.0"]++;
+        else if (m < 4.5) eqMagBins["4.0–4.5"]++;
+        else if (m < 5.0) eqMagBins["4.5–5.0"]++;
+        else eqMagBins["≥5.0"]++;
+      });
       drawBarChart(
         "canvasStatMag",
-        Object.keys(magBins),
-        Object.values(magBins),
-        ["#38bdf8", "#22c55e", "#84cc16", "#facc15", "#fb923c", "#f97316", "#ef4444"]
+        Object.keys(eqMagBins),
+        Object.values(eqMagBins),
+        ["#38bdf8", "#22c55e", "#84cc16", "#facc15", "#fb923c", "#f97316", "#ea580c", "#ef4444"]
       );
       drawBarChart("canvasStatDepth", Object.keys(depthBins), Object.values(depthBins), "#a855f7");
     }
@@ -6945,7 +7213,45 @@
         },
       });
 
+      let catalogReqSeq = 0;
+      let catalogLoading = false;
+
+      function _parseUtcMs(iso) {
+        if (!iso) return NaN;
+        const s = String(iso).trim().replace(" ", "T");
+        return Date.parse(/[Zz]|[+\-]\d{2}:?\d{2}$/.test(s) ? s : s + "Z");
+      }
+
+      function _safeDepth(val) {
+        const d = Number(val);
+        return Number.isFinite(d) ? Math.max(0.5, Math.abs(d)) : 10;
+      }
+
+      function _estimateGR(mags) {
+        const clean = (mags || []).filter(x => Number.isFinite(x) && x > 0);
+        if (clean.length < 5) return null;
+        const binCounts = {};
+        clean.forEach(m => {
+          const b = (Math.round(m * 10) / 10).toFixed(1);
+          binCounts[b] = (binCounts[b] || 0) + 1;
+        });
+        let mc = Math.min(...clean), maxCnt = -1;
+        Object.entries(binCounts).forEach(([k, c]) => {
+          const mv = parseFloat(k);
+          if (c > maxCnt || (c === maxCnt && mv > mc)) { maxCnt = c; mc = mv; }
+        });
+        let above = clean.filter(m => m >= mc - 1e-6);
+        if (above.length < 5) { mc = Math.min(...clean); above = clean; }
+        const mMean = above.reduce((a, b) => a + b, 0) / above.length;
+        const denom = mMean - (mc - 0.05);
+        const bVal = denom > 0.05 ? Math.min(2.5, Math.max(0.3, 0.4343 / denom)) : 1.0;
+        const aVal = Math.log10(above.length) + bVal * mc;
+        return { mc: Number(mc.toFixed(1)), b: bVal, a: aVal, nAbove: above.length, nTotal: clean.length };
+      }
+
       async function loadCatalog(force = false) {
+        const myReq = ++catalogReqSeq;
+        catalogLoading = true;
         const days = parseInt((document.getElementById("geoDaysSelect") || {}).value, 10) || 60;
         const pill = document.getElementById("geoDataStatusPill");
         if (pill) pill.textContent = `⏳ Λήψη πραγματικών σεισμών EMSC (${days} ημ.)...`;
@@ -6964,18 +7270,20 @@
               limit: "200",
             });
             const r = await fetch(`/api/emsc/search?${q.toString()}`);
+            if (myReq !== catalogReqSeq) return;
             if (r.ok) {
               const d = await r.json();
+              if (myReq !== catalogReqSeq) return;
               catalogEvents = (d.events || []).map(e => ({
                 lat: Number(e.latitude), lon: Number(e.longitude),
-                depth: Math.max(1, Number(e.depth_km) || 10), mag: Number(e.magnitude) || 2.0,
+                depth: _safeDepth(e.depth_km), mag: Number(e.magnitude) || 2.0,
                 region: e.region || "Αιγαίο", origin_utc: e.origin_utc || "",
-                ts: Date.parse(e.origin_utc || "") || Date.now(), dist: Number(e.distance_km) || 0,
+                ts: _parseUtcMs(e.origin_utc) || Date.now(), dist: Number(e.distance_km) || 0,
                 url: e.url || "",
               })).sort((a, b) => a.ts - b.ts);
               loaded = true;
             }
-          } catch (_) {}
+          } catch (err) { console.warn("[PROT] GeoLab catalog:", err); }
         }
 
         if (!loaded) {
@@ -6988,8 +7296,10 @@
               lat: String(st.lat), lon: String(st.lon), maxradius: "6.3",
             });
             const r2 = await fetch(`https://www.seismicportal.eu/fdsnws/event/1/query?${emscQ.toString()}`);
+            if (myReq !== catalogReqSeq) return;
             if (r2.ok) {
               const d2 = await r2.json();
+              if (myReq !== catalogReqSeq) return;
               const hav = (la1, lo1, la2, lo2) => {
                 const R = 6371, rad = Math.PI / 180;
                 const a = Math.sin(((la2 - la1) * rad) / 2) ** 2 + Math.cos(la1 * rad) * Math.cos(la2 * rad) * Math.sin(((lo2 - lo1) * rad) / 2) ** 2;
@@ -7000,30 +7310,32 @@
                 const sid = String(pr.source_id || "");
                 return {
                   lat: Number(co[1]), lon: Number(co[0]),
-                  depth: Math.max(1, Math.abs(Number(co[2] != null ? co[2] : (pr.depth || 10)))),
+                  depth: _safeDepth(co[2] != null ? co[2] : pr.depth),
                   mag: Math.round(Number(pr.mag || 2.0) * 10) / 10,
                   region: pr.flynn_region || "Αιγαίο", origin_utc: pr.time || "",
-                  ts: Date.parse(pr.time || "") || Date.now(),
+                  ts: _parseUtcMs(pr.time) || Date.now(),
                   dist: hav(st.lat, st.lon, Number(co[1]), Number(co[0])),
                   url: /^\d+$/.test(sid) ? `https://www.emsc-csem.org/Earthquake_information/earthquake.php?id=${sid}` : "",
                 };
               }).sort((a, b) => a.ts - b.ts);
               loaded = true;
             }
-          } catch (_) {}
+          } catch (err) { console.warn("[PROT] GeoLab EMSC fallback:", err); }
         }
 
         if (!loaded && lastEmscData && lastEmscData.events) {
           catalogEvents = lastEmscData.events.map(e => ({
             lat: Number(e.latitude), lon: Number(e.longitude),
-            depth: Math.max(1, Number(e.depth_km) || 10), mag: Number(e.magnitude) || 2.0,
+            depth: _safeDepth(e.depth_km), mag: Number(e.magnitude) || 2.0,
             region: e.region || "Αιγαίο", origin_utc: e.origin_utc || "",
-            ts: Date.parse(e.origin_utc || "") || Date.now(), dist: Number(e.distance_km) || 0,
+            ts: _parseUtcMs(e.origin_utc) || Date.now(), dist: Number(e.distance_km) || 0,
             url: e.url || "",
           })).sort((a, b) => a.ts - b.ts);
           loaded = catalogEvents.length > 0;
         }
 
+        if (myReq !== catalogReqSeq) return;
+        catalogLoading = false;
         hasLoadedOnce = loaded || hasLoadedOnce;
         if (pill) {
           pill.textContent = loaded
@@ -7172,8 +7484,8 @@
           if (isFoc) focusedBPt = ptObj;
           const col = e.mag >= 4.0 ? "#ef4444" : e.mag >= 3.0 ? "#f97316" : "#38bdf8";
           L.circleMarker([e.lat, e.lon], { radius: Math.max(3, (e.mag - 1.2) * 2.2), color: "#0f172a", weight: 1, fillColor: col, fillOpacity: isFoc ? 1 : 0.84 })
-            .bindTooltip(`M ${e.mag} — ${e.region}`, { direction: "top" })
-            .bindPopup(`<strong style="color:#c2410c">M ${e.mag}</strong> • ${e.region}<br>${e.origin_utc.replace("T", " ").substring(0, 16)} UTC<br>Βάθος: ${e.depth} km • ${(en / 4.184e9).toFixed(1)} t TNT`, { maxWidth: 205 })
+            .bindTooltip(`M ${escapeHtml(e.mag)} — ${escapeHtml(e.region)}`, { direction: "top" })
+            .bindPopup(`<strong style="color:#c2410c">M ${escapeHtml(e.mag)}</strong> • ${escapeHtml(e.region)}<br>${escapeHtml(e.origin_utc.replace("T", " ").substring(0, 16))} UTC<br>Βάθος: ${escapeHtml(e.depth)} km • ${(en / 4.184e9).toFixed(1)} t TNT`, { maxWidth: 205 })
             .addTo(energyLayer);
         });
 
@@ -7182,9 +7494,9 @@
           addPulsingEpicenter(energyLayer, focusedEq.lat, focusedEq.lon);
           const fMk = L.marker([focusedEq.lat, focusedEq.lon], { icon: makeGoldStarIcon(28), zIndexOffset: 900 })
             .bindPopup(
-              `<strong style="color:#b45309">★ Εστιασμένος M ${focusedEq.mag}</strong><br>` +
-              `<strong>${focusedEq.region}</strong><br>` +
-              `Βάθος: ${focusedEq.depth} km • ${(enF / 4.184e9).toFixed(1)} t TNT`,
+              `<strong style="color:#b45309">★ Εστιασμένος M ${escapeHtml(focusedEq.mag)}</strong><br>` +
+              `<strong>${escapeHtml(focusedEq.region)}</strong><br>` +
+              `Βάθος: ${escapeHtml(focusedEq.depth)} km • ${(enF / 4.184e9).toFixed(1)} t TNT`,
               { maxWidth: 215 }
             )
             .addTo(energyLayer);
@@ -7193,11 +7505,16 @@
         }
 
         const mEq = sumM0 > 0 ? (Math.log10(sumM0) - 9.1) / 1.5 : 0;
+        const eStr = sumE >= 1e12
+          ? `${(sumE / 1e12).toFixed(2)} TJ`
+          : sumE >= 1e9
+            ? `${(sumE / 1e9).toFixed(2)} GJ`
+            : `${(sumE / 1e6).toFixed(1)} MJ`;
         document.getElementById("geoEnCount").textContent = evList.length;
-        document.getElementById("geoEnM0").textContent = sumM0 > 0 ? `${(sumM0 / 1e16).toFixed(2)}×10¹⁶ Nm` : "—";
+        document.getElementById("geoEnM0").textContent = sumM0 > 0 ? formatM0(sumM0) : "—";
         document.getElementById("geoEnMeq").textContent = sumM0 > 0 ? `M ${mEq.toFixed(2)}` : "—";
         document.getElementById("geoEnTnt").textContent = `${Math.round(sumE / 4.184e9).toLocaleString("el-GR")} t`;
-        document.getElementById("geoEnJoules").textContent = `E = ${(sumE / 1e12).toFixed(2)} × 10¹² Joules`;
+        document.getElementById("geoEnJoules").textContent = `E = ${eStr} (${sumE.toExponential(2)} J)`;
 
         const { ctx, w, h } = setupPlot("geoCvBenioff");
         ctx.fillStyle = "#070d19"; ctx.fillRect(0, 0, w, h);
@@ -7211,10 +7528,19 @@
           ctx.fillStyle = "#94a3b8"; ctx.font = "11px Consolas"; ctx.fillText(`${Math.round(((4 - i) / 4) * 100)}%`, 10, y + 4);
         }
         ctx.strokeStyle = "#fb923c"; ctx.lineWidth = 2.4; ctx.beginPath();
+        let prevY = pad.t + ph;
         bPts.forEach((p, idx) => {
           const x = pad.l + ((p.ts - t0) / (t1 - t0)) * pw, y = pad.t + ph - (p.val / maxV) * ph;
-          if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          if (idx === 0) {
+            ctx.moveTo(x, pad.t + ph);
+            ctx.lineTo(x, y);
+          } else {
+            ctx.lineTo(x, prevY);
+            ctx.lineTo(x, y);
+          }
+          prevY = y;
         });
+        ctx.lineTo(pad.l + pw, prevY);
         ctx.stroke();
         ctx.lineTo(pad.l + pw, pad.t + ph); ctx.lineTo(pad.l, pad.t + ph); ctx.closePath();
         ctx.fillStyle = "rgba(251,146,60,0.16)"; ctx.fill();
@@ -7279,7 +7605,12 @@
         return smooth(lon, 18.4, 29.3, 1.3) * smooth(lat, 33.8, 41.8, 1.1);
       }
 
-      function evalCrust(lat, lon, depth, localQuakes = null) {
+      function brocherDensity(vp) {
+        // Brocher (2005) empirical crustal/upper-mantle density relation (g/cm³), continuous with Vp
+        return Math.max(1.8, Math.min(3.5, 1.6612 * vp - 0.4721 * vp * vp + 0.0671 * Math.pow(vp, 3) - 0.0043 * Math.pow(vp, 4) + 0.000106 * Math.pow(vp, 5)));
+      }
+
+      function evalCrust(lat, lon, depth) {
         const moho = regionalMohoDepth(lat, lon);
         // Smooth realistic velocity increase with depth + smooth Moho transition (±1.8 km)
         const baseVp =
@@ -7288,37 +7619,34 @@
           : depth < moho - 1.5 ? 6.25 + ((depth - 16) / Math.max(4, moho - 16)) * 0.45
           : depth < moho + 1.5 ? 6.70 + ((depth - (moho - 1.5)) / 3.0) * 1.20
           : 7.90;
-        const baseRho = depth < 3 ? 2.40 : depth < 16 ? 2.72 : depth < moho ? 2.92 : 3.30;
-        const baseRatio = depth < 3 ? 1.765 : depth < 16 ? 1.738 : depth < moho ? 1.750 : 1.770;
+        // Continuous Vp/Vs with depth (no step discontinuities)
+        const baseRatio =
+          depth < 3 ? 1.765 - (depth / 3) * 0.027
+          : depth < 16 ? 1.738 + ((depth - 3) / 13) * 0.012
+          : depth < moho ? 1.750 + ((depth - 16) / Math.max(4, moho - 16)) * 0.020
+          : 1.770;
+        const baseRho = brocherDensity(baseVp);
 
         let anom = 0;
         for (let i = 0; i < GREECE_TECTONIC_BELTS.length; i++) {
           const b = GREECE_TECTONIC_BELTS[i];
           const rad = (b.deg * Math.PI) / 180;
-          const dx = lon - b.lon, dy = lat - b.lat;
+          const dx = (lon - b.lon) * Math.cos((b.lat * Math.PI) / 180);
+          const dy = lat - b.lat;
           const u = dx * Math.sin(rad) + dy * Math.cos(rad);
           const v = dx * Math.cos(rad) - dy * Math.sin(rad);
           const q = (u * u) / (b.sa * b.sa) + (v * v) / (b.sb * b.sb);
           if (q < 8.0) anom += b.dv * Math.exp(-0.5 * q);
         }
-        // Subtle real seismicity fracture contribution (smooth broad radius, never polka-dots)
-        if (localQuakes && localQuakes.length) {
-          let qSum = 0;
-          for (let i = 0; i < localQuakes.length; i++) {
-            const q = localQuakes[i];
-            const d2 = (lon - q.lon) * (lon - q.lon) + (lat - q.lat) * (lat - q.lat);
-            if (d2 < 0.35) qSum += Math.min(1.5, q.mag / 3.5) * Math.exp(-d2 / 0.08);
-          }
-          anom -= Math.min(0.22, qSum * 0.055);
-        }
         anom = Math.max(-0.68, Math.min(0.68, anom));
 
         const vp = Math.max(4.2, baseVp + anom);
+        const rho = brocherDensity(vp);
         const vpvs = Math.max(1.64, Math.min(1.89, baseRatio - anom * 0.22));
         const vs = vp / vpvs;
         const poisson = (vpvs * vpvs - 2) / (2 * (vpvs * vpvs - 1));
-        const k = baseRho * (vp * vp - (4 / 3) * vs * vs);
-        return { vp, vs, vpvs, poisson, k, baseVp, baseRho, baseVs: baseVp / baseRatio, moho };
+        const k = rho * (vp * vp - (4 / 3) * vs * vs);
+        return { vp, vs, vpvs, poisson, k, rho, baseVp, baseRho, baseVs: baseVp / baseRatio, moho };
       }
 
       function getTomoRange(layer, depth, refLat, refLon) {
@@ -7394,7 +7722,7 @@
                   buf[idx + 3] = 0;
                   continue;
                 }
-                const vals = evalCrust(ll.lat, ll.lng, d, nearQs);
+                const vals = evalCrust(ll.lat, ll.lng, d);
                 const norm = Math.max(0, Math.min(1, (vals[activeTomoLayer] - rng.min) / span));
                 const [r, g, bl] = jetRGB(norm);
                 buf[idx] = r; buf[idx + 1] = g; buf[idx + 2] = bl;
@@ -7411,7 +7739,7 @@
           tomoEqLayer = L.layerGroup().addTo(mapTomo);
           mapTomo.on("mousemove", (ev) => {
             const d = parseFloat(document.getElementById("geoTomoDepthSlider").value);
-            const v = evalCrust(ev.latlng.lat, ev.latlng.lng, d, getEffectiveEvents());
+            const v = evalCrust(ev.latlng.lat, ev.latlng.lng, d);
             document.getElementById("geoTomoHoverReadout").textContent =
               `${ev.latlng.lat.toFixed(2)}°N, ${ev.latlng.lng.toFixed(2)}°E (${d} km) | Vp=${v.vp.toFixed(2)} km/s • Vp/Vs=${v.vpvs.toFixed(2)} • ν=${v.poisson.toFixed(3)} • K=${v.k.toFixed(1)} GPa`;
           });
@@ -7427,17 +7755,17 @@
           .bindTooltip(`📡 Σταθμός ${st.code}`).addTo(tomoEqLayer);
         getEffectiveEvents().filter(e => Math.abs(e.depth - depth) <= 8).forEach(e => {
           L.circleMarker([e.lat, e.lon], { radius: Math.max(3.2, e.mag * 1.3), color: "#0f172a", weight: 1.2, fillColor: "#ffffff", fillOpacity: 0.92 })
-            .bindPopup(`<strong style="color:#c2410c">M ${e.mag}</strong> • ${e.region}<br>Βάθος: <strong>${e.depth} km</strong>`, { maxWidth: 190 })
+            .bindPopup(`<strong style="color:#c2410c">M ${escapeHtml(e.mag)}</strong> • ${escapeHtml(e.region)}<br>Βάθος: <strong>${escapeHtml(e.depth)} km</strong>`, { maxWidth: 190 })
             .addTo(tomoEqLayer);
         });
 
         if (focusedEq) {
-          const fv = evalCrust(focusedEq.lat, focusedEq.lon, depth, getEffectiveEvents());
+          const fv = evalCrust(focusedEq.lat, focusedEq.lon, depth);
           addPulsingEpicenter(tomoEqLayer, focusedEq.lat, focusedEq.lon);
           L.marker([focusedEq.lat, focusedEq.lon], { icon: makeGoldStarIcon(26), zIndexOffset: 900 })
             .bindPopup(
-              `<strong style="color:#b45309">★ M ${focusedEq.mag} — ${focusedEq.region}</strong><br>` +
-              `Βάθος εστίας: <strong>${focusedEq.depth} km</strong><br>` +
+              `<strong style="color:#b45309">★ M ${escapeHtml(focusedEq.mag)} — ${escapeHtml(focusedEq.region)}</strong><br>` +
+              `Βάθος εστίας: <strong>${escapeHtml(focusedEq.depth)} km</strong><br>` +
               `Vp=${fv.vp.toFixed(2)} • Vp/Vs=${fv.vpvs.toFixed(2)} • ν=${fv.poisson.toFixed(3)} • K=${fv.k.toFixed(1)} GPa`,
               { maxWidth: 225 }
             )
@@ -7447,6 +7775,11 @@
           if (mapTomo._lastFocusedKey !== `${focusedEq.lat}_${focusedEq.lon}`) {
             mapTomo._lastFocusedKey = `${focusedEq.lat}_${focusedEq.lon}`;
             mapTomo.setView([focusedEq.lat, focusedEq.lon], 8, { animate: true });
+          }
+        } else {
+          const hEl = document.getElementById("geoTomoHoverReadout");
+          if (hEl && hEl.textContent.startsWith("★")) {
+            hEl.textContent = "Μετακινήστε το ποντίκι στον χάρτη για ακριβείς τιμές Vp, Vp/Vs, ν & K.";
           }
         }
 
@@ -7509,7 +7842,7 @@
                 tctx.drawImage(img, dx, dy, dw + 0.6, dh + 0.6);
                 entry.ready = true;
                 if (activeSub === "sec3d" && document.getElementById("tab-geophysics").classList.contains("active")) draw3D();
-              } catch (_) {}
+              } catch (err) { console.warn("[PROT]", err); }
             };
             img.src = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${ty}/${tx}`;
           }
@@ -7586,9 +7919,14 @@
         const { ctx, w, h } = setupPlot("geoCv3D");
         ctx.fillStyle = "#060c18"; ctx.fillRect(0, 0, w, h);
         const bnd = get3DBounds();
+        const inBox = (lo, la) => lo >= bnd.lonMin && lo <= bnd.lonMax && la >= bnd.latMin && la <= bnd.latMax;
+        const boxEvents = getEffectiveEvents().filter(e => inBox(e.lon, e.lat));
+        const maxEvDepth = boxEvents.reduce((mx, e) => Math.max(mx, e.depth || 0), 0);
+        const maxZ = Math.max(50, Math.ceil((maxEvDepth + 5) / 10) * 10);
+        const centerMoho = regionalMohoDepth((bnd.latMin + bnd.latMax) / 2, (bnd.lonMin + bnd.lonMax) / 2);
+        const mohoFrac = Math.min(0.95, centerMoho / maxZ);
         const normX = lo => ((lo - bnd.lonMin) / (bnd.lonMax - bnd.lonMin)) * 2 - 1;
         const normY = la => -(((la - bnd.latMin) / (bnd.latMax - bnd.latMin)) * 2 - 1);
-        const inBox = (lo, la) => lo >= bnd.lonMin && lo <= bnd.lonMax && la >= bnd.latMin && la <= bnd.latMax;
 
         const cs = [[-1,-1,0],[1,-1,0],[1,1,0],[-1,1,0],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]].map(([x,y,z]) => proj3D(x,y,z,w,h));
         [0.2, 0.4, 0.8].forEach(zf => {
@@ -7597,7 +7935,7 @@
           ctx.beginPath(); rp.forEach((p, i) => i === 0 ? ctx.moveTo(p.sx, p.sy) : ctx.lineTo(p.sx, p.sy)); ctx.closePath(); ctx.stroke();
         });
 
-        const mp = [[-1,-1,0.6],[1,-1,0.6],[1,1,0.6],[-1,1,0.6]].map(([x,y,z]) => proj3D(x,y,z,w,h));
+        const mp = [[-1,-1,mohoFrac],[1,-1,mohoFrac],[1,1,mohoFrac],[-1,1,mohoFrac]].map(([x,y,z]) => proj3D(x,y,z,w,h));
         ctx.fillStyle = "rgba(239,68,68,0.11)"; ctx.beginPath();
         mp.forEach((p, i) => i === 0 ? ctx.moveTo(p.sx, p.sy) : ctx.lineTo(p.sx, p.sy));
         ctx.closePath(); ctx.fill();
@@ -7689,7 +8027,7 @@
             return {
               ...e, isFoc,
               surf: proj3D(normX(e.lon), normY(e.lat), 0, w, h),
-              ...proj3D(normX(e.lon), normY(e.lat), Math.min(1, e.depth / 50), w, h),
+              ...proj3D(normX(e.lon), normY(e.lat), Math.min(1, e.depth / maxZ), w, h),
             };
           })
           .sort((a, b) => a.depthOrder - b.depthOrder);
@@ -7727,8 +8065,8 @@
 
         ctx.fillStyle = "#e2e8f0"; ctx.font = "bold 11.5px Segoe UI";
         ctx.fillText("0 km (Επιφάνεια)", cs[0].sx - 24, cs[0].sy - 10);
-        ctx.fillText("50 km (Μανδύας)", cs[4].sx - 24, cs[4].sy + 18);
-        ctx.fillStyle = "#fca5a5"; ctx.fillText("Moho ~30 km", mp[1].sx + 8, mp[1].sy + 4);
+        ctx.fillText(`${maxZ} km (Μανδύας)`, cs[4].sx - 24, cs[4].sy + 18);
+        ctx.fillStyle = "#fca5a5"; ctx.fillText(`Moho ~${centerMoho.toFixed(0)} km`, mp[1].sx + 8, mp[1].sy + 4);
         ctx.fillStyle = "#94a3b8"; ctx.font = "11px Consolas";
         const scLabel = scope3D === "focused" && focusedEq
           ? `Εστίαση: ${focusedEq.region} (~210 km)`
@@ -7973,11 +8311,12 @@
         let plottedCount = 0;
         const projKm = (e) => {
           if (useDynamicTransect) {
+            const cosLat = Math.max(0.25, Math.cos((focusedEq.lat * Math.PI) / 180));
             return isEW
-              ? 60 + ((e.lon - focusedEq.lon) / 0.72) * 60
-              : 60 + ((e.lat - focusedEq.lat) / 0.54) * 60;
+              ? 60 + ((e.lon - focusedEq.lon) * 111.19 * cosLat)
+              : 60 + ((e.lat - focusedEq.lat) * 111.19);
           }
-          return isEW ? ((e.lon - 25.4) / 2.2) * 120 : ((e.lat - 38.2) / 1.7) * 120;
+          return isEW ? ((e.lon - 25.86) / 1.39) * 120 : ((e.lat - 38.56) / 1.08) * 120;
         };
         const inPerpCorridor = (e) => {
           if (useDynamicTransect) {
@@ -8059,8 +8398,9 @@
         ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 1.4; ctx.strokeRect(pad.l, pad.t, pw, ph);
         ctx.fillStyle = "#0f172a"; ctx.font = "bold 12px Segoe UI";
         if (useDynamicTransect) {
-          const leftEnd = isEW ? `${prov.westLbl} (${(focusedEq.lon - 0.72).toFixed(2)}°E)` : `Νότια (${(focusedEq.lat - 0.54).toFixed(2)}°N)`;
-          const rightEnd = isEW ? `${prov.eastLbl} (${(focusedEq.lon + 0.72).toFixed(2)}°E)` : `Βόρεια (${(focusedEq.lat + 0.54).toFixed(2)}°N)`;
+          const halfLonDeg = 60 / (111.19 * Math.max(0.25, Math.cos((focusedEq.lat * Math.PI) / 180)));
+          const leftEnd = isEW ? `${prov.westLbl} (${(focusedEq.lon - halfLonDeg).toFixed(2)}°E)` : `Νότια (${(focusedEq.lat - 0.54).toFixed(2)}°N)`;
+          const rightEnd = isEW ? `${prov.eastLbl} (${(focusedEq.lon + halfLonDeg).toFixed(2)}°E)` : `Βόρεια (${(focusedEq.lat + 0.54).toFixed(2)}°N)`;
           ctx.fillText(leftEnd, pad.l, pad.t - 10);
           ctx.textAlign = "right";
           ctx.fillText(rightEnd, pad.l + pw, pad.t - 10);
@@ -8068,18 +8408,18 @@
           ctx.fillStyle = "#b45309"; ctx.font = "bold 11.5px Segoe UI";
           ctx.fillText(`▼ Επίκεντρο: ${focusedEq.region} (${focusedEq.lat.toFixed(2)}°N, ${focusedEq.lon.toFixed(2)}°E)`, xKm(60), pad.t - 10);
         } else {
-          ctx.fillText(isEW ? "Δυτικά (Β. Αιγαίο)" : "Νότια (Χίος)", pad.l, pad.t - 10);
+          ctx.fillText(isEW ? "Δυτικά (Β. Αιγαίο • 25.86°E)" : "Νότια (38.56°N)", pad.l, pad.t - 10);
           ctx.textAlign = "right";
-          ctx.fillText(isEW ? "Ανατολικά (Μ. Ασία / Αϊβαλί)" : "Βόρεια (Αδραμύττιο)", pad.l + pw, pad.t - 10);
+          ctx.fillText(isEW ? "Ανατολικά (Μ. Ασία • 27.25°E)" : "Βόρεια (39.64°N)", pad.l + pw, pad.t - 10);
           ctx.textAlign = "center";
+          const protKm = Math.max(4, Math.min(116, projKm({ lat: st.lat, lon: st.lon })));
           if (isEW) {
             ctx.font = "11px Segoe UI"; ctx.fillStyle = "#334155";
-            ctx.fillText("Αιγαίο Πέλαγος", xKm(13), yZ(-1.8));
-            ctx.fillText("Σίγρι", xKm(36), yZ(-2.2));
-            ctx.fillText("Κόλπος Καλλονής", xKm(50), yZ(-1.6));
-            ctx.fillText("Όλυμπος (968 m)", xKm(67), yZ(-4.6));
-            ctx.fillText("Στενό Μυτιλήνης", xKm(91), yZ(-1.5));
-            const pxP = xKm(80), pyP = yZ(surfProfile(80));
+            ctx.fillText("Αιγαίο", xKm(8), yZ(-1.8));
+            ctx.fillText("Σίγρι", xKm(Math.max(4, projKm({ lat: 39.21, lon: 25.855 }))), yZ(-2.2));
+            ctx.fillText("Καλλονή", xKm(projKm({ lat: 39.23, lon: 26.20 })), yZ(-1.6));
+            ctx.fillText("Στενό Μυτιλήνης", xKm(projKm({ lat: 39.10, lon: 26.72 })), yZ(-1.5));
+            const pxP = xKm(protKm), pyP = yZ(surfProfile(protKm));
             ctx.fillStyle = "#dc2626"; ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 1.2;
             ctx.beginPath(); ctx.moveTo(pxP, pyP - 10); ctx.lineTo(pxP - 7, pyP + 2); ctx.lineTo(pxP + 7, pyP + 2); ctx.closePath();
             ctx.fill(); ctx.stroke();
@@ -8087,11 +8427,10 @@
             ctx.fillText(`${st.code} (Μυτιλήνη)`, pxP, pyP + 15);
           } else {
             ctx.font = "11px Segoe UI"; ctx.fillStyle = "#334155";
-            ctx.fillText("Χίος", xKm(11), yZ(-2.2));
-            ctx.fillText("Πλωμάρι", xKm(49), yZ(-2.0));
-            ctx.fillText("Λέσβος", xKm(66), yZ(-2.8));
-            ctx.fillText("Κόλπος Αδραμυττίου", xKm(95), yZ(-1.6));
-            const pxP = xKm(68), pyP = yZ(surfProfile(68));
+            ctx.fillText("Πλωμάρι", xKm(projKm({ lat: 38.97, lon: 26.37 })), yZ(-2.0));
+            ctx.fillText("Λέσβος", xKm(projKm({ lat: 39.15, lon: 26.35 })), yZ(-2.8));
+            ctx.fillText("Αδραμύττιο", xKm(projKm({ lat: 39.52, lon: 26.55 })), yZ(-1.6));
+            const pxP = xKm(protKm), pyP = yZ(surfProfile(protKm));
             ctx.fillStyle = "#dc2626"; ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 1.2;
             ctx.beginPath(); ctx.moveTo(pxP, pyP - 10); ctx.lineTo(pxP - 7, pyP + 2); ctx.lineTo(pxP + 7, pyP + 2); ctx.closePath();
             ctx.fill(); ctx.stroke();
@@ -8107,7 +8446,7 @@
 
         ctx.textAlign = "center"; ctx.font = "11.5px Consolas";
         for (let km = 0; km <= 120; km += 20) ctx.fillText(String(km), xKm(km), pad.t + ph + 16);
-        ctx.font = "bold 12px Segoe UI"; ctx.fillText("Απόσταση κατά μήκος διατομής (km)", pad.l + pw / 2, pad.t + ph + 33);
+        ctx.font = "bold 12px Segoe UI"; ctx.fillText("Απόσταση κατά μήκος διατομής (km) — Κλίμακα 120 km (κάθετη μεγέθυνση ~1.4×)", pad.l + pw / 2, pad.t + ph + 33);
 
         const cbX = pad.l + pw + 18, cbW = 16;
         for (let i = 0; i < ph; i++) { ctx.fillStyle = plasmaColor(1 - i / ph); ctx.fillRect(cbX, pad.t + i, cbW, 1.5); }
@@ -8159,24 +8498,23 @@
           c1.beginPath(); c1.moveTo(pd.l, yZ1(z)); c1.lineTo(pd.l + iw, yZ1(z)); c1.stroke();
           c1.fillStyle = "#334155"; c1.fillText(`${z} km`, 10, yZ1(z) + 4);
         });
+        const refLat = focusedEq ? focusedEq.lat : st.lat;
+        const refLon = focusedEq ? focusedEq.lon : st.lon;
+        const refMoho = regionalMohoDepth(refLat, refLon);
         c1.strokeStyle = "#b91c1c"; c1.lineWidth = 1.6; c1.setLineDash([6, 4]);
-        c1.beginPath(); c1.moveTo(pd.l, yZ1(mohoDepth)); c1.lineTo(pd.l + iw, yZ1(mohoDepth)); c1.stroke();
+        c1.beginPath(); c1.moveTo(pd.l, yZ1(refMoho)); c1.lineTo(pd.l + iw, yZ1(refMoho)); c1.stroke();
         c1.setLineDash([]);
-        const activeLayers = CRUST_LAYERS.map((ly, i) => {
-          if (i === 2) return { ...ly, zBot: mohoDepth };
-          if (i === 3) return { ...ly, zTop: mohoDepth };
-          return ly;
-        });
-        const stepCurve = (k, col) => {
+        const contCurve = (k, col) => {
           c1.strokeStyle = col; c1.lineWidth = 3; c1.beginPath();
-          activeLayers.forEach((ly, i) => {
-            if (i === 0) c1.moveTo(xV(ly[k]), yZ1(ly.zTop)); else c1.lineTo(xV(ly[k]), yZ1(ly.zTop));
-            c1.lineTo(xV(ly[k]), yZ1(ly.zBot));
-          });
+          for (let z = 0; z <= 50; z += 0.5) {
+            const c = evalCrust(refLat, refLon, z);
+            const xx = xV(c[k]), yy = yZ1(z);
+            if (z === 0) c1.moveTo(xx, yy); else c1.lineTo(xx, yy);
+          }
           c1.stroke();
         };
-        stepCurve("vp", "#0284c7");
-        stepCurve("vs", "#ea580c");
+        contCurve("vp", "#0284c7");
+        contCurve("vs", "#ea580c");
         if (focusedEq) {
           const fz = Math.min(49, focusedEq.depth);
           const fc = evalCrust(focusedEq.lat, focusedEq.lon, fz);
@@ -8258,11 +8596,11 @@
           addPulsingEpicenter(historicLayer, focusedEq.lat, focusedEq.lon);
           const fHistMk = L.marker([focusedEq.lat, focusedEq.lon], { icon: makeGoldStarIcon(28), zIndexOffset: 900 })
             .bindPopup(
-              `<div style="font-weight:800;color:#b45309">★ Επιλεγμένος Σεισμός • M ${focusedEq.mag}</div>` +
-              `<div style="font-weight:700;color:#0f172a">${focusedEq.region}</div>` +
-              `<div style="color:#475569;font-size:0.74rem">Βάθος: ${focusedEq.depth} km</div>` +
+              `<div style="font-weight:800;color:#b45309">★ Επιλεγμένος Σεισμός • M ${escapeHtml(focusedEq.mag)}</div>` +
+              `<div style="font-weight:700;color:#0f172a">${escapeHtml(focusedEq.region)}</div>` +
+              `<div style="color:#475569;font-size:0.74rem">Βάθος: ${escapeHtml(focusedEq.depth)} km</div>` +
               (nearestH && minD <= 350
-                ? `<div style="margin-top:4px;color:#0369a1;font-size:0.74rem">Πλησιέστερος ιστορικός: <strong>${nearestH.year} ${nearestH.name} (M ${nearestH.mag})</strong> σε <strong>${minD} km</strong></div>`
+                ? `<div style="margin-top:4px;color:#0369a1;font-size:0.74rem">Πλησιέστερος ιστορικός: <strong>${escapeHtml(nearestH.year)} ${escapeHtml(nearestH.name)} (M ${escapeHtml(nearestH.mag)})</strong> σε <strong>${escapeHtml(minD)} km</strong></div>`
                 : `<div style="margin-top:4px;color:#64748b;font-size:0.73rem">Εκτός ελληνικού ιστορικού καταλόγου (1856–2023).</div>`),
               { maxWidth: 235 }
             )
@@ -8333,13 +8671,15 @@
         if (catalogEvents.length >= 5) {
           const mags = catalogEvents.map(e => e.mag);
           const mMin = Math.min(...mags), mMax = Math.max(...mags);
-          const mMean = mags.reduce((a, b) => a + b, 0) / mags.length;
-          const bVal = mMean > mMin + 0.05 ? 0.4343 / (mMean - (mMin - 0.05)) : 1.0;
-          document.getElementById("geoGrReadout").textContent = `b ≈ ${bVal.toFixed(2)} (N=${mags.length})`;
+          const gr = _estimateGR(mags);
+          const bVal = gr ? gr.b : 1.0;
+          const mcVal = gr ? gr.mc : mMin;
+          const aVal = gr ? gr.a : Math.log10(mags.length) + bVal * mMin;
+          document.getElementById("geoGrReadout").textContent = `b ≈ ${bVal.toFixed(2)} • Mc=${mcVal.toFixed(1)} (N≥Mc: ${gr ? gr.nAbove : mags.length}/${mags.length})`;
 
           const bins = [];
-          for (let m = Math.floor(mMin * 5) / 5; m <= mMax + 0.01; m += 0.3) {
-            const cnt = mags.filter(x => x >= m).length;
+          for (let m = mMin; m <= mMax + 0.01; m += 0.25) {
+            const cnt = mags.filter(x => x >= m - 1e-6).length;
             if (cnt > 0) bins.push({ m, y: Math.log10(cnt) });
           }
           const maxY = Math.max(2, ...bins.map(p => p.y));
@@ -8350,8 +8690,38 @@
             gc.beginPath(); gc.moveTo(pad.l, yL(lv)); gc.lineTo(pad.l + gpw, yL(lv)); gc.stroke();
             gc.fillStyle = "#94a3b8"; gc.font = "11px Consolas"; gc.fillText(`10^${lv}`, 6, yL(lv) + 4);
           }
+          // X-axis magnitude ticks
+          gc.textAlign = "center";
+          const mStep = (mMax - mMin) > 3 ? 1.0 : 0.5;
+          for (let mv = Math.ceil(mMin / mStep) * mStep; mv <= mMax + 0.1; mv += mStep) {
+            const xx = xM(mv);
+            gc.strokeStyle = "#16243d";
+            gc.beginPath(); gc.moveTo(xx, pad.t); gc.lineTo(xx, pad.t + gph); gc.stroke();
+            gc.fillStyle = "#94a3b8"; gc.font = "11px Consolas";
+            gc.fillText(`M${mv.toFixed(1)}`, xx, gh - 12);
+          }
+          gc.textAlign = "left";
+
+          // Mc vertical marker
+          const mcX = Math.max(pad.l, Math.min(pad.l + gpw, xM(mcVal)));
+          gc.strokeStyle = "rgba(34,197,94,0.75)"; gc.lineWidth = 1.4; gc.setLineDash([4, 4]);
+          gc.beginPath(); gc.moveTo(mcX, pad.t); gc.lineTo(mcX, pad.t + gph); gc.stroke();
+          gc.setLineDash([]);
+          gc.fillStyle = "#4ade80"; gc.font = "bold 10.5px Consolas";
+          gc.fillText(`Mc=${mcVal.toFixed(1)}`, mcX + 4, pad.t + 12);
+
+          // Dashed orange Gutenberg-Richter fit line log10(N) = a - b*M for M >= Mc
+          gc.strokeStyle = "#f97316"; gc.lineWidth = 2.0; gc.setLineDash([6, 4]);
+          gc.beginPath();
+          gc.moveTo(xM(mcVal), yL(Math.min(maxY, aVal - bVal * mcVal)));
+          const mEnd = mMax + 0.15;
+          gc.lineTo(xM(mEnd), yL(Math.max(0, aVal - bVal * mEnd)));
+          gc.stroke();
+          gc.setLineDash([]);
+
           bins.forEach(p => {
-            gc.fillStyle = "#38bdf8"; gc.beginPath(); gc.arc(xM(p.m), yL(p.y), 4.5, 0, Math.PI * 2); gc.fill();
+            gc.fillStyle = p.m >= mcVal - 1e-6 ? "#38bdf8" : "#64748b";
+            gc.beginPath(); gc.arc(xM(p.m), yL(p.y), 4.5, 0, Math.PI * 2); gc.fill();
           });
           if (focusedEq) {
             const fx = Math.max(pad.l + 4, Math.min(pad.l + gpw - 4, xM(focusedEq.mag)));
@@ -8384,7 +8754,7 @@
       }
 
       function onTabOpen() {
-        if (!hasLoadedOnce) loadCatalog();
+        if (!hasLoadedOnce && !catalogLoading) loadCatalog();
         else redrawActiveSub();
       }
 
@@ -8403,14 +8773,14 @@
         const lat = Number(eq.lat != null ? eq.lat : eq.latitude);
         const lon = Number(eq.lon != null ? eq.lon : eq.longitude);
         if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
-        const depth = Math.max(1, Number(eq.depth != null ? eq.depth : eq.depth_km) || 10);
+        const depth = _safeDepth(eq.depth != null ? eq.depth : eq.depth_km);
         const mag = Number(eq.mag != null ? eq.mag : eq.magnitude) || 2.5;
         const origin = eq.origin_utc || "";
         focusedEq = {
           lat, lon, depth, mag,
           region: eq.region || "Αιγαίο",
           origin_utc: origin,
-          ts: Date.parse(origin) || Date.now(),
+          ts: _parseUtcMs(origin) || Date.now(),
           dist: Number(eq.dist != null ? eq.dist : eq.distance_km) || havKm(st.lat, st.lon, lat, lon),
           source: eq.source || "EMSC",
           url: eq.url || "",
@@ -8436,12 +8806,16 @@
         // If Tomography map already exists, pan to focused earthquake immediately
         if (mapTomo) mapTomo.setView([lat, lon], 9, { animate: true });
 
-        if (!hasLoadedOnce) loadCatalog();
+        if (!hasLoadedOnce && !catalogLoading) loadCatalog();
         else redrawActiveSub();
       }
 
       function clearFocus() {
         focusedEq = null;
+        const slider = document.getElementById("geoTomoDepthSlider");
+        if (slider) slider.value = "12";
+        const hover = document.getElementById("geoTomoHoverReadout");
+        if (hover) hover.textContent = "Μετακινήστε το ποντίκι στον χάρτη για ακριβείς τιμές Vp, Vp/Vs, ν & K.";
         if (scope3D === "focused") {
           scope3D = "lesvos";
           const bf = document.getElementById("geoBtn3DFocus");
@@ -8502,10 +8876,8 @@
       const fromTab = document.getElementById("tab-stats").classList.contains("active") ? "stats" : "emsc";
       const navBtn = document.querySelector('nav button[data-tab="geophysics"]');
       switchTab("geophysics", navBtn);
-      setTimeout(() => {
-        GeoLab.focusEvent(e, fromTab);
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      }, 90);
+      GeoLab.focusEvent(e, fromTab);
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function openCurrentEventInGeoLab() {
@@ -8513,10 +8885,8 @@
       const m = currentEvent.emsc_match;
       const navBtn = document.querySelector('nav button[data-tab="geophysics"]');
       switchTab("geophysics", navBtn);
-      setTimeout(() => {
-        GeoLab.focusEvent(m, "events");
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      }, 90);
+      GeoLab.focusEvent(m, "events");
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     detectRuntimeAndBoot();
