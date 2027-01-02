@@ -30,22 +30,35 @@
     .kiosk-shell {
       height: 100vh;
       display: grid;
-      grid-template-rows: auto 1.15fr 0.95fr auto;
-      gap: 10px;
-      padding: 10px 14px;
+      grid-template-rows: auto 1fr auto;
+      gap: 9px;
+      padding: 9px 12px;
     }
-    body.embed .kiosk-shell { padding: 6px 8px; gap: 6px; }
+    body.embed .kiosk-shell {
+      grid-template-rows: auto 1fr;
+      padding: 5px 7px;
+      gap: 6px;
+    }
     .k-header {
       background: linear-gradient(90deg, #0b162d 0%, #122342 100%);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 16px;
+      border-radius: 11px;
+      padding: 8px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 12px;
       transition: background 0.25s, border-color 0.25s;
     }
+    body.embed .k-header {
+      padding: 5px 11px;
+      border-radius: 9px;
+    }
+    body.embed .k-sub { display: none; }
+    body.embed .k-title { font-size: clamp(0.86rem, 1.2vw, 1.05rem); }
+    body.embed .k-badge { font-size: 0.95rem; padding: 3px 9px; }
+    body.embed .k-pill { padding: 3px 9px; font-size: 0.8rem; }
+    body.embed .k-footer { display: none; }
     .k-header.alert {
       background: linear-gradient(90deg, #7f1d1d 0%, #b91c1c 100%);
       border-color: #f87171;
@@ -88,55 +101,84 @@
     .k-btn:hover { border-color: var(--accent); color: var(--accent); }
     body.embed .hide-embed { display: none !important; }
 
-    .k-top-grid {
+    /* Broadcast TV 2-Column Layout: Left = Live Waveform + Helicorder | Right = Full-Height Greece Map + Latest Bar */
+    .k-main-grid {
       display: grid;
-      grid-template-columns: 1.25fr 1fr;
-      gap: 10px;
+      grid-template-columns: 1.38fr 1fr;
+      gap: 9px;
       min-height: 0;
     }
-    @media (max-width: 960px) {
-      .k-top-grid { grid-template-columns: 1fr; }
+    body.embed .k-main-grid { gap: 6px; }
+    .k-left-col {
+      display: grid;
+      grid-template-rows: 0.86fr 1.14fr;
+      gap: 9px;
+      min-height: 0;
+    }
+    body.embed .k-left-col { gap: 6px; }
+    @media (max-width: 860px) {
+      .k-main-grid { grid-template-columns: 1fr; grid-template-rows: 1.1fr 0.9fr; }
     }
     .k-card {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
+      border-radius: 11px;
+      padding: 8px 11px;
       display: flex;
       flex-direction: column;
       min-height: 0;
       position: relative;
     }
+    body.embed .k-card { padding: 6px 9px; border-radius: 9px; }
     .k-card-hdr {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 6px;
+      gap: 8px;
+      margin-bottom: 5px;
       flex-shrink: 0;
     }
-    .k-card-hdr h2 { font-size: 0.95rem; font-weight: 700; color: #e2e8f0; }
-    .k-metric { font-family: Consolas, ui-monospace, monospace; font-size: 0.84rem; color: var(--accent); font-weight: 700; }
+    .k-card-hdr h2 { font-size: clamp(0.82rem, 1.05vw, 0.96rem); font-weight: 700; color: #e2e8f0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .k-metric { font-family: Consolas, ui-monospace, monospace; font-size: clamp(0.74rem, 0.9vw, 0.84rem); color: var(--accent); font-weight: 700; white-space: nowrap; }
     .k-canvas-wrap { flex: 1; min-height: 0; position: relative; }
     canvas { width: 100%; height: 100%; display: block; border-radius: 8px; }
     #kMap { flex: 1; min-height: 0; border-radius: 8px; border: 1px solid var(--border); }
 
-    .k-latest-overlay {
-      position: absolute;
-      left: 18px;
-      bottom: 18px;
-      z-index: 600;
-      background: rgba(15, 23, 42, 0.86);
-      backdrop-filter: blur(4px);
+    /* Dedicated sleek Latest Earthquake bar BELOW the map — ZERO overlap over Greece! */
+    .k-latest-strip {
+      margin-top: 7px;
+      flex-shrink: 0;
+      background: linear-gradient(90deg, rgba(15, 23, 42, 0.96) 0%, rgba(23, 37, 68, 0.96) 100%);
       border: 1px solid rgba(56, 189, 248, 0.45);
-      border-radius: 10px;
-      padding: 8px 12px;
-      max-width: 340px;
-      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+      border-left: 4px solid #f97316;
+      border-radius: 9px;
+      padding: 6px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
     }
-    .k-latest-mag { font-size: 1.25rem; font-weight: 900; color: #fb923c; }
-    .k-latest-reg { font-size: 0.86rem; font-weight: 700; color: #f8fafc; margin-top: 2px; }
-    .k-latest-meta { font-size: 0.78rem; color: #cbd5e1; margin-top: 2px; }
+    .k-latest-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .k-latest-mag {
+      font-size: clamp(1.05rem, 1.35vw, 1.28rem);
+      font-weight: 900;
+      color: #fb923c;
+      font-family: Consolas, ui-monospace, monospace;
+      white-space: nowrap;
+    }
+    .k-latest-reg { font-size: clamp(0.8rem, 1vw, 0.9rem); font-weight: 800; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .k-latest-meta { font-size: clamp(0.72rem, 0.85vw, 0.8rem); color: #cbd5e1; white-space: nowrap; }
+    .k-latest-age {
+      font-size: 0.75rem;
+      color: #fecaca;
+      background: rgba(239, 68, 68, 0.22);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
 
     .k-footer {
       display: flex;
@@ -214,46 +256,49 @@
       </div>
     </header>
 
-    <div class="k-top-grid">
-      <!-- Live Waveform -->
-      <section class="k-card">
-        <div class="k-card-hdr">
-          <h2>📈 Ζωντανή Σεισμική Κυματομορφή (Τελευταίο 1 λεπτό)</h2>
-          <span class="k-metric" id="kLiveMeta">Peak: ±0 counts • 50 SPS</span>
-        </div>
-        <div class="k-canvas-wrap">
-          <canvas id="kLiveCanvas"></canvas>
-        </div>
-      </section>
+    <div class="k-main-grid">
+      <!-- LEFT COLUMN: Live Waveform (top) + 8h Helicorder (bottom) -->
+      <div class="k-left-col">
+        <section class="k-card">
+          <div class="k-card-hdr">
+            <h2>📈 Ζωντανή Σεισμική Κυματομορφή (Τελευταίο 1 λεπτό)</h2>
+            <span class="k-metric" id="kLiveMeta">Peak: ±0 counts • 50 SPS</span>
+          </div>
+          <div class="k-canvas-wrap">
+            <canvas id="kLiveCanvas"></canvas>
+          </div>
+        </section>
 
-      <!-- Live Aegean Map -->
+        <section class="k-card">
+          <div class="k-card-hdr">
+            <h2 id="kHeliTitle">📜 Ελικογράφος Σταθμού (Τελευταίες 8 ώρες • UTC &amp; Ώρα Ελλάδας)</h2>
+            <span class="k-metric" id="kHeliHint">🟢 Τώρα • 🔴 Συμβάντα</span>
+          </div>
+          <div class="k-canvas-wrap">
+            <canvas id="kHeliCanvas"></canvas>
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN: Full-Height Unobstructed Map of ALL Greece & Aegean + Dedicated Latest Quake Strip Below -->
       <section class="k-card">
         <div class="k-card-hdr">
-          <h2>🌍 Πρόσφατοι Επίσημοι Σεισμοί Αιγαίου (EMSC)</h2>
+          <h2>🌍 Πρόσφατοι Σεισμοί Ελλάδας &amp; Αιγαίου (EMSC)</h2>
           <span class="k-metric" id="kEmscCount">—</span>
         </div>
         <div id="kMap"></div>
-        <div class="k-latest-overlay" id="kLatestBox" style="display:none">
-          <div style="display:flex;align-items:baseline;gap:8px">
+        <div class="k-latest-strip" id="kLatestBox" style="display:none">
+          <div class="k-latest-left">
             <span class="k-latest-mag" id="kLatestMag">M —</span>
-            <span style="font-size:0.76rem;color:#fca5a5;font-weight:700" id="kLatestAge">Πιο πρόσφατος</span>
+            <div style="min-width:0">
+              <div class="k-latest-reg" id="kLatestReg">—</div>
+              <div class="k-latest-meta" id="kLatestMeta">—</div>
+            </div>
           </div>
-          <div class="k-latest-reg" id="kLatestReg">—</div>
-          <div class="k-latest-meta" id="kLatestMeta">—</div>
+          <span class="k-latest-age" id="kLatestAge">Πιο πρόσφατος</span>
         </div>
       </section>
     </div>
-
-    <!-- Bottom Full-Width Helicorder -->
-    <section class="k-card">
-      <div class="k-card-hdr">
-        <h2 id="kHeliTitle">📜 Ελικογράφος Σταθμού (Τελευταίες 8 ώρες • UTC &amp; Ώρα Ελλάδας)</h2>
-        <span class="k-metric" id="kHeliHint">Πράσινη κουκκίδα = Τώρα • Κόκκινες κουκκίδες = Καταγεγραμμένα συμβάντα</span>
-      </div>
-      <div class="k-canvas-wrap">
-        <canvas id="kHeliCanvas"></canvas>
-      </div>
-    </section>
 
     <footer class="k-footer">
       <span><strong>PROT Seismograph Suite</strong> • Οθόνη Τάξης &amp; Τηλεματικής</span>
@@ -263,7 +308,8 @@
 
   <script>
     const qs = new URLSearchParams(window.location.search);
-    if (qs.get("embed") === "1") document.body.classList.add("embed");
+    const inIframe = (() => { try { return window.self !== window.top; } catch (_) { return true; } })();
+    if (qs.get("embed") === "1" || inIframe) document.body.classList.add("embed");
     const HELI_HOURS = Math.max(4, Math.min(24, parseInt(qs.get("hours") || "8", 10) || 8));
     const HELI_THEME = (qs.get("theme") || "paper").toLowerCase();
     document.getElementById("kHeliTitle").textContent =
@@ -519,8 +565,13 @@
       const evs = (emscData && emscData.events) || [];
       document.getElementById("kEmscCount").textContent = `${evs.length} σεισμοί (7 ημ.)`;
       if (!kMap) {
-        const initZoom = parseFloat(qs.get("zoom") || "5") || 5;
-        kMap = L.map("kMap", { zoomControl: false, attributionControl: false, zoomSnap: 0.25 }).setView([37.5, 26.5], initZoom);
+        const customZoom = qs.get("zoom") ? parseFloat(qs.get("zoom")) : null;
+        kMap = L.map("kMap", { zoomControl: false, attributionControl: false, zoomSnap: 0.25 });
+        if (customZoom && Number.isFinite(customZoom)) {
+          kMap.setView([38.35, 24.15], customZoom);
+        } else {
+          kMap.fitBounds([[34.70, 19.25], [41.70, 28.40]], { padding: [8, 8] });
+        }
         L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(kMap);
         kLayer = L.layerGroup().addTo(kMap);
         const _adjustKPopup = (p) => {
@@ -529,6 +580,10 @@
         };
         kMap.on("popupopen", (ev) => _adjustKPopup(ev.popup));
         kMap.on("zoomend", () => { if (kMap._popup && kMap._popup.isOpen()) _adjustKPopup(kMap._popup); });
+        setTimeout(() => {
+          kMap.invalidateSize();
+          if (!customZoom) kMap.fitBounds([[34.70, 19.25], [41.70, 28.40]], { padding: [8, 8] });
+        }, 180);
       }
       kLayer.clearLayers();
       L.circleMarker([staMeta.latitude, staMeta.longitude], {
@@ -545,13 +600,20 @@
       function updateOverlayCard(e, isLatest) {
         const box = document.getElementById("kLatestBox");
         if (!e) { box.style.display = "none"; return; }
+        const wasHidden = box.style.display === "none";
         const age = getAgeInfo(e.origin_utc);
-        box.style.display = "block";
+        box.style.display = "flex";
         document.getElementById("kLatestMag").textContent = `M ${e.magnitude}`;
-        document.getElementById("kLatestAge").textContent = isLatest ? `🆕 ${age.label}` : `📍 Επιλεγμένος • ${age.label}`;
-        document.getElementById("kLatestReg").textContent = e.region || "Αιγαίο";
+        document.getElementById("kLatestAge").textContent = isLatest ? `🆕 ${age.label}` : `📍 ${age.label}`;
+        document.getElementById("kLatestReg").textContent = e.region || "Ελλάδα / Αιγαίο";
         document.getElementById("kLatestMeta").textContent =
-          `Απόσταση: ${e.distance_km} km • Βάθος: ${e.depth_km} km • ${(e.origin_utc || "").replace("T", " ").substring(11, 19)} UTC`;
+          `${e.distance_km} km • Βάθος ${e.depth_km} km • ${(e.origin_utc || "").replace("T", " ").substring(11, 19)} UTC`;
+        if (wasHidden && kMap) {
+          setTimeout(() => {
+            kMap.invalidateSize();
+            if (!qs.get("zoom")) kMap.fitBounds([[34.70, 19.25], [41.70, 28.40]], { padding: [8, 8] });
+          }, 80);
+        }
       }
 
       evs.slice().reverse().forEach((e, revIdx) => {
@@ -809,33 +871,30 @@
         }
       } catch (_) {}
 
-      // Fallback to Cloudflare Pages D1, Netlify Blobs, or static FTP snapshot
-      for (const cloudUrl of ["/api/feed", "/.netlify/functions/feed"]) {
-        try {
-          const rn = await fetch(cloudUrl + "?t=" + Date.now(), { cache: "no-store" });
-          if (rn.ok || rn.headers.get("X-Feed-Backend") === "cloudflare-d1") {
-            RUNTIME = cloudUrl.startsWith("/api/") ? "cloudflare" : "netlify";
-            if (rn.ok) {
-              const d = await rn.json();
-              applyStatus(d);
-              if (d.live) ingestKioskCloud(d);
-              heliRows = d.helicorder || [];
-              eventsList = d.events || [];
-              drawHeli();
-              renderMap(d.emsc || {});
-            }
-            setInterval(() => refreshSnapshot(cloudUrl), 30000);
-            return;
-          }
-        } catch (_) {}
-      }
+      // Fallback to Netlify Blobs or static FTP snapshot
+      try {
+        const rn = await fetch("/.netlify/functions/feed");
+        if (rn.ok) {
+          RUNTIME = "netlify";
+          await refreshSnapshot("/.netlify/functions/feed");
+          setInterval(() => refreshSnapshot("/.netlify/functions/feed"), 30000);
+          return;
+        }
+      } catch (_) {}
 
       RUNTIME = "static";
       await refreshSnapshot("./data/feed.json");
       setInterval(() => refreshSnapshot("./data/feed.json"), 30000);
     }
 
-    window.addEventListener("resize", () => { drawLive(); drawHeli(); if (kMap) kMap.invalidateSize(); });
+    window.addEventListener("resize", () => {
+      drawLive();
+      drawHeli();
+      if (kMap) {
+        kMap.invalidateSize();
+        if (!qs.get("zoom")) kMap.fitBounds([[34.70, 19.25], [41.70, 28.40]], { padding: [8, 8] });
+      }
+    });
     boot();
   </script>
 </body>
